@@ -1,0 +1,6 @@
+﻿sim/out/
+sim/review_scratch/
+syn/out/*.json
+*.vcd
+*.fst
+*.log

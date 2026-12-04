@@ -1,0 +1,19 @@
+Logic levels of synth_xilinx netlist (structural, no timing)
+endpoints by number of levels:
+   0 levels : 134 endpoint inputs
+   1 levels : 27 endpoint inputs
+   2 levels : 47 endpoint inputs
+   3 levels : 48 endpoint inputs
+   4 levels : 10 endpoint inputs
+   5 levels : 1 endpoint inputs
+   6 levels : 26 endpoint inputs
+   7 levels : 6 endpoint inputs
+worst path: 7 levels, ending at $flatten\u_bit_ctrl.$auto$ff.cc:337:slice$7865 (FDCE)
+path (end -> start):
+    LUT6:$flatten\u_bit_ctrl.$abc$40466$lut$aiger$o306
+    LUT3:$flatten\u_bit_ctrl.$abc$40466$lut$aiger40465$928
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[3].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[2].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[1].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[0].genblk1.carry4
+    LUT2:$flatten\u_bit_ctrl.$auto$abc_ops_reintegrate.cc:772:reintegrate$40489
