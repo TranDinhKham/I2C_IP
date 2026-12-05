@@ -9,7 +9,7 @@
 **Ngày cập nhật:** 05/12/2026  
 **Trạng thái:** bản nghiên cứu và chạy thử; định dạng nộp và thông tin bìa sẽ hoàn thiện sau.
 
-> **Lịch sử phiên bản:** X007 (04/12) sửa `qtick` để FSM chờ SCL thấp cả khi QDIV=1 và thêm kiểm tham số ([hồ sơ X007](../evidence/X007-review.md)). X016 (04/12) bổ sung monitor timing dữ liệu M1 và ca T21, không đổi RTL ([hồ sơ X016](../evidence/X016-review.md)). Các số T001/T005/T009, hình T003/X004 và build T004 là mốc lịch sử của nguồn trước X007, chỉ được nhắc kèm nhãn "lịch sử".
+> **Lịch sử phiên bản:** X007 (04/12) sửa `qtick` để FSM chờ SCL thấp cả khi QDIV=1 và thêm kiểm tham số (hồ sơ X007). X016 (04/12) bổ sung monitor timing dữ liệu M1 và ca T21, không đổi RTL ([hồ sơ X016](../evidence/X016-final-20261205-150222-summary.json)). Các số T001/T005/T009, hình T003/X004 và build T004 là mốc lịch sử của nguồn trước X007, chỉ được nhắc kèm nhãn "lịch sử".
 
 ## 1. Giới thiệu
 
@@ -21,15 +21,15 @@ Phạm vi triển khai hiện tại là single master, địa chỉ 7 bit, Stand
 
 ### 1.2 Điều kiện thực hiện và mức minh chứng
 
-Nhóm chưa có board Basys 3 để đo thực tế. Do đó báo cáo trình bày kết quả mô phỏng tự kiểm tra, assertion, các thử nghiệm cài lỗi, mô phỏng mức board và báo cáo tổng hợp. X009 đã chạy Vivado 2023.2 trên laptop cho đúng RTL hiện tại, hoàn tất place & route và tạo bitstream cho xc7a35tcpg236-1; [log build](../evidence/X009-vivado.log) và các report cùng lượt đã được lưu. Chưa nạp hoặc đo trên board thật. Phạm vi đã được chốt là nghiên cứu lý thuyết dựa trên mô phỏng, formal và tổng hợp; mô phỏng mức board được chấp nhận cho phần trình diễn. Bitstream và report Vivado được chuẩn bị làm minh chứng build/timing tĩnh. Không có yêu cầu demo hoặc số đo phần cứng trong phạm vi hiện tại.
+Nhóm chưa có board Basys 3 để đo thực tế. Do đó báo cáo trình bày kết quả mô phỏng tự kiểm tra, assertion, các thử nghiệm cài lỗi, mô phỏng mức board và báo cáo tổng hợp. X009 đã chạy Vivado 2023.2 trên laptop cho đúng RTL hiện tại, hoàn tất place & route và tạo bitstream cho xc7a35tcpg236-1; [log build](../evidence/X009-summary.json) và các report cùng lượt đã được lưu. Chưa nạp hoặc đo trên board thật. Phạm vi đã được chốt là nghiên cứu lý thuyết dựa trên mô phỏng, formal và tổng hợp; mô phỏng mức board được chấp nhận cho phần trình diễn. Bitstream và report Vivado được chuẩn bị làm minh chứng build/timing tĩnh. Không có yêu cầu demo hoặc số đo phần cứng trong phạm vi hiện tại.
 
 | Công cụ / phương pháp | Vai trò và căn cứ |
 |---|---|
-| Icarus Verilog 12.0 (devel) | Biên dịch/chạy testbench IP, board và các probe; phiên bản trong [log X016](../evidence/X016-final-20261204-234347-icarus-version.log) |
+| Icarus Verilog 12.0 (devel) | Biên dịch/chạy testbench IP, board và các probe; phiên bản trong [log X016](../evidence/X016-final-20261205-150222-icarus-version.log) |
 | GTKWave | Dùng để mở VCD khi trình bày; hai save file T003 đã tạo, chưa kiểm trong GUI ở phiên này |
-| Python và Pillow | Tạo hai PNG từ VCD, giải mã byte/ACK từ cạnh bus; [script](../sim/plot_vcd.py), [kiểm tra T003](../evidence/T003-validation.log) |
-| Yosys qua yowasp-yosys | Tổng hợp và formal; [phiên bản trong X016](../evidence/X016-final-20261204-234347-yosys-version.log), formal QDIV1/2 đạt ([Q1](../evidence/X016-final-20261204-234347-formal-q1.log), [Q2](../evidence/X016-final-20261204-234347-formal-q2.log)) |
-| Vivado 2023.2, Build 4029153 | X009 tổng hợp lõi OOC, triển khai top đến bitstream trên RTL hiện tại; [log](../evidence/X009-vivado.log), [tóm tắt số liệu](../evidence/X009-summary.json). Vivado XSim chạy mô phỏng RTL mức board ([X016](../evidence/X016-20261204_234442-summary.json)) |
+| Python và Pillow | Tạo hai PNG từ VCD, giải mã byte/ACK từ cạnh bus; [script](../sim/plot_vcd.py), kiểm tra T003 |
+| Yosys qua yowasp-yosys | Tổng hợp và formal; [phiên bản trong X016](../evidence/X016-final-20261205-150222-yosys-version.log), formal QDIV1/2 đạt ([Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log)) |
+| Vivado 2023.2, Build 4029153 | X009 tổng hợp lõi OOC, triển khai top đến bitstream trên RTL hiện tại; [log](../evidence/X009-summary.json), [tóm tắt số liệu](../evidence/X009-summary.json). Vivado XSim chạy mô phỏng RTL mức board ([X016](../evidence/X016-xsim-20261205_150223-summary.json)) |
 
 Không dùng PASS mô phỏng để khẳng định đã nạp hoặc chạy trên board thật. Các nhóm test, phép kiểm, giao dịch và assertion là những đại lượng khác nhau. Mọi kết quả hiện tại lấy từ lượt X016 trên RTL `f7b87e1f…` (mục 5) và build X009 trên cùng RTL (mục 6).
 
@@ -165,19 +165,19 @@ Bus SW không có bộ đồng bộ riêng. Giả định sử dụng là đặt
 
 ### 5.1 Môi trường và nguồn bằng chứng
 
-**Kết quả hiện tại là lượt X016 (04/12/2026), review chéo đạt ở C003 (05/12/2026).** Hồi quy chạy trên RTL SHA256 `f7b87e1f…` (không đổi từ X007) bằng [verify_x016.py](../sim/verify_x016.py). Runner chép nguồn vào thư mục ASCII riêng, không dùng `sim_out` chung, ghi hash từng tệp và rà log. Hồ sơ: [X016](../evidence/X016-review.md), [summary](../evidence/X016-final-20261204-234347-summary.json), [validation](../evidence/X016-validation.json), [diff testbench](../evidence/X016-changes.patch). Review và chạy lại độc lập: [C003](../evidence/C003-review-X016.md).
+**Kết quả hiện tại là lượt X016 (04/12/2026), review chéo đạt ở C003 (05/12/2026).** Hồi quy chạy trên RTL SHA256 `f7b87e1f…` (không đổi từ X007) bằng [verify_x016.py](../sim/verify_x016.py). Runner chép nguồn vào thư mục ASCII riêng, không dùng `sim_out` chung, ghi hash từng tệp và rà log. Hồ sơ: [X016](../evidence/X016-final-20261205-150222-summary.json), [summary](../evidence/X016-final-20261205-150222-summary.json), [validation](../evidence/X016-final-20261205-150222-summary.json), diff testbench. Review và chạy lại độc lập: [C003](../evidence/C003-mutants-20261205-150321-summary.json).
 
 | Lượt | Kết quả | Đơn vị đếm | Log |
 |---|---|---|---|
-| IP seed 1 | ALL TESTS PASSED, **2067** | phép kiểm; 21 nhóm test T1–T21, 148 giao dịch, 34 ô ma trận T17 | [seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log) |
-| IP seed 42 | ALL TESTS PASSED, **2060** | như trên | [seed 42](../evidence/X016-final-20261204-234347-ip-seed-42.log) |
-| IP seed 2026 | ALL TESTS PASSED, **2054** | như trên | [seed 2026](../evidence/X016-final-20261204-234347-ip-seed-2026.log) |
-| Board Icarus `tb_basys3_top` | BOARD TEST PASSED, **10** | phép kiểm, kịch bản B1–B4 | [board](../evidence/X016-final-20261204-234347-board.log) |
-| Board Vivado XSim `tb_board_xsim` | BOARD_XSIM_PASSED, **17** | phép kiểm; 3 giao dịch, 5 nhóm byte/ACK, debounce 10 ms như bitstream | [summary](../evidence/X016-20261204_234442-summary.json), [log](../evidence/X016-20261204_234442-rtl-xsim.log) |
-| Probe tham số | PARAM_FUNCTIONAL_PROBE_PASSED | 45 phép kiểm, 9 giao dịch cho mỗi QDIV 250/2/1 | [param](../evidence/X016-final-20261204-234347-param.log) |
-| Probe stretching | STRETCH_PROBE_PASSED | 24 ca (8 vị trí × QDIV 1/2/250), 240 phép kiểm, 24 giao dịch | [stretch](../evidence/X016-final-20261204-234347-stretch.log) |
-| Probe reset | RESET_PROBE_PASSED | 10 phép kiểm | [reset](../evidence/X016-final-20261204-234347-reset.log) |
-| Formal QDIV1 / QDIV2 | Induction SUCCESS ở độ dài 23 / 30 | 15 safety assertion | [Q1](../evidence/X016-final-20261204-234347-formal-q1.log), [Q2](../evidence/X016-final-20261204-234347-formal-q2.log) |
+| IP seed 1 | ALL TESTS PASSED, **2067** | phép kiểm; 21 nhóm test T1–T21, 148 giao dịch, 34 ô ma trận T17 | [seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log) |
+| IP seed 42 | ALL TESTS PASSED, **2060** | như trên | [seed 42](../evidence/X016-final-20261205-150222-ip-seed-42.log) |
+| IP seed 2026 | ALL TESTS PASSED, **2054** | như trên | [seed 2026](../evidence/X016-final-20261205-150222-ip-seed-2026.log) |
+| Board Icarus `tb_basys3_top` | BOARD TEST PASSED, **10** | phép kiểm, kịch bản B1–B4 | [board](../evidence/X016-final-20261205-150222-board.log) |
+| Board Vivado XSim `tb_board_xsim` | BOARD_XSIM_PASSED, **17** | phép kiểm; 3 giao dịch, 5 nhóm byte/ACK, debounce 10 ms như bitstream | [summary](../evidence/X016-xsim-20261205_150223-summary.json), [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log) |
+| Probe tham số | PARAM_FUNCTIONAL_PROBE_PASSED | 45 phép kiểm, 9 giao dịch cho mỗi QDIV 250/2/1 | [param](../evidence/X016-final-20261205-150222-param.log) |
+| Probe stretching | STRETCH_PROBE_PASSED | 24 ca (8 vị trí × QDIV 1/2/250), 240 phép kiểm, 24 giao dịch | [stretch](../evidence/X016-final-20261205-150222-stretch.log) |
+| Probe reset | RESET_PROBE_PASSED | 10 phép kiểm | [reset](../evidence/X016-final-20261205-150222-reset.log) |
+| Formal QDIV1 / QDIV2 | Induction SUCCESS ở độ dài 23 / 30 | 15 safety assertion | [Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log) |
 
 Một lượt chỉ được tính PASS khi đủ bốn điều kiện: có dòng marker đúng, mã thoát 0, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT/FATAL ngoài dự kiến. Ba seed có cùng 21 nhóm test và 148 giao dịch; số phép kiểm khác nhau vì T3 và T13 sinh dữ liệu, thanh ghi và độ dài theo seed. Số phép kiểm, giao dịch, nhóm test và ô ma trận là bốn đại lượng khác nhau.
 
@@ -235,11 +235,11 @@ T16 có 255 lần lấy dữ liệu ghi và 255 lần báo dữ liệu đọc. S
 
 Mỗi seed X016 có **148 giao dịch**, **175 START** trong đó **27 repeated START**, và **147 STOP**. Giao dịch bị reset ở T7 có START nhưng không có STOP; testbench kiểm tổng có tính đến điều này.
 
-**Mốc lịch sử, không phải kết quả hiện tại:** T005 (nguồn trước X007) đạt 733 phép kiểm T1–T16 với 75 giao dịch, 83 START, 8 repeated START, 74 STOP ([log T005](../evidence/T005-ip.log)); baseline T001 có 146 phép kiểm, 73 giao dịch ([log T001](../evidence/T001-ip-baseline.log)).
+**Mốc lịch sử, không phải kết quả hiện tại:** T005 (nguồn trước X007) đạt 733 phép kiểm T1–T16 với 75 giao dịch, 83 START, 8 repeated START, 74 STOP (log T005); baseline T001 có 146 phép kiểm, 73 giao dịch (log T001).
 
 ### 5.3 Thông số thời gian
 
-Số đo từ [X016 seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log). Seed 42 và 2026 cho cùng giá trị min/max, chỉ khác số mẫu. Ngưỡng theo Bảng 11 của NXP UM10204 cho Standard-mode, chi tiết ở [đặc tả](spec.md#4-thông-số-thời-gian-100-mhz--100-khz). Mọi dòng dưới đây đều là **phép kiểm** có ngưỡng, không chỉ in giá trị.
+Số đo từ [X016 seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log). Seed 42 và 2026 cho cùng giá trị min/max, chỉ khác số mẫu. Ngưỡng theo Bảng 11 của NXP UM10204 cho Standard-mode, chi tiết ở [đặc tả](spec.md#4-thông-số-thời-gian-100-mhz--100-khz). Mọi dòng dưới đây đều là **phép kiểm** có ngưỡng, không chỉ in giá trị.
 
 | Thông số | Giá trị xấu nhất đo được | Ngưỡng | Monitor | Số mẫu (seed 1) |
 |---|---:|---:|---|---:|
@@ -261,7 +261,7 @@ Giải thích:
 - Chu kỳ dài hơn 10 µs khoảng 10 ns, vì master chờ SCL đi qua hai flip-flop đồng bộ rồi mới đếm tiếp. Đây cũng là cơ chế hỗ trợ clock stretching.
 - Ghi một byte ở T5 mất 200,4 µs khi không stretching và 230,4 µs khi có stretching (số in trong log).
 
-C003 kiểm chéo bằng một [bộ phân tích VCD](../evidence/C003-vcd_timing.py) viết riêng, không giải mã bit. Bộ này đo chu kỳ cả **qua ranh giới byte** và tVD cho **mọi** pha thấp (kể cả bit do slave lái). Trên VCD X016 seed 1 và VCD seed 99 chạy độc lập, kết quả trùng monitor: chu kỳ nhỏ nhất 10,01 µs, tSU;DAT nhỏ nhất 2,5 µs, tVD lớn nhất 2,5 µs, không có SDA đổi khi SCL cao ngoài START/STOP. Ngoại lệ duy nhất là một chu kỳ 5,52 µs ở T7: bit bị reset cắt ngang, đúng loại mà monitor M1 chủ ý loại ([review C003](../evidence/C003-review-X016.md)).
+C003 kiểm chéo bằng một [bộ phân tích VCD](../sim/vcd_timing.py) viết riêng, không giải mã bit. Bộ này đo chu kỳ cả **qua ranh giới byte** và tVD cho **mọi** pha thấp (kể cả bit do slave lái). Trên VCD X016 seed 1 và VCD seed 99 chạy độc lập, kết quả trùng monitor: chu kỳ nhỏ nhất 10,01 µs, tSU;DAT nhỏ nhất 2,5 µs, tVD lớn nhất 2,5 µs, không có SDA đổi khi SCL cao ngoài START/STOP. Ngoại lệ duy nhất là một chu kỳ 5,52 µs ở T7: bit bị reset cắt ngang, đúng loại mà monitor M1 chủ ý loại ([review C003](../evidence/C003-mutants-20261205-150321-summary.json)).
 
 Kết quả chỉ áp dụng cho bus số trong mô phỏng với pull-up lý tưởng. Không có thời gian sườn, điện dung hay nhiễu (LIM-05).
 
@@ -289,13 +289,13 @@ Bộ checker dùng immediate assertion và lưu giá trị chu kỳ trước b�
 
 Trong X016, mọi lượt nguồn đúng (IP ba seed, board Icarus, board XSim, ba probe) có **0 vi phạm**. [Script formal](../formal/i2c_formal.ys) kiểm đúng 15 assertion, đặt reset ở chu kỳ đầu rồi cho các đầu vào tự do, chuyển reset bất đồng bộ thành mô hình phù hợp cho SAT và chạy k-induction tối đa 40 bước. X016 chạy ở QDIV=1 và QDIV=2: **induction SUCCESS ở độ dài 23 và 30**, mã thoát 0, giống X007.
 
-Formal chỉ chứng minh 15 thuộc tính an toàn ở QDIV nhỏ. Nó không chứng minh nội dung dữ liệu, liveness hay QDIV=250 (LIM-04). Slave giữ SCL mãi mãi vẫn có thể làm giao dịch không kết thúc (LIM-01). Mốc lịch sử: T009 chạy QDIV=2 trên nguồn trước X007, SUCCESS ở độ dài 20 ([log T009](../evidence/T009-formal.log)).
+Formal chỉ chứng minh 15 thuộc tính an toàn ở QDIV nhỏ. Nó không chứng minh nội dung dữ liệu, liveness hay QDIV=250 (LIM-04). Slave giữ SCL mãi mãi vẫn có thể làm giao dịch không kết thúc (LIM-01). Mốc lịch sử: T009 chạy QDIV=2 trên nguồn trước X007, SUCCESS ở độ dài 20 (log T009).
 
 ### 5.5 Cài lỗi để đánh giá bộ kiểm chứng
 
 Mục đích là chứng minh mỗi nhóm phép kiểm thật sự phát hiện sai lệch, thay vì chỉ tăng số PASS. Mọi biến thể chạy trên bản sao, không sửa RTL nguồn, và không trộn vào hồi quy nguồn đúng. Một control chỉ được tính đạt khi lỗi xuất hiện **đúng ở nhóm mục tiêu** và mã thoát khác 0; timeout không được tính.
 
-**X016, 16 control** ([validation](../evidence/X016-validation.json)):
+**X016, 16 control** ([validation](../evidence/X016-final-20261205-150222-summary.json)):
 
 | Control | Cài lỗi | Phát hiện bởi | Kết quả |
 |---|---|---|---|
@@ -311,7 +311,7 @@ Mục đích là chứng minh mỗi nhóm phép kiểm thật sự phát hiện 
 
 Năm control timing dùng sóng dây do testbench riêng [tb_i2c_timing_control.sv](../tb/tb_i2c_timing_control.sv) tạo ra, đưa vào **cùng module monitor** với testbench chính; có thêm một control sóng đúng phải PASS. Control "bỏ NACK byte ghi cuối" cho SVA 0: không assertion nào bắt được lỗi này, chỉ có T21.
 
-**C003, chạy lại độc lập trên RTL cài lỗi tự viết** ([review C003](../evidence/C003-review-X016.md)). Mục đích là chứng minh monitor M1 bắt lỗi của chính DUT, không chỉ của sóng tự tạo:
+**C003, chạy lại độc lập trên RTL cài lỗi tự viết** ([review C003](../evidence/C003-mutants-20261205-150321-summary.json)). Mục đích là chứng minh monitor M1 bắt lỗi của chính DUT, không chỉ của sóng tự tạo:
 
 | Biến thể RTL | Kết quả |
 |---|---|
@@ -320,23 +320,23 @@ Năm control timing dùng sóng dây do testbench riêng [tb_i2c_timing_control.
 | Bỏ NACK byte ghi cuối, chạy với testbench **trước X016** | `ALL TESTS PASSED (2054)`, SVA 0, mã 0: lỗi **lọt** qua mọi phép kiểm cũ, kể cả ma trận T17 |
 | Cùng lỗi, testbench X016 | FAILED 2 phép kiểm, đều ở T21 |
 
-**Mốc lịch sử T005** (nguồn trước X007, [validation T005](../evidence/T005-validation.log)):
+**Mốc lịch sử T005** (nguồn trước X007, validation T005):
 
 | Lỗi có chủ đích / phạm vi | Kết quả quan sát | Nguồn |
 |---|---|---|
-| Luôn ACK byte cuối trên mọi lần đọc | FAILED 109/733, lỗi xuất hiện từ T2; vvp trả 1 | [Log toàn cục](../evidence/T005-fault-ack-last.log) |
-| ACK byte cuối chỉ tại T9, testbench cũ | Chỉ A13 báo một vi phạm, FAILED 1/146; vvp vẫn trả 0 | [T9 cũ](../evidence/T005-fault-t9-old.log) |
-| Cùng lỗi tại T9, testbench T005 | Báo trực tiếp `T9: master phai NACK byte cuoi`, FAILED 2/733; vvp trả 1 | [T9 mới](../evidence/T005-fault-t9-new.log) |
-| Rút ngắn watchdog IP / board / chờ LED | Đều báo đúng TIMEOUT và trả 1 | [IP](../evidence/T005-ip-timeout.log), [board](../evidence/T005-board-timeout.log), [LED](../evidence/T005-board-wait-timeout.log) |
-| Batch runner với RTL lỗi | Hai mode ip/board in MO PHONG FAILED và trả 1 | [Runner IP](../evidence/T005-runner-fail-ip.log), [runner board](../evidence/T005-runner-fail-board.log) |
+| Luôn ACK byte cuối trên mọi lần đọc | FAILED 109/733, lỗi xuất hiện từ T2; vvp trả 1 | Log toàn cục |
+| ACK byte cuối chỉ tại T9, testbench cũ | Chỉ A13 báo một vi phạm, FAILED 1/146; vvp vẫn trả 0 | T9 cũ |
+| Cùng lỗi tại T9, testbench T005 | Báo trực tiếp `T9: master phai NACK byte cuoi`, FAILED 2/733; vvp trả 1 | T9 mới |
+| Rút ngắn watchdog IP / board / chờ LED | Đều báo đúng TIMEOUT và trả 1 | IP, board, LED |
+| Batch runner với RTL lỗi | Hai mode ip/board in MO PHONG FAILED và trả 1 | Runner IP, runner board |
 
 Các lỗi lịch sử khác (START sai thứ tự, luôn NACK khi đọc, bỏ chuẩn hoá nbytes=0, done kéo dài…) ghi trong [sva.md §5](sva.md#5-kiểm-tra-lại-chính-các-assertion-cài-lỗi). Chúng không được chạy lại; không gộp số lỗi lịch sử vào kết quả hiện tại.
 
 ### 5.6 Mô phỏng mức board B1–B4
 
 Hai môi trường cùng kịch bản kích thích chân ngoài của top Basys 3:
-- [Board Icarus X016](../evidence/X016-final-20261204-234347-board.log): **10 phép kiểm PASS**, SVA 0, mã 0. Dùng `DB_CNT=200` để rút ngắn thời gian.
-- [Board Vivado XSim X016](../evidence/X016-20261204_234442-summary.json): **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA 0, mã 0, dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-20261204_234442-rtl-xsim.log). Dùng đúng `DB_CNT=1_000_000` (10 ms) như bitstream, có rung phím. Monitor trên dây tự giải mã byte/ACK. Cách mở GUI và đọc sóng: [hướng dẫn XSim](mo_phong_board_vivado_xsim.md).
+- [Board Icarus X016](../evidence/X016-final-20261205-150222-board.log): **10 phép kiểm PASS**, SVA 0, mã 0. Dùng `DB_CNT=200` để rút ngắn thời gian.
+- [Board Vivado XSim X016](../evidence/X016-xsim-20261205_150223-summary.json): **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA 0, mã 0, dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log). Dùng đúng `DB_CNT=1_000_000` (10 ms) như bitstream, có rung phím. Monitor trên dây tự giải mã byte/ACK. Cách mở GUI và đọc sóng: [hướng dẫn XSim](mo_phong_board_vivado_xsim.md).
 
 | Ca | Thao tác và quan sát |
 |---|---|
@@ -351,17 +351,17 @@ Hai môi trường cùng kịch bản kích thích chân ngoài của top Basys 
 
 **Hình 1.** Tổng quan B1 ghi 5A, B2 đọc lại, B3 địa chỉ không tồn tại, B4 reset. Hình được sinh từ VCD board sạch của lượt T009 (Icarus, `DB_CNT=200`), không phải lượt X016. Testbench board Icarus không đổi từ T009, và lượt XSim X016 tự giải mã lại cùng chuỗi byte/ACK trên dây. Bộ giải mã xác nhận A0/ACK–5A/ACK, A1/ACK–5A/NACK, A2/NACK và ba cặp START/STOP. Có đúng ba xung start sau chống dội dù btnC có rung. LED15 chỉ báo lỗi địa chỉ ở B3; NACK cuối ở B2 là NACK chủ động của master. B4 đưa LED về 0000.
 
-Trong VCD T009 này, các xung `dut.start_pulse` ở 6,015 / 210,425 / 414,835 µs; START thực trên bus ở 8,525 / 212,935 / 417,345 µs; mốc đổi SW là 2,000 / 206,415 / 410,825 µs ([JSON phân tích](../evidence/X004-board-B1-B4.json)).
+Trong VCD T009 này, các xung `dut.start_pulse` ở 6,015 / 210,425 / 414,835 µs; START thực trên bus ở 8,525 / 212,935 / 417,345 µs; mốc đổi SW là 2,000 / 206,415 / 410,825 µs (JSON phân tích).
 
 ### 5.7 Hai hình tiêu biểu
 
 ![T9 – đọc tám byte với repeated START](../evidence/fig/T003-T9.png)
 
-**Hình 2.** T9 đọc từ thanh ghi 0x10 của slave 0x54: địa chỉ ghi A8, REG 10, repeated START, địa chỉ đọc A9, tám byte đúng và NACK cuối. Cạnh lệnh/done là **11,882885–12,914915 ms**, theo [JSON T9](../evidence/T003-T9.json). Script đối chiếu byte trên bus với lần ghi T8 và tám lần dữ liệu hợp lệ.
+**Hình 2.** T9 đọc từ thanh ghi 0x10 của slave 0x54: địa chỉ ghi A8, REG 10, repeated START, địa chỉ đọc A9, tám byte đúng và NACK cuối. Cạnh lệnh/done là **11,882885–12,914915 ms**, theo JSON T9. Script đối chiếu byte trên bus với lần ghi T8 và tám lần dữ liệu hợp lệ.
 
 ![T12 – NACK ở byte ghi thứ ba](../evidence/fig/T003-T12.png)
 
-**Hình 3.** T12: 78/ACK, A1/ACK, A2/ACK, A3/NACK rồi STOP. Không có A4/A5 trên bus. Cạnh lệnh/done là **13,786705–14,212425 ms**, theo [JSON T12](../evidence/T003-T12.json). Hàng `wdata` thể hiện cấp trước dữ liệu, vì vậy có thể hiện A4/A5 dù hai byte đó không được truyền.
+**Hình 3.** T12: 78/ACK, A1/ACK, A2/ACK, A3/NACK rồi STOP. Không có A4/A5 trên bus. Cạnh lệnh/done là **13,786705–14,212425 ms**, theo JSON T12. Hàng `wdata` thể hiện cấp trước dữ liệu, vì vậy có thể hiện A4/A5 dù hai byte đó không được truyền.
 
 Hai hình vẽ từ VCD T005 (nguồn trước X007), SHA256 nguồn lưu trong JSON. Chúng minh hoạ cơ chế giao thức; tọa độ thời gian không áp dụng cho VCD X016, và số liệu hiện tại lấy từ 5.1–5.3. Hai hình chỉ vẽ mức số, không biểu diễn sườn lên vật lý.
 
@@ -369,7 +369,7 @@ Hai hình vẽ từ VCD T005 (nguồn trước X007), SHA256 nguồn lưu trong 
 
 ### 6.1 Ước lượng bằng Yosys
 
-Yosys 0.71 chạy [script](../fpga/yosys_estimate.ys) `synth_xilinx -family xc7` trên **RTL hiện tại** (SHA256 `f7b87e1f…`), lượt chạy lại C002 ngày 04/12/2026: [report IP](../fpga/yosys_ip_stat.rpt), [report top](../fpga/yosys_top_stat.rpt), [log và hash](../evidence/C002-yosys.log). Đây là ước lượng sau tổng hợp của một công cụ mã nguồn mở, không phải utilization sau route của Vivado.
+Yosys 0.71 chạy [script](../fpga/yosys_estimate.ys) `synth_xilinx -family xc7` trên **RTL hiện tại** (SHA256 `f7b87e1f…`), lượt chạy lại C002 ngày 04/12/2026: [report IP](../fpga/yosys_ip_stat.rpt), [report top](../fpga/yosys_top_stat.rpt), log và hash. Đây là ước lượng sau tổng hợp của một công cụ mã nguồn mở, không phải utilization sau route của Vivado.
 
 | Đại lượng | i2c_master đứng riêng | basys3_top demo |
 |---|---:|---:|
@@ -386,11 +386,11 @@ Yosys 0.71 chạy [script](../fpga/yosys_estimate.ys) `synth_xilinx -family xc7`
 | BUFG | Không tính trong report lõi | 1 |
 | IBUF / OBUF / IOBUF | Không tính trong report lõi | 19 / 16 / 2 |
 
-Top có **ít LUT hơn** nhưng **nhiều FF hơn** lõi riêng. Top cố định `use_reg=0`, `nbytes=1`, `reg_addr=0` nên công cụ loại bớt phần thanh ghi, nhiều byte và repeated START; top lại thêm chống dội, đồng bộ reset và cờ LED. Không dùng 118 LUT của top làm chi phí của lõi đầy đủ. Report trên nguồn trước X007 (132/117 LUT) được giữ làm lịch sử: [IP](../evidence/C002-yosys_ip_stat-truoc-X007.rpt), [top](../evidence/C002-yosys_top_stat-truoc-X007.rpt).
+Top có **ít LUT hơn** nhưng **nhiều FF hơn** lõi riêng. Top cố định `use_reg=0`, `nbytes=1`, `reg_addr=0` nên công cụ loại bớt phần thanh ghi, nhiều byte và repeated START; top lại thêm chống dội, đồng bộ reset và cờ LED. Không dùng 118 LUT của top làm chi phí của lõi đầy đủ. Report trên nguồn trước X007 (132/117 LUT) được giữ làm lịch sử: IP, top.
 
 ### 6.2 Kết quả Vivado trên nguồn hiện tại (X009)
 
-Vivado **2023.2 Build 4029153**, part **xc7a35tcpg236-1**, chạy [build.tcl](../evidence/X009-source-fpga__build.tcl) và [XDC](../evidence/X009-source-fpga__basys3.xdc) trên bản sao đường dẫn ASCII. SHA256 của RTL, top, debounce, XDC và Tcl trong lượt build trùng nguồn hiện tại ([provenance](../evidence/X009-provenance.json)). [Log](../evidence/X009-vivado.log) có `Bitgen Completed Successfully`, mã thoát 0, không có ERROR hay CRITICAL WARNING.
+Vivado **2023.2 Build 4029153**, part **xc7a35tcpg236-1**, chạy [build.tcl](../fpga/build.tcl) và [XDC](../fpga/basys3.xdc) trên bản sao đường dẫn ASCII. SHA256 của RTL, top, debounce, XDC và Tcl trong lượt build trùng nguồn hiện tại ([provenance](../evidence/X009-summary.json)). [Log](../evidence/X009-summary.json) có `Bitgen Completed Successfully`, mã thoát 0, không có ERROR hay CRITICAL WARNING.
 
 | Thiết kế / giai đoạn | LUT | FF | Nguồn |
 |---|---:|---:|---|
@@ -441,7 +441,7 @@ Các cảnh báo thường trong log, đã phân loại:
 
 ### 6.6 Mốc lịch sử T004 — nguồn trước X007
 
-Lượt T004 (03/12/2026) build nguồn trước khi sửa `qtick` ở X007: lõi OOC 98 LUT / 76 FF, top sau route 89 LUT / 85 FF, WNS +5,271 ns, WHS +0,139 ns, Fmax OOC ước lượng 252,8 MHz ([summary T004](../evidence/T004-summary.json)). Các số này không áp dụng cho RTL hiện tại; chỉ giữ để so sánh và truy vết.
+Lượt T004 (03/12/2026) build nguồn trước khi sửa `qtick` ở X007: lõi OOC 98 LUT / 76 FF, top sau route 89 LUT / 85 FF, WNS +5,271 ns, WHS +0,139 ns, Fmax OOC ước lượng 252,8 MHz (summary T004). Các số này không áp dụng cho RTL hiện tại; chỉ giữ để so sánh và truy vết.
 
 ## 7. Giới hạn của mô phỏng và hướng phát triển
 
@@ -516,7 +516,7 @@ py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T12 --output evidence/fig/T003
 .\evidence\fault\T005-check-exits.ps1
 ```
 
-Lệnh cuối tạo/chạy bản sao lỗi và ghi vào sim_out, cần giữ khoá khi chạy. Nó không sửa RTL nguồn. Bản lưu trước sửa T005 nằm trong `_backup/20261203-1244/`; diff và hash phục vụ review nằm trong [changes.diff](../evidence/T005-changes.diff) và [validation](../evidence/T005-validation.log).
+Lệnh cuối tạo/chạy bản sao lỗi và ghi vào sim_out, cần giữ khoá khi chạy. Nó không sửa RTL nguồn. Bản lưu trước sửa T005 nằm trong `_backup/20261203-1244/`; diff và hash phục vụ review nằm trong changes.diff và validation.
 
 ### 9.3 Tổng hợp và formal
 
@@ -525,27 +525,27 @@ yowasp-yosys -s fpga/yosys_estimate.ys
 yowasp-yosys -s formal/i2c_formal.ys
 ```
 
-Trên máy đã chạy T009, executable nằm ở `$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe`; có thể gọi bằng `& "$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe" -s formal/i2c_formal.ys`. Nếu executable không ở PATH, dùng đường dẫn cài đặt đang có; không xem lỗi gọi công cụ là kết quả FAIL của thiết kế. Formal đạt khi có `Induction step proven: SUCCESS!` và không có lỗi chứng minh. Script mặc định chạy QDIV=2; `verify_x016.py` tự tạo thêm bản QDIV=1. Lượt X009 build Vivado trên RTL hiện tại ([hồ sơ](../evidence/X009-review.md)); mốc T004 đã chạy Vivado trên bản sao đường dẫn ASCII. Trên máy này dùng Vivado 2023.2 cài ở đường dẫn ASCII, thư mục làm việc `D:/i2c_build`, wrapper [T004-run-build.tcl](../evidence/T004-run-build.tcl). Bản cài trong APP có đường dẫn Unicode làm synthesis không đọc được thư viện khi dùng junction D:/Xilinx; [log lượt lỗi](../evidence/T004-attempt1-unicode-vivado.log) đã giữ. Bản sao công cụ ASCII hoạt động, không thay đổi bản cài gốc. Chỉ chép đúng report/tệp kết quả về thư mục dự án; không đồng bộ gương.
+Trên máy đã chạy T009, executable nằm ở `$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe`; có thể gọi bằng `& "$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe" -s formal/i2c_formal.ys`. Nếu executable không ở PATH, dùng đường dẫn cài đặt đang có; không xem lỗi gọi công cụ là kết quả FAIL của thiết kế. Formal đạt khi có `Induction step proven: SUCCESS!` và không có lỗi chứng minh. Script mặc định chạy QDIV=2; `verify_x016.py` tự tạo thêm bản QDIV=1. Lượt X009 build Vivado trên RTL hiện tại ([hồ sơ](../evidence/X009-summary.json)); mốc T004 đã chạy Vivado trên bản sao đường dẫn ASCII. Trên máy này dùng Vivado 2023.2 cài ở đường dẫn ASCII, thư mục làm việc `D:/i2c_build`, wrapper T004-run-build.tcl. Bản cài trong APP có đường dẫn Unicode làm synthesis không đọc được thư viện khi dùng junction D:/Xilinx; log lượt lỗi đã giữ. Bản sao công cụ ASCII hoạt động, không thay đổi bản cài gốc. Chỉ chép đúng report/tệp kết quả về thư mục dự án; không đồng bộ gương.
 
 ### 9.4 Danh mục minh chứng chính
 
 | Nhóm minh chứng | Tệp |
 |---|---|
-| Kiểm chứng cuối X016 | [Hồ sơ](../evidence/X016-review.md), [summary](../evidence/X016-final-20261204-234347-summary.json), [validation](../evidence/X016-validation.json), [diff](../evidence/X016-changes.patch); review chéo đạt và chạy lại độc lập ([C003](../evidence/C003-review-X016.md)) |
-| Sửa RTL X007 | [Hồ sơ](../evidence/X007-review.md), [summary](../evidence/X007-current-20261204-133723-summary.json); review chéo đạt ([C002](../evidence/C002-review-X007-X009-X010.md)); số hồi quy X007 nay là mốc lịch sử |
-| Baseline trước sửa, lịch sử | [IP T001](../evidence/T001-ip-baseline.log), [board T001](../evidence/T001-board-baseline.log), hai VCD tương ứng, toolchain/hash |
-| Hồi quy T005, lịch sử | [IP](../evidence/T005-ip.log), [board](../evidence/T005-board.log), hai VCD PASS |
-| Trước/sau cài lỗi | X016: [16 control](../evidence/X016-validation.json); C003: [mutant late_data](../evidence/C003-mut-late-data.log), [fast_clk](../evidence/C003-mut-fast-clk.log), [final_nack TB cũ](../evidence/C003-mut-final-nack-tb-truoc-X016.log) / [TB X016](../evidence/C003-mut-final-nack-tb-X016.log). Lịch sử T005: [T9 cũ](../evidence/T005-fault-t9-old.log), [T9 mới](../evidence/T005-fault-t9-new.log), log lỗi toàn cục và validation |
+| Kiểm chứng cuối X016 | [Hồ sơ](../evidence/X016-final-20261205-150222-summary.json), [summary](../evidence/X016-final-20261205-150222-summary.json), [validation](../evidence/X016-final-20261205-150222-summary.json), diff; review chéo đạt và chạy lại độc lập ([C003](../evidence/C003-mutants-20261205-150321-summary.json)) |
+| Sửa RTL X007 | Hồ sơ, summary; review chéo đạt (C002); số hồi quy X007 nay là mốc lịch sử |
+| Baseline trước sửa, lịch sử | IP T001, board T001, hai VCD tương ứng, toolchain/hash |
+| Hồi quy T005, lịch sử | IP, board, hai VCD PASS |
+| Trước/sau cài lỗi | X016: [16 control](../evidence/X016-final-20261205-150222-summary.json); C003: [mutant late_data](../evidence/C003-mutants-20261205-150321-mut-late-data.log), [fast_clk](../evidence/C003-mutants-20261205-150321-mut-fast-clk.log), [final_nack TB cũ](../evidence/C003-mutants-20261205-150321-mut-final-nack-tb-truoc-X016.log) / [TB X016](../evidence/C003-mutants-20261205-150321-mut-final-nack-tb-X016.log). Lịch sử T005: T9 cũ, T9 mới, log lỗi toàn cục và validation |
 | Hình dạng sóng | Hai PNG T9/T12, hình board B1–B4 trong evidence/fig/, JSON/.gtkw tương ứng và [ghi chú](hinh_dang_song_va_anh_xa_test.md) |
-| Tổng hợp Yosys | Hai report fpga/yosys_*_stat.rpt chạy lại trên RTL hiện tại; [log C002](../evidence/C002-yosys.log) |
-| Vivado nguồn hiện tại | [Hồ sơ X009](../evidence/X009-review.md), report X009-post_route_*, [bitstream](../evidence/X009-basys3_top.bit), [provenance](../evidence/X009-provenance.json) |
-| Mô phỏng board XSim | [Summary X016](../evidence/X016-20261204_234442-summary.json), [log X016](../evidence/X016-20261204_234442-rtl-xsim.log); lượt đầu [X010](../evidence/X010-20261204_143324-summary.json), [quan sát GUI X011](../evidence/X011-report.md) |
-| Formal | X016: [QDIV1](../evidence/X016-final-20261204-234347-formal-q1.log), [QDIV2](../evidence/X016-final-20261204-234347-formal-q2.log), induction SUCCESS độ dài 23/30. Mốc lịch sử [T009 QDIV=2](../evidence/T009-formal.log) |
-| Hồi quy sạch, mốc lịch sử | [IP T009](../evidence/T009-clean-ip.log): 733 phép kiểm; [board T009](../evidence/T009-clean-board.log): 10 phép kiểm; nguồn trước X007 |
-| Vivado mốc nguồn trước X007 | [Log build](../evidence/T004-vivado.log), toàn bộ report T004-*, bitstream, netlist/SDF và summary JSON |
-| Board thật / XSim sau route (SDF) | Board thật: không nằm trong phạm vi đã chốt. SDF: mới thăm dò, chưa hoàn tất ([X010 timing-partial](../evidence/X010-timing-partial.json)) |
+| Tổng hợp Yosys | Hai report fpga/yosys_*_stat.rpt chạy lại trên RTL hiện tại; log C002 |
+| Vivado nguồn hiện tại | [Hồ sơ X009](../evidence/X009-summary.json), report X009-post_route_*, [bitstream](../evidence/X009-basys3_top.bit), [provenance](../evidence/X009-summary.json) |
+| Mô phỏng board XSim | [Summary X016](../evidence/X016-xsim-20261205_150223-summary.json), [log X016](../evidence/X016-xsim-20261205_150223-rtl-xsim.log); lượt đầu X010, quan sát GUI X011 |
+| Formal | X016: [QDIV1](../evidence/X016-final-20261205-150222-formal-q1.log), [QDIV2](../evidence/X016-final-20261205-150222-formal-q2.log), induction SUCCESS độ dài 23/30. Mốc lịch sử T009 QDIV=2 |
+| Hồi quy sạch, mốc lịch sử | IP T009: 733 phép kiểm; board T009: 10 phép kiểm; nguồn trước X007 |
+| Vivado mốc nguồn trước X007 | Log build, toàn bộ report T004-*, bitstream, netlist/SDF và summary JSON |
+| Board thật / XSim sau route (SDF) | Board thật: không nằm trong phạm vi đã chốt. SDF: mới thăm dò, chưa hoàn tất (X010 timing-partial) |
 
-Thư mục [nop-bai](../evidence/nop-bai/MANIFEST.md) là gói đối chiếu của T004, nguồn trước X007, chỉ còn giá trị lịch sử. Gói nộp cho RTL hiện tại là [X017-goi-nop-20261205-013101](../evidence/X017-goi-nop-20261205-013101/MANIFEST.md): 263 tệp có SHA256 trong MANIFEST, review chéo đạt ([C004](../evidence/C004-review-X017.md)). Bitstream hiện tại trong gói là `evidence/X009-basys3_top.bit`. Định dạng Word/PDF/slide chờ nhóm chốt. [Hướng dẫn nghiên cứu và chạy thử](huong_dan_nghien_cuu_va_chay_thu.md) trình bày trình tự quan sát và những thử nghiệm còn đề xuất.
+Thư mục nop-bai là gói đối chiếu của T004, nguồn trước X007, chỉ còn giá trị lịch sử. Gói nộp cho RTL hiện tại là X017-goi-nop-20261205-013101: 263 tệp có SHA256 trong MANIFEST, review chéo đạt (C004). Bitstream hiện tại trong gói là `evidence/X009-basys3_top.bit`. Định dạng Word/PDF/slide chờ nhóm chốt. [Hướng dẫn nghiên cứu và chạy thử](huong_dan_nghien_cuu_va_chay_thu.md) trình bày trình tự quan sát và những thử nghiệm còn đề xuất.
 
 ### 9.5 Kịch bản trình bày khoảng năm phút
 

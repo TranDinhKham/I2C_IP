@@ -1,0 +1,27 @@
+VCD info: dumpfile stretch_probe.vcd opened for output.
+STRETCH_RESULT QDIV=250 edge=4 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=10 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=14 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=19 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=24 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=32 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=38 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=250 edge=47 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=4 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=10 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=14 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=19 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=24 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=32 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=38 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=2 edge=47 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=4 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=10 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=14 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=19 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=24 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=32 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=38 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_RESULT QDIV=1 edge=47 checks=10 errors=0 transactions=1 hold_ns=2000000 sva=0
+STRETCH_PROBE_PASSED cases=24 checks=240 transactions=24
+tb/tb_i2c_stretch.sv:80: $finish called at 2865000000 (1ps)

@@ -1,0 +1,2 @@
+FATAL: rtl/i2c_master.v:68: I2C_CONFIG_REJECTED: positive SYS_CLK_HZ/I2C_HZ and QDIV >= 1 required
+       Time: 0  Scope: invalid.dut.g_invalid_parameters

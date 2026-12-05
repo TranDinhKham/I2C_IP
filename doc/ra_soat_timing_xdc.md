@@ -1,8 +1,8 @@
 # Rà soát ràng buộc XDC và phạm vi diễn giải timing
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-review.md), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
 
-> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem [hồ sơ X007](../evidence/X007-review.md) cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-review.md). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
+> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
 
 Tài liệu trả lời câu 3 ở mục 10 của [kế hoạch kiểm chứng](ke_hoach_kiem_chung_fpga.md). Căn cứ: [basys3.xdc](../fpga/basys3.xdc), [basys3_top.v](../fpga/basys3_top.v), [i2c_master.v](../rtl/i2c_master.v), [debounce.v](../fpga/debounce.v), [build.tcl](../fpga/build.tcl). Các mục 1–5 là rà soát mã ban đầu. T004 đã có report thực chạy ngày 03/12/2026; mục 6 đối chiếu kết quả và nêu các ngoại lệ timing còn giữ nguyên.
 
@@ -62,24 +62,24 @@ Không cần sửa XDC. Ràng buộc hiện tại khớp với RTL, chỉ cần 
 
 ## 6. Đối chiếu report thật T004 ngày 03/12/2026
 
-Vivado 2023.2 Build 4029153 đã triển khai `basys3_top` trên `xc7a35tcpg236-1` đến bitstream. [Log thành công](../evidence/T004-vivado.log) kết thúc mã 0; [summary](../evidence/T004-summary.json) và [validation](../evidence/T004-validation.log) ghi nguồn/các artifact cùng lượt. RTL, top, XDC và build.tcl không đổi trong T004.
+Vivado 2023.2 Build 4029153 đã triển khai `basys3_top` trên `xc7a35tcpg236-1` đến bitstream. Log thành công kết thúc mã 0; summary và validation ghi nguồn/các artifact cùng lượt. RTL, top, XDC và build.tcl không đổi trong T004.
 
 | Kiểm tra | Kết quả thực tế | Minh chứng |
 |---|---|---|
-| Clock | sys_clk_pin, 10 ns, 100 MHz | [Timing](../evidence/T004-post_route_timing.rpt) |
+| Clock | sys_clk_pin, 10 ns, 100 MHz | Timing |
 | Setup | WNS +5,271 ns, TNS 0, endpoint vi phạm 0 | Timing, Design Timing Summary |
 | Hold | WHS +0,139 ns, THS 0, endpoint vi phạm 0 | Timing, Design Timing Summary |
 | Check_timing | no_clock=0; unconstrained_internal_endpoints=0; multiple_clock=0; loops=0 | Timing, đầu report |
 | Các port có ngoại lệ | 20 input và 13 output không có delay do false path đã khai báo; số port thiếu delay không được giải thích là 0 | Timing, no_input_delay/no_output_delay |
-| Clock interaction | Chỉ sys_clk_pin → sys_clk_pin, Clean/Timed | [Clock interaction](../evidence/T004-post_route_clock_interaction.rpt) |
-| DRC | 0 vi phạm | [DRC](../evidence/T004-post_route_drc.rpt) |
-| Methodology | 0 vi phạm | [Methodology](../evidence/T004-post_route_methodology.rpt) |
-| Utilization top sau route | 89 LUT, 85 FF, 37 IOB, một BUFGCTRL | [Utilization](../evidence/T004-post_route_utilization.rpt) |
+| Clock interaction | Chỉ sys_clk_pin → sys_clk_pin, Clean/Timed | Clock interaction |
+| DRC | 0 vi phạm | DRC |
+| Methodology | 0 vi phạm | Methodology |
+| Utilization top sau route | 89 LUT, 85 FF, 37 IOB, một BUFGCTRL | Utilization |
 
 Phạm vi kết luận: các đường nội bộ được công cụ phân tích đáp ứng ràng buộc 100 MHz trong lượt route này. Ngoài nhóm setup/hold, report còn có nhóm async reset; không nói tất cả I/O đã được kiểm timing. Giữ nguyên giả định SW đứng yên khi chốt lệnh; không suy ra sườn bus hoặc hoạt động vật lý từ slack. No_clock/unconstrained_internal_endpoints bằng 0 không xóa bỏ phạm vi loại trừ do false path.
 
 Report timing xuất trước report_methodology nên phần methodology nhúng trong timing report ghi chưa có kết quả. Report methodology độc lập xuất sau đó trên cùng thiết kế routed có 0 vi phạm; cần đọc tệp độc lập này.
 
-**Cảnh báo đã đọc.** Lượt thành công không có ERROR/CRITICAL WARNING. Các WARNING là Synth 8-7080 (không chia synthesis song song cho thiết kế nhỏ), filemgmt 56-12 (bỏ qua lần thêm lại cùng tệp RTL), Synth 8-3917 (LED[12:8] hằng 0 theo top), và Timing 38-242. Cảnh báo cuối thuộc lõi **OOC sau synthesis**: HD.CLK_SRC chưa đặt, chưa ước lượng clock delay/skew vật lý. Vì vậy [ip_fmax.txt](../evidence/T004-ip_fmax.txt) ghi 252,8 MHz chỉ là ước lượng từ WNS +6,044 ns, không phải Fmax sau route; nó tách khỏi bằng chứng timing top sau route ở bảng trên.
+**Cảnh báo đã đọc.** Lượt thành công không có ERROR/CRITICAL WARNING. Các WARNING là Synth 8-7080 (không chia synthesis song song cho thiết kế nhỏ), filemgmt 56-12 (bỏ qua lần thêm lại cùng tệp RTL), Synth 8-3917 (LED[12:8] hằng 0 theo top), và Timing 38-242. Cảnh báo cuối thuộc lõi **OOC sau synthesis**: HD.CLK_SRC chưa đặt, chưa ước lượng clock delay/skew vật lý. Vì vậy ip_fmax.txt ghi 252,8 MHz chỉ là ước lượng từ WNS +6,044 ns, không phải Fmax sau route; nó tách khỏi bằng chứng timing top sau route ở bảng trên.
 
-**Công cụ và tái lập.** Lượt đầu dùng D:/Xilinx là junction về thư mục cài Unicode bị lỗi đọc XILINX.lib ([log lỗi](../evidence/T004-attempt1-unicode-vivado.log)). Bản sao Vivado ở đường dẫn ASCII và dự án D:/i2c_build đã chạy thành công; không đổi bản cài trong APP. Các report/bitstream/netlist/SDF được chép riêng về evidence, không mirror. Đã sinh [bitstream](../evidence/T004-basys3_top.bit); chưa nạp board và chưa chạy XSim với SDF.
+**Công cụ và tái lập.** Lượt đầu dùng D:/Xilinx là junction về thư mục cài Unicode bị lỗi đọc XILINX.lib (log lỗi). Bản sao Vivado ở đường dẫn ASCII và dự án D:/i2c_build đã chạy thành công; không đổi bản cài trong APP. Các report/bitstream/netlist/SDF được chép riêng về evidence, không mirror. Đã sinh bitstream; chưa nạp board và chưa chạy XSim với SDF.

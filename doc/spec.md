@@ -1,6 +1,6 @@
 # Đặc tả lõi IP I2C Master
 
-> **Trạng thái nguồn cuối — 05/12/2026:** RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`. Kiểm chứng cuối X016, review chéo đạt ([C003](../evidence/C003-review-X016.md)); build Vivado X009 trên cùng RTL: IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns** ([X009](../evidence/X009-review.md)). Kết quả chi tiết ở [báo cáo](bao_cao_do_an.md) mục 5 và 6.
+> **Trạng thái nguồn cuối — 05/12/2026:** RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`. Kiểm chứng cuối X016, review chéo đạt ([C003](../evidence/C003-mutants-20261205-150321-summary.json)); build Vivado X009 trên cùng RTL: IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns** ([X009](../evidence/X009-summary.json)). Kết quả chi tiết ở [báo cáo](bao_cao_do_an.md) mục 5 và 6.
 
 ## 1. Tính năng
 
@@ -24,7 +24,7 @@ Cấu hình nộp được kiểm chứng timing vẫn là **100 MHz / 100 kHz, 
 
 `qtick = (div_cnt == QDIV-1) && !stretch`: khi master đã thả SCL nhưng SCL đồng bộ còn thấp, cả tick FSM lẫn bộ đếm chờ. Khi SCL đồng bộ cao, tick còn chờ được phát và FSM tiếp tục quarter tương ứng; điểm lấy mẫu SDA vẫn cuối pha 1, cạnh kéo thấp vẫn cuối pha 2. Với QDIV=1, điều kiện `!stretch` trực tiếp khắc phục tick luôn đúng của nguồn cũ. Với QDIV lớn hơn, điều kiện cũng ngăn tiến FSM nếu divider đã ở giá trị cuối khi stretch có hiệu lực. Độ trễ phản hồi hai FF được tính trong probe/timing số; chưa mô hình sườn analog hoặc metastability.
 
-Reset bất đồng bộ đưa master về IDLE và thả `scl_oe/sda_oe`; mức bus sau reset còn phụ thuộc driver của slave và pull-up. Slave đang gửi 00 có thể giữ SDA thấp dù master đã reset. [Probe reset X006](../evidence/X006-i2c-reset-probe.log) là minh chứng lịch sử trên nguồn cũ; driver tạo chín xung bus clear thuộc testbench nghiên cứu, không nằm trong lõi. Slave giữ SCL vô hạn có thể làm giao dịch chờ vô hạn; chưa có timeout/recovery trong IP.
+Reset bất đồng bộ đưa master về IDLE và thả `scl_oe/sda_oe`; mức bus sau reset còn phụ thuộc driver của slave và pull-up. Slave đang gửi 00 có thể giữ SDA thấp dù master đã reset. Probe reset X006 là minh chứng lịch sử trên nguồn cũ; driver tạo chín xung bus clear thuộc testbench nghiên cứu, không nằm trong lõi. Slave giữ SCL vô hạn có thể làm giao dịch chờ vô hạn; chưa có timeout/recovery trong IP.
 
 ### Các dạng giao dịch
 
@@ -128,7 +128,7 @@ IDLE --start--> START --> ADDR --> ADDR_ACK --NACK------------------------------
 
 ## 4. Thông số thời gian (100 MHz / 100 kHz)
 
-Số đo lấy từ hai monitor đọc dây trong `tb_i2c_master.sv`, lượt [X016 seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log) trên RTL hiện tại; seed 42/2026 cho cùng min/max. Cả 11 dòng đều là **phép kiểm** có ngưỡng. Sáu dòng đầu do monitor cũ đo (giá trị trùng mốc lịch sử T005/T009/X007). Năm dòng sau do monitor M1 thêm ở X016 đo. Ngưỡng theo Bảng 11 của NXP UM10204 cho Standard-mode.
+Số đo lấy từ hai monitor đọc dây trong `tb_i2c_master.sv`, lượt [X016 seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log) trên RTL hiện tại; seed 42/2026 cho cùng min/max. Cả 11 dòng đều là **phép kiểm** có ngưỡng. Sáu dòng đầu do monitor cũ đo (giá trị trùng mốc lịch sử T005/T009/X007). Năm dòng sau do monitor M1 thêm ở X016 đo. Ngưỡng theo Bảng 11 của NXP UM10204 cho Standard-mode.
 
 | Thông số | Yêu cầu Standard-mode (UM10204) | Thiết kế (giá trị xấu nhất đo được) |
 |---|---|---|
@@ -151,7 +151,7 @@ Số đo lấy từ hai monitor đọc dây trong `tb_i2c_master.sv`, lượt [X
 - Ở Fast-mode (400 kHz), tỉ lệ 50/50 cho tLOW = 1.25 µs, **thấp hơn** mức tối thiểu 1.3 µs. Muốn đúng chuẩn ở 400 kHz phải tăng thời gian mức thấp, ví dụ chia tỉ lệ thấp/cao thành 60/40 (LIM-02).
 - Số đo là mô phỏng số với pull-up lý tưởng, không có thời gian sườn hay điện dung (LIM-05).
 
-**Kết quả X016 trên nguồn hiện tại:** [seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log), [seed 42](../evidence/X016-final-20261204-234347-ip-seed-42.log), [seed 2026](../evidence/X016-final-20261204-234347-ip-seed-2026.log) đều chạy đủ T1–T21, đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch và 34 ô ma trận. [Board Icarus](../evidence/X016-final-20261204-234347-board.log) đạt 10 phép kiểm; [board XSim](../evidence/X016-20261204_234442-summary.json) đạt 17 phép kiểm. Mọi lượt đúng có SVA 0, mã 0. [Formal QDIV1](../evidence/X016-final-20261204-234347-formal-q1.log)/[QDIV2](../evidence/X016-final-20261204-234347-formal-q2.log) chứng minh 15 safety assertion ở induction length 23/30. Hồ sơ: [X016](../evidence/X016-review.md); review chéo đạt và chạy lại độc lập: [C003](../evidence/C003-review-X016.md). Số X007 (seed 1: 2054 phép kiểm/146 giao dịch; seed 42/2026 chỉ T1–T16) là mốc lịch sử.
+**Kết quả X016 trên nguồn hiện tại:** [seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log), [seed 42](../evidence/X016-final-20261205-150222-ip-seed-42.log), [seed 2026](../evidence/X016-final-20261205-150222-ip-seed-2026.log) đều chạy đủ T1–T21, đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch và 34 ô ma trận. [Board Icarus](../evidence/X016-final-20261205-150222-board.log) đạt 10 phép kiểm; [board XSim](../evidence/X016-xsim-20261205_150223-summary.json) đạt 17 phép kiểm. Mọi lượt đúng có SVA 0, mã 0. [Formal QDIV1](../evidence/X016-final-20261205-150222-formal-q1.log)/[QDIV2](../evidence/X016-final-20261205-150222-formal-q2.log) chứng minh 15 safety assertion ở induction length 23/30. Hồ sơ: [X016](../evidence/X016-final-20261205-150222-summary.json); review chéo đạt và chạy lại độc lập: [C003](../evidence/C003-mutants-20261205-150321-summary.json). Số X007 (seed 1: 2054 phép kiểm/146 giao dịch; seed 42/2026 chỉ T1–T16) là mốc lịch sử.
 
 ## 5. Kế hoạch kiểm chứng
 
@@ -192,9 +192,9 @@ Bus có 5 slave (từ X007) (mô hình trong `tb/i2c_slave_model.sv`):
 | T21 | Ghi đúng 3 byte tới 0x3C, slave NACK byte thứ 3 (byte cuối) | `ack_err = 1` tại xung `done`, đúng 3 byte trên dây, một STOP, bus rảnh, byte bị NACK không được lưu; giao dịch sau xoá `ack_err` và ghi đúng |
 | Giao thức | Đếm START / Sr / STOP; hai monitor đo 11 thông số thời gian trên dây | Khớp số giao dịch, đạt bảng ở mục 4 |
 
-Kết quả hiện tại: X016, ba seed đạt 2067/2060/2054 phép kiểm trong 21 nhóm T1–T21 (mục 4). Có 16 negative control bắt đúng lỗi mục tiêu, gồm 5 control timing M1 và control "bỏ NACK byte ghi cuối" chỉ T21 bắt được ([validation](../evidence/X016-validation.json), [review C003](../evidence/C003-review-X016.md)).
+Kết quả hiện tại: X016, ba seed đạt 2067/2060/2054 phép kiểm trong 21 nhóm T1–T21 (mục 4). Có 16 negative control bắt đúng lỗi mục tiêu, gồm 5 control timing M1 và control "bỏ NACK byte ghi cuối" chỉ T21 bắt được ([validation](../evidence/X016-final-20261205-150222-summary.json), [review C003](../evidence/C003-mutants-20261205-150321-summary.json)).
 
-Mốc lịch sử T005 trên nguồn trước X007: **ALL TESTS PASSED (733 phép kiểm)** trong 16 nhóm T1–T16, **0 vi phạm trên 15 assertion SVA**; [log IP](../evidence/T005-ip.log), [hồi quy sạch T009](../evidence/T009-clean-ip.log). Mỗi lần đọc thành công tới ba slave kiểm thêm số byte do slave đếm trên SCL/SDA và NACK cuối do slave lấy mẫu. Baseline trước T005 là 146 phép kiểm ([T001](../evidence/T001-ip-baseline.log)); không dùng số baseline làm kết quả của nguồn mới. T005 đã được review chéo đạt ngày 03/12/2026; chi tiết trong [sva.md](sva.md).
+Mốc lịch sử T005 trên nguồn trước X007: **ALL TESTS PASSED (733 phép kiểm)** trong 16 nhóm T1–T16, **0 vi phạm trên 15 assertion SVA**; log IP, hồi quy sạch T009. Mỗi lần đọc thành công tới ba slave kiểm thêm số byte do slave đếm trên SCL/SDA và NACK cuối do slave lấy mẫu. Baseline trước T005 là 146 phép kiểm (T001); không dùng số baseline làm kết quả của nguồn mới. T005 đã được review chéo đạt ngày 03/12/2026; chi tiết trong [sva.md](sva.md).
 
 Để chắc testbench thật sự bắt được lỗi, đã thử cố tình cài lỗi vào RTL. Bảng dưới là số liệu lịch sử ghi trước khi thêm SVA; các biến thể này chưa được chạy lại trong T005/X002. Minh chứng cài lỗi mới được giữ trong [sva.md §5.1](sva.md#51-minh-chứng-trướcsau-cho-ack-byte-cuối-t005), không gộp số lỗi lịch sử vào kết quả hiện tại:
 
@@ -213,7 +213,7 @@ Mốc lịch sử T005 trên nguồn trước X007: **ALL TESTS PASSED (733 phé
 
 Testbench đóng vai người dùng: gạt SW, nhấn BTNC (có giả lập rung phím), nhấn BTNU, rồi đọc LED. Trong mô phỏng mức board, mô hình slave 0x50 được nối vào hai cổng SCL/SDA tương ứng JA1/JA2. Top demo dùng giao dịch một byte.
 
-Kết quả hiện tại: **BOARD TEST PASSED (10 phép kiểm)**, gồm 9 kiểm tra chức năng và 1 kiểm tra tổng SVA, có 0 vi phạm ([X016](../evidence/X016-final-20261204-234347-board.log); mốc lịch sử [T005](../evidence/T005-board.log)). Bản Vivado XSim `tb/tb_board_xsim.sv` dùng debounce 10 ms như bitstream: **17 phép kiểm, 3 giao dịch**, SVA 0 ([X016](../evidence/X016-20261204_234442-summary.json), [hướng dẫn](mo_phong_board_vivado_xsim.md)). Phạm vi đề tài đã chốt là nghiên cứu trên mô phỏng và tổng hợp; mô phỏng mức board được dùng cho phần trình diễn, không có số đo phần cứng.
+Kết quả hiện tại: **BOARD TEST PASSED (10 phép kiểm)**, gồm 9 kiểm tra chức năng và 1 kiểm tra tổng SVA, có 0 vi phạm ([X016](../evidence/X016-final-20261205-150222-board.log); mốc lịch sử T005). Bản Vivado XSim `tb/tb_board_xsim.sv` dùng debounce 10 ms như bitstream: **17 phép kiểm, 3 giao dịch**, SVA 0 ([X016](../evidence/X016-xsim-20261205_150223-summary.json), [hướng dẫn](mo_phong_board_vivado_xsim.md)). Phạm vi đề tài đã chốt là nghiên cứu trên mô phỏng và tổng hợp; mô phỏng mức board được dùng cho phần trình diễn, không có số đo phần cứng.
 
 > Đây là **mô phỏng**, không phải đo trên phần cứng thật.
 
@@ -226,34 +226,34 @@ Kết quả hiện tại: **BOARD TEST PASSED (10 phép kiểm)**, gồm 9 kiể
 
 ## 7. Yêu cầu nghiệm thu
 
-Danh sách do nhóm duyệt ngày 04/12/2026, chi tiết tiêu chí trong [review C001](../evidence/C001-review-yeu-cau-X012.md) §3. Nhóm A là yêu cầu cốt lõi của đề tài, nhóm B là chức năng hiện có cần giữ, nhóm C là điều kiện nghiệm thu và đóng gói. Cột "Trạng thái" phản ánh minh chứng trên RTL SHA256 `f7b87e1f…`, cập nhật theo X016 và review C003 ngày 05/12/2026; "Có" nghĩa là log PASS đã có và đã được review chéo, chưa đồng nghĩa nghiệm thu của giảng viên.
+Danh sách do nhóm duyệt ngày 04/12/2026, chi tiết tiêu chí trong review C001 §3. Nhóm A là yêu cầu cốt lõi của đề tài, nhóm B là chức năng hiện có cần giữ, nhóm C là điều kiện nghiệm thu và đóng gói. Cột "Trạng thái" phản ánh minh chứng trên RTL SHA256 `f7b87e1f…`, cập nhật theo X016 và review C003 ngày 05/12/2026; "Có" nghĩa là log PASS đã có và đã được review chéo, chưa đồng nghĩa nghiệm thu của giảng viên.
 
 ### 7.1 Ma trận yêu cầu → test → minh chứng
 
 | Mã | Nhóm | Yêu cầu | Test | Minh chứng | Trạng thái |
 |---|---|---|---|---|---|
-| REQ-I2C-013 | A | START, STOP, Sr đúng điều kiện trên bus; mỗi giao dịch một START, một STOP (trừ khi bị reset) | Monitor bus đếm START/Sr/STOP; T9; SVA A5–A7, A15 | [X016 seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log) | Có |
+| REQ-I2C-013 | A | START, STOP, Sr đúng điều kiện trên bus; mỗi giao dịch một START, một STOP (trừ khi bị reset) | Monitor bus đếm START/Sr/STOP; T9; SVA A5–A7, A15 | [X016 seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log) | Có |
 | REQ-I2C-014 | A | Byte địa chỉ `{addr[6:0], R/W}` MSB trước; chỉ slave đúng địa chỉ ACK | T1, T4, T9, T19; slave model giải mã từ SCL/SDA | X016 seed 1 | Có |
 | REQ-I2C-003 | A | Ghi N byte đúng nội dung, thứ tự, MSB trước | T1, T3, T8, T13, T16, T17 | X016 seed 1 | Có |
 | REQ-I2C-004 | A | Đọc N byte đúng nội dung, thứ tự; slave đếm đúng N byte | T2, T3, T9–T11, T13, T16, T17 | X016 seed 1 | Có |
 | REQ-I2C-007 | A | Master ACK các byte giữa, NACK byte cuối rồi STOP | Slave lấy mẫu `master_ack`; SVA A13 | X016 seed 1 | Có |
-| REQ-I2C-008 | A | Slave NACK (địa chỉ, byte thanh ghi, ADDR+R sau Sr, byte ghi kể cả byte cuối) → STOP, `ack_err=1` | T4, T12, T14, T18–T21; SVA A10, A11 | X016 seed 1; control final-NACK chỉ T21 bắt ([C003](../evidence/C003-review-X016.md)) | Có |
-| REQ-I2C-012 | A | Timing bus Standard-mode ở 100 MHz / 100 kHz (mục 4) | Hai monitor đọc dây trong `tb_i2c_master.sv`, 11 phép kiểm (mục 4); 5 control timing | X016 seed 1, [C003](../evidence/C003-review-X016.md) | Có |
-| REQ-FPGA-001 | A | Tổng hợp, báo cáo tài nguyên lõi và top | Vivado OOC + post-route; Yosys | [X009](../evidence/X009-review.md), [Yosys C002](../evidence/C002-yosys.log) | Có |
-| REQ-FPGA-002 | A | P&R, timing nội bộ 100 MHz đạt, DRC 0, bitstream, provenance khớp nguồn | Vivado X009 | [timing](../evidence/X009-post_route_timing.rpt), [provenance](../evidence/X009-provenance.json) | Có |
+| REQ-I2C-008 | A | Slave NACK (địa chỉ, byte thanh ghi, ADDR+R sau Sr, byte ghi kể cả byte cuối) → STOP, `ack_err=1` | T4, T12, T14, T18–T21; SVA A10, A11 | X016 seed 1; control final-NACK chỉ T21 bắt ([C003](../evidence/C003-mutants-20261205-150321-summary.json)) | Có |
+| REQ-I2C-012 | A | Timing bus Standard-mode ở 100 MHz / 100 kHz (mục 4) | Hai monitor đọc dây trong `tb_i2c_master.sv`, 11 phép kiểm (mục 4); 5 control timing | X016 seed 1, [C003](../evidence/C003-mutants-20261205-150321-summary.json) | Có |
+| REQ-FPGA-001 | A | Tổng hợp, báo cáo tài nguyên lõi và top | Vivado OOC + post-route; Yosys | [X009](../evidence/X009-summary.json), Yosys C002 | Có |
+| REQ-FPGA-002 | A | P&R, timing nội bộ 100 MHz đạt, DRC 0, bitstream, provenance khớp nguồn | Vivado X009 | [timing](../evidence/X009-post_route_timing.rpt), [provenance](../evidence/X009-summary.json) | Có |
 | REQ-I2C-001 | B | Giao diện mục 2 không đổi; open-drain: OE=1 kéo 0, OE=0 thả | Rà mã; SVA A3 | RTL, `basys3_top.v` | Có |
 | REQ-I2C-002 | B | Hợp đồng start/busy/done; xung `wdata_taken`, `rdata_valid` | T6, T8, T16, T17; SVA A2, A8, A9, A12, A14 | X016 seed 1 | Có |
 | REQ-I2C-005 | B | `nbytes=0` là 1 byte; 1–255 byte; biên 0/1/2/8/254/255 | T15, T16, T17 | X016 seed 1 | Có |
 | REQ-I2C-006 | B | `use_reg=1` gửi byte thanh ghi, đọc dùng Sr; `use_reg=0` không chèn byte | T8–T11, T17–T19 | X016 seed 1 | Có |
-| REQ-I2C-009 | B | Clock stretching: chờ khi SCL bị giữ, tiếp tục đúng khi thả | T5, T20; 8 vị trí × QDIV 1/2/250 | [stretch](../evidence/X016-final-20261204-234347-stretch.log) | Có |
-| REQ-I2C-010 | B | Reset đưa về IDLE, thả hai OE; không bắt buộc STOP | T7; probe reset | [reset](../evidence/X016-final-20261204-234347-reset.log) | Có |
-| REQ-I2C-011 | B | Cam kết cấu hình 100 MHz / 100 kHz; QDIV 1/2 chỉ chức năng; cấu hình sai bị từ chối trong mô phỏng | Probe tham số; 6 control | [param](../evidence/X016-final-20261204-234347-param.log) | Có |
-| REQ-DEMO-001 | B | Demo mô phỏng RTL mức board: ghi, đọc, NACK địa chỉ, reset | `tb_board_xsim.sv`, `tb_basys3_top.sv` | [XSim X016](../evidence/X016-20261204_234442-summary.json), [board Icarus X016](../evidence/X016-final-20261204-234347-board.log) | Có |
-| REQ-VER-001 | C | Lượt chạy chỉ PASS khi có marker, không ERROR/FAILED/TIMEOUT/FATAL ngoài dự kiến, mã thoát 0, SVA 0 | Runner `verify_x016.py`, `run_board_xsim.py` | [X016 summary](../evidence/X016-final-20261204-234347-summary.json) | Có |
-| REQ-VER-002 | C | Negative control bắt được lỗi; sửa test phải có lý do, chạy lại và review chéo | 16 control X016 (timing, payload/X/Z, ACK cuối, NACK ghi cuối, cấu hình sai); mutant độc lập C003 | [validation](../evidence/X016-validation.json), [C003](../evidence/C003-review-X016.md) | Có |
-| REQ-VER-003 | C | Formal ghi đúng phạm vi: 15 safety assertion, QDIV 1/2 | Yosys SAT induction | [Q1](../evidence/X016-final-20261204-234347-formal-q1.log), [Q2](../evidence/X016-final-20261204-234347-formal-q2.log) | Có |
+| REQ-I2C-009 | B | Clock stretching: chờ khi SCL bị giữ, tiếp tục đúng khi thả | T5, T20; 8 vị trí × QDIV 1/2/250 | [stretch](../evidence/X016-final-20261205-150222-stretch.log) | Có |
+| REQ-I2C-010 | B | Reset đưa về IDLE, thả hai OE; không bắt buộc STOP | T7; probe reset | [reset](../evidence/X016-final-20261205-150222-reset.log) | Có |
+| REQ-I2C-011 | B | Cam kết cấu hình 100 MHz / 100 kHz; QDIV 1/2 chỉ chức năng; cấu hình sai bị từ chối trong mô phỏng | Probe tham số; 6 control | [param](../evidence/X016-final-20261205-150222-param.log) | Có |
+| REQ-DEMO-001 | B | Demo mô phỏng RTL mức board: ghi, đọc, NACK địa chỉ, reset | `tb_board_xsim.sv`, `tb_basys3_top.sv` | [XSim X016](../evidence/X016-xsim-20261205_150223-summary.json), [board Icarus X016](../evidence/X016-final-20261205-150222-board.log) | Có |
+| REQ-VER-001 | C | Lượt chạy chỉ PASS khi có marker, không ERROR/FAILED/TIMEOUT/FATAL ngoài dự kiến, mã thoát 0, SVA 0 | Runner `verify_x016.py`, `run_board_xsim.py` | [X016 summary](../evidence/X016-final-20261205-150222-summary.json) | Có |
+| REQ-VER-002 | C | Negative control bắt được lỗi; sửa test phải có lý do, chạy lại và review chéo | 16 control X016 (timing, payload/X/Z, ACK cuối, NACK ghi cuối, cấu hình sai); mutant độc lập C003 | [validation](../evidence/X016-final-20261205-150222-summary.json), [C003](../evidence/C003-mutants-20261205-150321-summary.json) | Có |
+| REQ-VER-003 | C | Formal ghi đúng phạm vi: 15 safety assertion, QDIV 1/2 | Yosys SAT induction | [Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log) | Có |
 | REQ-DOC-001 | C | Spec, báo cáo, README khớp nguồn cuối | Rà tài liệu | Tài liệu này, [báo cáo](bao_cao_do_an.md), README; C003 | Có (05/12/2026) |
-| REQ-REL-001 | C | Gói nộp mới có MANIFEST hash, từ nguồn đã review | Rà manifest | [Gói X017 013101](../evidence/X017-goi-nop-20261205-013101/MANIFEST.md), [review C004](../evidence/C004-review-X017.md) | Có (05/12/2026); bản Word/PDF chờ Q2 |
+| REQ-REL-001 | C | Gói nộp mới có MANIFEST hash, từ nguồn đã review | Rà manifest | Gói X017 013101, review C004 | Có (05/12/2026); bản Word/PDF chờ Q2 |
 
 ### 7.2 Giả định môi trường
 

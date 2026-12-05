@@ -1,6 +1,6 @@
 # Hướng dẫn nghiên cứu và chạy thử lõi I2C Master
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-review.md), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
 
 Mục tiêu hiện tại là hiểu thiết kế, tự quan sát mô phỏng và giải thích các kết quả đã có. Định dạng nộp, thông tin bìa và bản báo cáo cuối sẽ làm sau theo kế hoạch của nhóm. Phạm vi đã chốt là nghiên cứu lý thuyết dựa trên mô phỏng, formal và tổng hợp FPGA; mô phỏng mức board được chấp nhận cho phần trình diễn. Không cần board thật để thực hiện lộ trình này.
 
@@ -8,16 +8,16 @@ Mục tiêu hiện tại là hiểu thiết kế, tự quan sát mô phỏng và
 
 | Phần | Kết quả đã chạy | Nguồn |
 |---|---|---|
-| Lõi IP | X016: ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch, SVA 0, mã 0 | [seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log), [hồ sơ X016](../evidence/X016-review.md) |
+| Lõi IP | X016: ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch, SVA 0, mã 0 | [seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log), [hồ sơ X016](../evidence/X016-final-20261205-150222-summary.json) |
 | Timing bus | 11 phép kiểm Standard-mode đạt, gồm chu kỳ SCL, tSU;DAT, tHD;DAT, tVD | [Báo cáo mục 5.3](bao_cao_do_an.md) |
-| Mức board | Icarus 10 phép kiểm; Vivado XSim 17 phép kiểm, 3 giao dịch; SVA 0 | [board Icarus](../evidence/X016-final-20261204-234347-board.log), [XSim](../evidence/X016-20261204_234442-summary.json) |
-| Cài lỗi | 16 control X016 bắt đúng lỗi mục tiêu; ba mutant RTL viết độc lập | [validation](../evidence/X016-validation.json), [C003](../evidence/C003-review-X016.md) |
-| Formal nguồn đúng | 15 assertion an toàn, QDIV=1/2, induction SUCCESS độ dài 23/30 | [Q1](../evidence/X016-final-20261204-234347-formal-q1.log), [Q2](../evidence/X016-final-20261204-234347-formal-q2.log) |
-| Top sau place & route | X009: 93 LUT/85 FF, WNS +5,262 ns, WHS +0,174 ns, TNS/THS 0; DRC/methodology 0 | [Hồ sơ X009](../evidence/X009-review.md) |
+| Mức board | Icarus 10 phép kiểm; Vivado XSim 17 phép kiểm, 3 giao dịch; SVA 0 | [board Icarus](../evidence/X016-final-20261205-150222-board.log), [XSim](../evidence/X016-xsim-20261205_150223-summary.json) |
+| Cài lỗi | 16 control X016 bắt đúng lỗi mục tiêu; ba mutant RTL viết độc lập | [validation](../evidence/X016-final-20261205-150222-summary.json), [C003](../evidence/C003-mutants-20261205-150321-summary.json) |
+| Formal nguồn đúng | 15 assertion an toàn, QDIV=1/2, induction SUCCESS độ dài 23/30 | [Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log) |
+| Top sau place & route | X009: 93 LUT/85 FF, WNS +5,262 ns, WHS +0,174 ns, TNS/THS 0; DRC/methodology 0 | [Hồ sơ X009](../evidence/X009-summary.json) |
 
 Các số T005/T009 (733/10 phép kiểm, formal QDIV=2 độ dài 20) và T004 (89 LUT, WNS +5,271 ns) trước đây ghi ở bảng này là mốc lịch sử của nguồn trước X007.
 
-[Kiểm tra nguồn X004](../evidence/X004-source-audit.json) xác nhận các nguồn RTL/TB/FPGA/formal hiện tại vẫn khớp các hash đã dùng trong T009/T004. Lần rà này không chạy lại các kiểm chứng đó; hình board mới được giải mã từ VCD sạch đã có. T005 đã được review chéo đạt và chuyển done.
+Kiểm tra nguồn X004 xác nhận các nguồn RTL/TB/FPGA/formal hiện tại vẫn khớp các hash đã dùng trong T009/T004. Lần rà này không chạy lại các kiểm chứng đó; hình board mới được giải mã từ VCD sạch đã có. T005 đã được review chéo đạt và chuyển done.
 
 ## 2. Học theo đường đi của một lệnh
 
@@ -44,9 +44,9 @@ Nguồn đối chiếu là [đặc tả](spec.md), [top](../fpga/basys3_top.v) v
 | B3 | SW=5133, ghi đến 0x51 không có slave | A2/NACK rồi STOP | Không có slave kéo SDA thấp ở bit thứ chín; IP bật lỗi và LED15 lên 1 |
 | B4 | Nhấn reset btnU | Không phát thêm giao dịch | LED về 0000 |
 
-[JSON board](../evidence/X004-board-B1-B4.json) xác nhận ba xung start sau chống dội ở **6,015 / 210,425 / 414,835 µs** và ba cặp START/STOP trên dây. Mốc đổi SW là **2,000 / 206,415 / 410,825 µs**, còn START trên bus là **8,525 / 212,935 / 417,345 µs**. Đây là ba loại mốc khác nhau; không lấy mốc đổi SW làm thời điểm START.
+JSON board xác nhận ba xung start sau chống dội ở **6,015 / 210,425 / 414,835 µs** và ba cặp START/STOP trên dây. Mốc đổi SW là **2,000 / 206,415 / 410,825 µs**, còn START trên bus là **8,525 / 212,935 / 417,345 µs**. Đây là ba loại mốc khác nhau; không lấy mốc đổi SW làm thời điểm START.
 
-Ở hình tổng quan, xung start một chu kỳ được đánh dấu bằng vạch. Để thấy rung phím rõ hơn, mở [VCD](../evidence/T009-clean-board.vcd), thêm `btnC`, `btnU`, `sw`, `dut.start_pulse`, `scl`, `sda`, `led`, rồi zoom vùng 2–7 µs. Giá trị LED là bus 16 bit: bit 15 lỗi, bit 14 done được giữ, bit 13 busy, tám bit thấp dữ liệu đọc. Các trạng thái done/reset liền nhau có thể rất ngắn trên VCD; log tự kiểm tra và hình tổng quan bổ sung cho nhau.
+Ở hình tổng quan, xung start một chu kỳ được đánh dấu bằng vạch. Để thấy rung phím rõ hơn, mở VCD, thêm `btnC`, `btnU`, `sw`, `dut.start_pulse`, `scl`, `sda`, `led`, rồi zoom vùng 2–7 µs. Giá trị LED là bus 16 bit: bit 15 lỗi, bit 14 done được giữ, bit 13 busy, tám bit thấp dữ liệu đọc. Các trạng thái done/reset liền nhau có thể rất ngắn trên VCD; log tự kiểm tra và hình tổng quan bổ sung cho nhau.
 
 Trong RTL, `ack_err` được lấy mẫu ở các trạng thái nhận ACK địa chỉ/byte ghi (`S_ADDR_ACK`, `S_WRITE_ACK`). `S_READ_ACK` là lúc master tự phát ACK/NACK sau byte đọc, nên NACK kết thúc đọc không tự bật `ack_err`. Đây là nguyên nhân B2 và B3 có ý nghĩa lỗi khác nhau.
 
@@ -54,14 +54,14 @@ Các nút/công tắc/LED ở đây đều là tín hiệu trong testbench. DB_C
 
 ## 4. Sau đó xem T9 và T12 để hiểu giao thức
 
-**T9:** mở [hình đọc tám byte](../evidence/fig/T003-T9.png) và [JSON](../evidence/T003-T9.json). Tìm A8/ACK → REG 10/ACK → repeated START → A9/ACK → tám byte dữ liệu. Master ACK bảy byte đầu, NACK byte cuối. Đối chiếu tám lần `rdata_valid` với dữ liệu đã ghi T8; chú ý `eeprom.master_ack` do slave lấy mẫu từ bus.
+**T9:** mở [hình đọc tám byte](../evidence/fig/T003-T9.png) và JSON. Tìm A8/ACK → REG 10/ACK → repeated START → A9/ACK → tám byte dữ liệu. Master ACK bảy byte đầu, NACK byte cuối. Đối chiếu tám lần `rdata_valid` với dữ liệu đã ghi T8; chú ý `eeprom.master_ack` do slave lấy mẫu từ bus.
 
 **T12:** mở [hình NACK byte thứ ba](../evidence/fig/T003-T12.png). Trên bus chỉ có 78/ACK, A1/ACK, A2/ACK, A3/NACK rồi STOP. `wdata` có thể đã hiện A4/A5 do cơ chế cấp trước vào buffer; điều đó không có nghĩa slave đã nhận A4/A5. Phép kiểm đếm cạnh SCL và byte phía slave mới xác định điểm dừng.
 
 [Giải thích hình và bảng chức năng–test](hinh_dang_song_va_anh_xa_test.md) có các mốc thời gian, dữ liệu và timing đầy đủ.
 
 
-**Kết quả X007 (mốc lịch sử cùng RTL, trước M1/M2; kết quả hiện tại là X016 ở bảng mục 1):** [seed 1](../evidence/X007-current-20261204-133723-ip-seed-1.log) T1–T20 đạt 2054 phép kiểm/146 giao dịch/34 ô ma trận; [seed 42](../evidence/X007-current-20261204-133723-ip-seed-42.log) và [seed 2026](../evidence/X007-current-20261204-133723-ip-seed-2026.log) T1–T16 đạt 742/736 phép kiểm, mỗi lượt 75 giao dịch. [Board](../evidence/X007-current-20261204-133723-board.log) đạt 10 phép kiểm. Các lượt đúng đều SVA 0, mã 0; [formal QDIV1](../evidence/X007-current-20261204-133723-formal-q1.log)/[QDIV2](../evidence/X007-current-20261204-133723-formal-q2.log) chứng minh 15 safety assertion ở induction length 23/30, mã 0. [Hồ sơ X007](../evidence/X007-review.md) tách probe/negative controls và phiên bản nguồn; task chờ review; [Vivado X009 trên cùng hash RTL đã đạt](../evidence/X009-review.md).
+**Kết quả X007 (mốc lịch sử cùng RTL, trước M1/M2; kết quả hiện tại là X016 ở bảng mục 1):** seed 1 T1–T20 đạt 2054 phép kiểm/146 giao dịch/34 ô ma trận; seed 42 và seed 2026 T1–T16 đạt 742/736 phép kiểm, mỗi lượt 75 giao dịch. Board đạt 10 phép kiểm. Các lượt đúng đều SVA 0, mã 0; formal QDIV1/QDIV2 chứng minh 15 safety assertion ở induction length 23/30, mã 0. Hồ sơ X007 tách probe/negative controls và phiên bản nguồn; task chờ review; [Vivado X009 trên cùng hash RTL đã đạt](../evidence/X009-summary.json).
 
 ## 5. Chạy lại khi cần thao tác thực tế
 
@@ -88,7 +88,7 @@ py -I sim/plot_board_vcd.py evidence/T009-clean-board.vcd --output evidence/fig/
 
 ## 6. Thử nghiệm tiếp theo khi đã nắm ca cơ bản
 
-Các mục dưới từng là đề xuất X004. X007 đã tích hợp dữ liệu/độ dài/seed và probe stretching; xem [hồ sơ X007](../evidence/X007-review.md) cho kết quả thực chạy theo nguồn hiện tại:
+Các mục dưới từng là đề xuất X004. X007 đã tích hợp dữ liệu/độ dài/seed và probe stretching; xem hồ sơ X007 cho kết quả thực chạy theo nguồn hiện tại:
 
 | Ưu tiên | Thử nghiệm trên bản sao testbench | Quan sát cần ghi |
 |---|---|---|
@@ -107,4 +107,4 @@ Về kỹ thuật, đã có thiết kế X007 với mô phỏng/formal mới và
 
 Sau đó mới làm phần trình bày: thống nhất mẫu/định dạng, thông tin bìa, phân công và thời lượng bảo vệ; xuất và kiểm bố cục Word/PDF; đóng gói mã nguồn, log/VCD, ảnh, report/bitstream và bảng chỉ mục theo yêu cầu. Không mở rộng giao diện hoặc tính năng chỉ để tăng số lượng nội dung.
 
-Hiện [evidence/nop-bai/MANIFEST.md](../evidence/nop-bai/MANIFEST.md) mới gom 13 bản sao artifact Vivado đã đối chiếu hash, phục vụ chuẩn bị và nghiên cứu. Thư mục đó chưa phải toàn bộ hồ sơ báo cáo cuối.
+Hiện evidence/nop-bai/MANIFEST.md mới gom 13 bản sao artifact Vivado đã đối chiếu hash, phục vụ chuẩn bị và nghiên cứu. Thư mục đó chưa phải toàn bộ hồ sơ báo cáo cuối.

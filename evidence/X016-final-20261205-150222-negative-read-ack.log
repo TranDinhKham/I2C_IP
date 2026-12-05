@@ -1,0 +1,77 @@
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 456015000  Scope: param_probe.q250.dut.u_sva
+[FAIL] QDIV=250 final master NACK observed by target t=476050000
+[FAIL] QDIV=250 bus and master return idle t=491150000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 581875000  Scope: param_probe.q2.dut.u_sva
+[FAIL] QDIV=2 final master NACK observed by target t=606250000
+[FAIL] QDIV=2 bus and master return idle t=633750000
+[FAIL] QDIV=250 address ACK/NACK is correct t=691550000
+[FAIL] QDIV=250 write data arrived at target t=691550000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 708750000  Scope: param_probe.q1.dut.u_sva
+[FAIL] QDIV=1 final master NACK observed by target t=737500000
+[FAIL] QDIV=1 bus and master return idle t=777500000
+[FAIL] QDIV=2 address ACK/NACK is correct t=883750000
+[FAIL] QDIV=2 write data arrived at target t=883750000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 902005000  Scope: param_probe.q250.dut.u_sva
+[FAIL] QDIV=250 payload matches scoreboard got=00 expected=ff t=922040000
+[FAIL] QDIV=250 final master NACK observed by target t=922040000
+[FAIL] QDIV=250 bus and master return idle t=937140000
+[FAIL] QDIV=1 address ACK/NACK is correct t=1077500000
+[FAIL] QDIV=1 write data arrived at target t=1077500000
+[FAIL] QDIV=250 address ACK/NACK is correct t=1137540000
+[FAIL] QDIV=250 write data arrived at target t=1137540000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 1150625000  Scope: param_probe.q2.dut.u_sva
+[FAIL] QDIV=2 payload matches scoreboard got=00 expected=ff t=1175000000
+[FAIL] QDIV=2 final master NACK observed by target t=1175000000
+[FAIL] QDIV=2 bus and master return idle t=1202500000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 1347995000  Scope: param_probe.q250.dut.u_sva
+[FAIL] QDIV=250 payload matches scoreboard got=00 expected=55 t=1368030000
+[FAIL] QDIV=250 final master NACK observed by target t=1368030000
+[FAIL] QDIV=250 bus and master return idle t=1383130000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 1401250000  Scope: param_probe.q1.dut.u_sva
+[FAIL] QDIV=1 payload matches scoreboard got=00 expected=ff t=1430000000
+[FAIL] QDIV=1 final master NACK observed by target t=1430000000
+[FAIL] QDIV=2 address ACK/NACK is correct t=1452500000
+[FAIL] QDIV=2 write data arrived at target t=1452500000
+[FAIL] QDIV=1 bus and master return idle t=1470000000
+[FAIL] QDIV=250 write data arrived at target t=1583530000
+[FAIL] QDIV=250 bus and master return idle t=1598630000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 1719375000  Scope: param_probe.q2.dut.u_sva
+[FAIL] QDIV=2 payload matches scoreboard got=00 expected=55 t=1743750000
+[FAIL] QDIV=2 final master NACK observed by target t=1743750000
+[FAIL] QDIV=1 address ACK/NACK is correct t=1770000000
+[FAIL] QDIV=1 write data arrived at target t=1770000000
+[FAIL] QDIV=2 bus and master return idle t=1771250000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 1778995000  Scope: param_probe.q250.dut.u_sva
+[FAIL] QDIV=250 payload matches scoreboard got=03 expected=aa t=1799030000
+[FAIL] QDIV=250 no assertion violations t=1939450000
+PARAM_PROBE_RESULT QDIV=250 SYS=100000000 checks=45 errors=16 transactions=9 sva=4
+[FAIL] QDIV=2 write data arrived at target t=2021250000
+[FAIL] QDIV=2 bus and master return idle t=2048750000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 2093750000  Scope: param_probe.q1.dut.u_sva
+[FAIL] QDIV=1 payload matches scoreboard got=00 expected=55 t=2122500000
+[FAIL] QDIV=1 final master NACK observed by target t=2122500000
+[FAIL] QDIV=1 bus and master return idle t=2162500000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 2274375000  Scope: param_probe.q2.dut.u_sva
+[FAIL] QDIV=2 payload matches scoreboard got=03 expected=aa t=2298750000
+[FAIL] QDIV=1 write data arrived at target t=2462500000
+[FAIL] QDIV=2 no assertion violations t=2491250000
+PARAM_PROBE_RESULT QDIV=2 SYS=800000 checks=45 errors=16 transactions=9 sva=4
+[FAIL] QDIV=1 bus and master return idle t=2502500000
+ERROR: rtl/i2c_master_sva.sv:150: A13: master gui ACK/NACK sai khi doc
+       Time: 2773750000  Scope: param_probe.q1.dut.u_sva
+[FAIL] QDIV=1 payload matches scoreboard got=03 expected=aa t=2802500000
+[FAIL] QDIV=1 no assertion violations t=3047500000
+PARAM_PROBE_RESULT QDIV=1 SYS=400000 checks=45 errors=16 transactions=9 sva=4
+FATAL: tb/tb_i2c_param.sv:55: PARAM_FUNCTIONAL_PROBE_FAILED
+       Time: 3047500000  Scope: param_probe

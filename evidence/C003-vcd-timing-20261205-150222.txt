@@ -1,0 +1,24 @@
+file=X016-final-20261205-150222-ip-seed-1.vcd
+events=50528 START+Sr=175 STOP=147 same_timestamp_scl_sda_changes=5420
+period_all_rises_in_segment min_ns=5520.0 samples=19083 below_10000=1
+setup_all_rises min_ns=2500.0 samples=19258 below_250=0
+vd_all_low_phases max_ns=2500.0 samples=19258 above_3450=0
+sda_change_while_scl_high_not_start_stop=0
+  shortest period 5520.000 ns at 10550125 ns
+  shortest period 10010.000 ns at 9768125 ns
+  shortest period 10010.000 ns at 9983535 ns
+  largest vd 2500.000 ns at 194911635 ns
+  largest vd 2500.000 ns at 194881575 ns
+  largest vd 2500.000 ns at 194871555 ns
+file=C003-mutants-20261205-150321 good-seed-99 (VCD khong luu trong repo)
+events=50264 START+Sr=175 STOP=147 same_timestamp_scl_sda_changes=5428
+period_all_rises_in_segment min_ns=5520.0 samples=18957 below_10000=1
+setup_all_rises min_ns=2500.0 samples=19132 below_250=0
+vd_all_low_phases max_ns=2500.0 samples=19132 above_3450=0
+sda_change_while_scl_high_not_start_stop=0
+  shortest period 5520.000 ns at 10550125 ns
+  shortest period 10010.000 ns at 9768125 ns
+  shortest period 10010.000 ns at 9983535 ns
+  largest vd 2500.000 ns at 193649115 ns
+  largest vd 2500.000 ns at 193619055 ns
+  largest vd 2500.000 ns at 193609035 ns

@@ -1,0 +1,13 @@
+invalid.sv:1: warning: timescale for invalid inherited from another file.
+tb/i2c_slave_model.sv:15: ...: The inherited timescale is here.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 1 (clk) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 2 (rst_n) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 3 (start) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 4 (rw) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 5 (slave_addr) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 6 (use_reg) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 7 (reg_addr) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 8 (nbytes) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 9 (wdata) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 16 (scl_i) floating.
+invalid.sv:1: warning: Instantiating module i2c_master with dangling input port 18 (sda_i) floating.

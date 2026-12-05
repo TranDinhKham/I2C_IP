@@ -1,8 +1,8 @@
 # Phản biện độ phủ của bộ test lõi I2C Master
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-review.md), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
 
-> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem [hồ sơ X007](../evidence/X007-review.md) cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-review.md). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
+> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
 
 Tài liệu trả lời câu 1 và câu 2 ở mục 10 của [kế hoạch kiểm chứng](ke_hoach_kiem_chung_fpga.md). Căn cứ là mã nguồn ngày 03/12/2026: [testbench IP](../tb/tb_i2c_master.sv), [mô hình slave](../tb/i2c_slave_model.sv), [bộ assertion](../rtl/i2c_master_sva.sv) và [tài liệu SVA](sva.md).
 
@@ -79,13 +79,13 @@ Lỗi nhỏ: lần đọc sai địa chỉ ở T4 (`:290`) không kiểm `n_vali
 
 ## 5. Cập nhật sau T005 đã được nghiệm thu
 
-Mỗi lần đọc thành công tới slave0, slave1 hoặc EEPROM đều chụp `rd_cnt` trước giao dịch, đối chiếu độ tăng với độ dài yêu cầu và kiểm `master_ack` cuối bằng 1. Các biến này do mô hình slave giải mã bus. T16 bổ sung ghi/đọc 255 byte và kiểm toàn bộ dữ liệu, bắt tay cùng byte bảo vệ. [Hồi quy IP T005](../evidence/T005-ip.log) đạt 733 phép kiểm, SVA 0; [board T005](../evidence/T005-board.log) đạt 10 phép kiểm; hai lượt nguồn đúng trả 0.
+Mỗi lần đọc thành công tới slave0, slave1 hoặc EEPROM đều chụp `rd_cnt` trước giao dịch, đối chiếu độ tăng với độ dài yêu cầu và kiểm `master_ack` cuối bằng 1. Các biến này do mô hình slave giải mã bus. T16 bổ sung ghi/đọc 255 byte và kiểm toàn bộ dữ liệu, bắt tay cùng byte bảo vệ. Hồi quy IP T005 đạt 733 phép kiểm, SVA 0; board T005 đạt 10 phép kiểm; hai lượt nguồn đúng trả 0.
 
 Bằng chứng cài lỗi cần phân biệt phạm vi:
 
-- Lỗi **chỉ tại T9**: [bản cũ](../evidence/T005-fault-t9-old.log) FAILED 1/146 do tổng SVA, các kiểm chức năng cũ vẫn qua và mã thoát 0; [bản mới](../evidence/T005-fault-t9-new.log) FAILED 2/733, báo trực tiếp master phải NACK byte cuối T9, mã thoát 1. A13 có một vi phạm trong mỗi lượt.
-- Lỗi **luôn ACK trên mọi lần đọc**: [bản mới](../evidence/T005-fault-ack-last.log) FAILED 109/733, lỗi xuất hiện từ T2 và gây dây chuyền. Vì vậy không dùng lượt này để nói T9 cũ vẫn đạt; nhận định ở §3.1 chỉ được minh chứng trực tiếp bằng biến thể chỉ kích hoạt tại T9.
+- Lỗi **chỉ tại T9**: bản cũ FAILED 1/146 do tổng SVA, các kiểm chức năng cũ vẫn qua và mã thoát 0; bản mới FAILED 2/733, báo trực tiếp master phải NACK byte cuối T9, mã thoát 1. A13 có một vi phạm trong mỗi lượt.
+- Lỗi **luôn ACK trên mọi lần đọc**: bản mới FAILED 109/733, lỗi xuất hiện từ T2 và gây dây chuyền. Vì vậy không dùng lượt này để nói T9 cũ vẫn đạt; nhận định ở §3.1 chỉ được minh chứng trực tiếp bằng biến thể chỉ kích hoạt tại T9.
 
-T005 cũng đã cho FAIL/TIMEOUT trả mã 1 ở testbench và batch runner; [validation](../evidence/T005-validation.log) lưu mã thực đo. Hai log sạch [IP T009](../evidence/T009-clean-ip.log) và [board T009](../evidence/T009-clean-board.log) xác nhận lại 733/10, SVA 0.
+T005 cũng đã cho FAIL/TIMEOUT trả mã 1 ở testbench và batch runner; validation lưu mã thực đo. Hai log sạch IP T009 và board T009 xác nhận lại 733/10, SVA 0.
 
 Hai khoảng trống chính ở bảng phân tích cũ về **số byte đọc** và **NACK cuối** đã được khắc phục theo phạm vi T005. Chưa xây monitor chức năng tổng quát kiểm mọi bit ACK trung gian của mọi giao dịch; A13 vẫn đảm nhiệm phần quy tắc nội bộ đó, còn bộ giải mã dùng để sinh [hình T9](hinh_dang_song_va_anh_xa_test.md) xác nhận chuỗi ACK/NACK của riêng giao dịch được vẽ.

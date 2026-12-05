@@ -20,13 +20,13 @@ Mỗi bit SCL chia 4 quarter (QDIV = 100 MHz / 100 kHz / 4 = 250 chu kỳ): th�
 | Hạng mục | Kết quả | Minh chứng |
 |---|---|---|
 | RTL | `rtl/i2c_master.v`, SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74` | |
-| Hồi quy IP, T1–T21 | Seed 1/42/2026: **2067/2060/2054 phép kiểm** PASS, mỗi seed 148 giao dịch, SVA 0 | seed 1 (log đang chạy lại, cập nhật ở commit sau), seed 42 (log đang chạy lại, cập nhật ở commit sau), seed 2026 (log đang chạy lại, cập nhật ở commit sau) |
-| Timing bus (UM10204 Standard-mode) | 11 thông số đạt: tLOW 5,00 µs, tHIGH 5,01 µs, chu kỳ SCL 10,01 µs, tSU;DAT 2,5 µs, tVD;DAT 2,5 µs… | log seed 1, dòng `M1_TIMING` |
-| Board Icarus (B1–B4) | 10 phép kiểm PASS | log (log đang chạy lại, cập nhật ở commit sau) |
+| Hồi quy IP, T1–T21 | Seed 1/42/2026: **2067/2060/2054 phép kiểm** PASS, mỗi seed 148 giao dịch, SVA 0 | [seed 1](evidence/X016-final-20261205-150222-ip-seed-1.log), [seed 42](evidence/X016-final-20261205-150222-ip-seed-42.log), [seed 2026](evidence/X016-final-20261205-150222-ip-seed-2026.log) |
+| Timing bus (UM10204 Standard-mode) | 11 thông số đạt: tLOW 5,00 µs, tHIGH 5,01 µs, chu kỳ SCL 10,01 µs, tSU;DAT 2,5 µs, tVD;DAT 2,5 µs… | [log seed 1](evidence/X016-final-20261205-150222-ip-seed-1.log), dòng `M1_TIMING`; đo độc lập từ VCD: [vcd-timing](evidence/C003-vcd-timing-20261205-150222.txt) |
+| Board Icarus (B1–B4) | 10 phép kiểm PASS | [log](evidence/X016-final-20261205-150222-board.log) |
 | Board Vivado XSim (debounce 10 ms) | 17 phép kiểm, 3 giao dịch PASS, SVA 0 | [summary](evidence/X016-xsim-20261205_150223-summary.json) |
-| Formal (Yosys k-induction) | 15 assertion A1–A15 chứng minh ở QDIV 1 và 2 | q1 (log đang chạy lại, cập nhật ở commit sau), q2 (log đang chạy lại, cập nhật ở commit sau) |
-| Negative control | 16 control cài lỗi, tất cả bị bắt đúng mục tiêu | summary (log đang chạy lại, cập nhật ở commit sau) |
-| RTL cài lỗi (mutation) | 3 mutant một dòng đều bị bắt; lỗi "bỏ NACK byte ghi cuối" lọt testbench cũ, bị T21 bắt | summary (log đang chạy lại, cập nhật ở commit sau) |
+| Formal (Yosys k-induction) | 15 assertion A1–A15 chứng minh ở QDIV 1 và 2 | [q1](evidence/X016-final-20261205-150222-formal-q1.log), [q2](evidence/X016-final-20261205-150222-formal-q2.log) |
+| Negative control | 16 control cài lỗi, tất cả bị bắt đúng mục tiêu | [summary](evidence/X016-final-20261205-150222-summary.json) |
+| RTL cài lỗi (mutation) | 3 mutant một dòng đều bị bắt; lỗi "bỏ NACK byte ghi cuối" lọt testbench cũ, bị T21 bắt | [summary](evidence/C003-mutants-20261205-150321-summary.json) |
 | Vivado 2023.2, xc7a35tcpg236-1 | Lõi (OOC) **89 LUT / 76 FF**; top sau route **93 LUT / 85 FF** (0,45 % LUT); WNS **+5,262 ns**, WHS **+0,174 ns**, DRC 0 | [timing](evidence/X009-post_route_timing.rpt), [utilization](evidence/X009-post_route_utilization.rpt), [summary](evidence/X009-summary.json) |
 | Bitstream | `evidence/X009-basys3_top.bit`, SHA256 `161f2271…0ffdc` | |
 

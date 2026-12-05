@@ -4,7 +4,7 @@
 
 **Phần demo bằng tool đã thực hiện được.** Đây là mô phỏng các chân clock/công tắc/nút/LED/I2C của top Basys 3, đúng phương án nhóm đã chốt khi không có board. Vivado/XSim hiển thị tín hiệu và dạng sóng; không phải hình board 3D với nút bấm bằng chuột.
 
-Lượt RTL mới nhất `X016-20261204_234442` chạy **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA **0 vi phạm**, compiler/elaborator/simulator đều mã **0**. Dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-20261204_234442-rtl-xsim.log), [summary](../evidence/X016-20261204_234442-summary.json). Lượt đầu `X010-20261204_143324` cho cùng kết quả ([log](../evidence/X010-20261204_143324-rtl-xsim.log)). Hai lượt dùng cùng hash RTL, SVA, top, debounce, slave model và `tb_board_xsim.sv`; chỉ runner khác. Dùng đúng **clock100MHz, debounce1.000.000 chu kỳ=10ms, giữ nút11ms**, tổng kịch bản66,0535ms. Không sửa RTL/top/XDC hoặc đổi debounce để làm demo này.
+Lượt RTL mới nhất `X016-xsim-20261205_150223` chạy **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA **0 vi phạm**, compiler/elaborator/simulator đều mã **0**. Dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log), [summary](../evidence/X016-xsim-20261205_150223-summary.json). Lượt đầu `X010-20261204_143324` cho cùng kết quả (log). Hai lượt dùng cùng hash RTL, SVA, top, debounce, slave model và `tb_board_xsim.sv`; chỉ runner khác. Dùng đúng **clock100MHz, debounce1.000.000 chu kỳ=10ms, giữ nút11ms**, tổng kịch bản66,0535ms. Không sửa RTL/top/XDC hoặc đổi debounce để làm demo này.
 
 ## 2. Mở mô phỏng tương tác
 
@@ -44,7 +44,7 @@ Di chuột lên từng nút để xem tên và phím tắt mà Vivado hiển th�
 
 Khi xem SCL/SDA, phóng to vùng khoảng 10,02–10,23 ms cho B1, 32,03–32,23 ms cho B2 hoặc 54,03–54,15 ms cho B3. Toàn timeline 66 ms làm giao dịch I2C khoảng 0,2 ms trông rất hẹp; zoom để thấy từng bit. Bấm mũi tên cạnh `led[15:0]` để xem từng LED.
 
-**Không dùng lệnh `wave zoom full`.** Lệnh này có trong script lịch sử `evidence/X010-view-rtl.tcl` (dòng 10) và làm Tcl console báo lỗi khi mở GUI. X015 đã xác định đây là tệp một lần của X010; launcher hiện tại `sim/open_board_xsim.py` và `sim/run_board_xsim.py` không sinh lệnh này. Nếu cần mở lại WDB bằng script, dùng bản đã bỏ dòng lỗi [X015-view-rtl.tcl](../evidence/X015-view-rtl.tcl) ([kết quả kiểm X015](../evidence/X015-zoom-result.json)), rồi zoom bằng nút Zoom Fit.
+**Không dùng lệnh `wave zoom full`.** Lệnh này có trong script lịch sử `evidence/X010-view-rtl.tcl` (dòng 10) và làm Tcl console báo lỗi khi mở GUI. X015 đã xác định đây là tệp một lần của X010; launcher hiện tại `sim/open_board_xsim.py` và `sim/run_board_xsim.py` không sinh lệnh này. Nếu cần mở lại WDB bằng script, dùng bản đã bỏ dòng lỗi X015-view-rtl.tcl (kết quả kiểm X015), rồi zoom bằng nút Zoom Fit.
 
 ## 4. Đọc LED và dữ liệu bus
 
@@ -69,7 +69,7 @@ Kịch bản kích thích và các giá trị kỳ vọng nằm trong [testbench
 
 ## 6. Phân biệt RTL và mô phỏng SDF sau route
 
-Đã thử netlist/SDF đúng build X009: elaboration xác nhận SDF backannotation thành công, quan sát được B1 START/A0 ACK/5A ACK/STOP. Full SDF với timing checks chạy rất chậm, được chủ động dừng sau682,853giây ở lượt thăm dò; **chưa có PASS đủ bốn kịch bản sau route**. Exit1 của lượt này do dừng tiến trình, không có kết luận là lỗi DUT. [Trạng thái lượt dừng](../evidence/X010-timing-partial.json), [log SDF](../evidence/X010-timing-xsim.log). Thử thêm tổ hợp tối ưu O3/tắt timing checks không tạo được snapshot (xelab exit1), cũng không dùng làm minh chứng PASS.
+Đã thử netlist/SDF đúng build X009: elaboration xác nhận SDF backannotation thành công, quan sát được B1 START/A0 ACK/5A ACK/STOP. Full SDF với timing checks chạy rất chậm, được chủ động dừng sau682,853giây ở lượt thăm dò; **chưa có PASS đủ bốn kịch bản sau route**. Exit1 của lượt này do dừng tiến trình, không có kết luận là lỗi DUT. Trạng thái lượt dừng, log SDF. Thử thêm tổ hợp tối ưu O3/tắt timing checks không tạo được snapshot (xelab exit1), cũng không dùng làm minh chứng PASS.
 
 Muốn chạy riêng toàn bộ sau route khi có thời gian:
 

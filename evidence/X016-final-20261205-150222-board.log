@@ -1,0 +1,10 @@
+VCD info: dumpfile sim_out/tb_basys3_top.vcd opened for output.
+B1: SW = ghi 0x5A -> slave 0x50, nhan BTNC
+B2: SW15 = 1 (doc), nhan BTNC -> LED[7:0] phai = 0x5A
+B3: dia chi 0x51 (khong co slave) -> LED15 phai sang
+B4: nhan BTNU
+SVA: 0 lan vi pham assertion
+--------------------------------------------------
+BOARD TEST PASSED (10 kiem tra)
+--------------------------------------------------
+tb/tb_basys3_top.sv:122: $finish called at 527055000 (1ps)

@@ -1,16 +1,16 @@
 # Dạng sóng và bảng ánh xạ chức năng – test
 
-> **Trạng thái 05/12/2026:** kết quả hiện tại là lượt X016 trên RTL SHA256 `f7b87e1f…` (review chéo đạt, [C003](../evidence/C003-review-X016.md)): ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, 11 phép kiểm timing bus đạt ([seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log)). Ánh xạ T17–T21 và timing M1 ở mục 3, 4 và 7. Các hình T9/T12/B1–B4 dưới đây vẽ từ VCD lịch sử T005/T009 (nguồn trước X007); chúng minh hoạ cơ chế, tọa độ thời gian không áp dụng cho VCD X016.
+> **Trạng thái 05/12/2026:** kết quả hiện tại là lượt X016 trên RTL SHA256 `f7b87e1f…` (review chéo đạt, [C003](../evidence/C003-mutants-20261205-150321-summary.json)): ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, 11 phép kiểm timing bus đạt ([seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log)). Ánh xạ T17–T21 và timing M1 ở mục 3, 4 và 7. Các hình T9/T12/B1–B4 dưới đây vẽ từ VCD lịch sử T005/T009 (nguồn trước X007); chúng minh hoạ cơ chế, tọa độ thời gian không áp dụng cho VCD X016.
 
-Cập nhật ngày 03/12/2026 sau T005. Hai hình được sinh trực tiếp từ [VCD IP T005](../evidence/T005-ip.vcd) bằng [script plot_vcd.py](../sim/plot_vcd.py), không dựng lại từ sơ đồ lý thuyết. Bộ giải mã lấy mẫu SDA ở cạnh lên SCL, gom tám bit dữ liệu và bit ACK/NACK thứ chín. Thông tin thời gian, byte, ACK/NACK, START/Sr/STOP và SHA256 nguồn được lưu trong hai JSON đi kèm.
+Cập nhật ngày 03/12/2026 sau T005. Hai hình được sinh trực tiếp từ VCD IP T005 bằng [script plot_vcd.py](../sim/plot_vcd.py), không dựng lại từ sơ đồ lý thuyết. Bộ giải mã lấy mẫu SDA ở cạnh lên SCL, gom tám bit dữ liệu và bit ACK/NACK thứ chín. Thông tin thời gian, byte, ACK/NACK, START/Sr/STOP và SHA256 nguồn được lưu trong hai JSON đi kèm.
 
-[Đối chiếu T001/T005](../evidence/T003-validation.log) xác nhận cửa sổ lệnh, chuỗi byte và các điều kiện bus của T9/T12 giống nhau hoàn toàn. Việc thêm phép kiểm không làm dịch mốc hai ca này; T16 nằm sau T15. Tổng hồi quy lịch sử T005 là 733 phép kiểm IP và 10 phép kiểm board, SVA 0 vi phạm; căn cứ [IP T005](../evidence/T005-ip.log), [board T005](../evidence/T005-board.log). Các số dưới đây là kết quả mô phỏng số.
+Đối chiếu T001/T005 xác nhận cửa sổ lệnh, chuỗi byte và các điều kiện bus của T9/T12 giống nhau hoàn toàn. Việc thêm phép kiểm không làm dịch mốc hai ca này; T16 nằm sau T15. Tổng hồi quy lịch sử T005 là 733 phép kiểm IP và 10 phép kiểm board, SVA 0 vi phạm; căn cứ IP T005, board T005. Các số dưới đây là kết quả mô phỏng số.
 
 ## 1. T9 – đọc tám byte có repeated START
 
 ![T9: đọc tám byte có repeated START](../evidence/fig/T003-T9.png)
 
-Lệnh có `slave_addr=0x54`, `rw=1`, `use_reg=1`, `reg_addr=0x10`, `nbytes=8`. Cạnh phát yêu cầu ở **11,882885 ms**, `done` lên ở **12,914915 ms**; cửa sổ hình **11,883395–12,914415 ms**, tập trung vào START/STOP trên bus. Nguồn mốc chính xác: [JSON T9](../evidence/T003-T9.json).
+Lệnh có `slave_addr=0x54`, `rw=1`, `use_reg=1`, `reg_addr=0x10`, `nbytes=8`. Cạnh phát yêu cầu ở **11,882885 ms**, `done` lên ở **12,914915 ms**; cửa sổ hình **11,883395–12,914415 ms**, tập trung vào START/STOP trên bus. Nguồn mốc chính xác: JSON T9.
 
 Chuỗi giải mã là START → A8/ACK → 10/ACK → Sr → A9/ACK → **09 C7 F9 67 74 62 AE 5E** → STOP. Bảy byte dữ liệu đầu được master ACK, byte cuối 5E được master NACK. Script so sánh tám byte này với dữ liệu thực sự đã ghi trên bus ở T8, rồi đối chiếu với tám lần `rdata_valid` và `rdata` của DUT. `eeprom.rd_cnt` tăng từ 0 lên 8; `master_ack` được slave lấy mẫu bằng 1 ở byte cuối.
 
@@ -20,9 +20,9 @@ Kết luận: trong giao dịch đã quan sát, master thực hiện đúng repe
 
 ![T12: NACK ở byte thứ ba](../evidence/fig/T003-T12.png)
 
-Lệnh có địa chỉ 7 bit **0x3C**, ghi năm byte A1…A5. Byte địa chỉ trên dây là **0x78**. Cạnh phát yêu cầu ở **13,786705 ms**, `done` lên ở **14,212425 ms**; cửa sổ hình **13,787215–14,211925 ms**. Nguồn: [JSON T12](../evidence/T003-T12.json).
+Lệnh có địa chỉ 7 bit **0x3C**, ghi năm byte A1…A5. Byte địa chỉ trên dây là **0x78**. Cạnh phát yêu cầu ở **13,786705 ms**, `done` lên ở **14,212425 ms**; cửa sổ hình **13,787215–14,211925 ms**. Nguồn: JSON T12.
 
-Bộ giải mã thấy đúng **78/ACK → A1/ACK → A2/ACK → A3/NACK → STOP**. Không có A4 hoặc A5 trên bus trong giao dịch. Testbench còn kiểm slave đếm ba byte ghi và bộ nhớ giữ A2, vì A3 bị từ chối; 37 cạnh lên SCL gồm 9 cạnh địa chỉ, 27 cạnh cho ba byte và bit ACK/NACK, cùng một cạnh phục vụ STOP ([IP log](../evidence/T005-ip.log), [mã kiểm T12](../tb/tb_i2c_master.sv)).
+Bộ giải mã thấy đúng **78/ACK → A1/ACK → A2/ACK → A3/NACK → STOP**. Không có A4 hoặc A5 trên bus trong giao dịch. Testbench còn kiểm slave đếm ba byte ghi và bộ nhớ giữ A2, vì A3 bị từ chối; 37 cạnh lên SCL gồm 9 cạnh địa chỉ, 27 cạnh cho ba byte và bit ACK/NACK, cùng một cạnh phục vụ STOP (IP log, [mã kiểm T12](../tb/tb_i2c_master.sv)).
 
 `wdata` là giao diện cấp trước dữ liệu cho buffer của DUT nên có thể đã hiện A4/A5 khi chúng chưa được truyền; không dùng riêng `wdata_taken` để kết luận slave đã nhận byte. Hàng giải mã SCL/SDA phía trên hình xác định các byte thực sự xuất hiện trên bus. Kết luận: master dừng sau NACK ở A3 và bật `ack_err`, không truyền tiếp A4/A5.
 
@@ -53,7 +53,7 @@ Bộ giải mã thấy đúng **78/ACK → A1/ACK → A2/ACK → A3/NACK → STO
 
 ## 4. Bảng timing đo trên bus
 
-Số đo từ [X016 seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log); seed 42/2026 cho cùng min/max. Cả 11 dòng là phép kiểm có ngưỡng Standard-mode. Sáu dòng đầu trùng mốc lịch sử T001/T005. Đây không phải phép đo thời gian sườn trên phần cứng.
+Số đo từ [X016 seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log); seed 42/2026 cho cùng min/max. Cả 11 dòng là phép kiểm có ngưỡng Standard-mode. Sáu dòng đầu trùng mốc lịch sử T001/T005. Đây không phải phép đo thời gian sườn trên phần cứng.
 
 | Thông số | Giá trị xấu nhất đo được | Ngưỡng | Số mẫu M1 (seed 1) |
 |---|---:|---:|---:|
@@ -69,7 +69,7 @@ Số đo từ [X016 seed 1](../evidence/X016-final-20261204-234347-ip-seed-1.log
 | tVD;DAT | 2,50 µs | ≤ 3,45 µs | 9 411 |
 | tVD;ACK | 2,50 µs | ≤ 3,45 µs | 944 |
 
-fSCL xấp xỉ **99,9 kHz**. Thời gian ghi một byte ở T5: thường **200,4 µs**, có stretching **230,4 µs**. [Bộ phân tích VCD độc lập C003](../evidence/C003-vcd_timing.py) cho cùng kết quả, kể cả chu kỳ qua ranh giới byte ([kết quả](../evidence/C003-vcd-timing.txt)).
+fSCL xấp xỉ **99,9 kHz**. Thời gian ghi một byte ở T5: thường **200,4 µs**, có stretching **230,4 µs**. [Bộ phân tích VCD độc lập C003](../sim/vcd_timing.py) cho cùng kết quả, kể cả chu kỳ qua ranh giới byte ([kết quả](../evidence/C003-vcd-timing-20261205-150222.txt)).
 
 ## 5. Tái tạo và mở GTKWave
 
@@ -80,7 +80,7 @@ py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T9 --output evidence/fig/T003-
 py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T12 --output evidence/fig/T003-T12.png --json evidence/T003-T12.json
 ```
 
-Có thể chỉ định `--start-ms`, `--end-ms` và `--signals` để đổi cửa sổ/tín hiệu. Script dừng nếu không tìm được duy nhất giao dịch cần vẽ hoặc nếu giải mã khác chuỗi mong đợi. Hai tệp lưu danh sách tín hiệu [T9.gtkw](../evidence/T003-T9.gtkw), [T12.gtkw](../evidence/T003-T12.gtkw) đã được tạo; chưa mở kiểm tra trong GUI GTKWave. Có thể nạp VCD rồi tệp save tương ứng và chỉnh zoom theo cửa sổ ở trên.
+Có thể chỉ định `--start-ms`, `--end-ms` và `--signals` để đổi cửa sổ/tín hiệu. Script dừng nếu không tìm được duy nhất giao dịch cần vẽ hoặc nếu giải mã khác chuỗi mong đợi. Hai tệp lưu danh sách tín hiệu T9.gtkw, T12.gtkw đã được tạo; chưa mở kiểm tra trong GUI GTKWave. Có thể nạp VCD rồi tệp save tương ứng và chỉnh zoom theo cửa sổ ở trên.
 
 Không dùng các hình để suy ra sườn lên, nhiễu, điện dung hay khả năng chạy trên board thật: mô hình chỉ có mức số và pull-up lý tưởng.
 
@@ -88,7 +88,7 @@ Không dùng các hình để suy ra sườn lên, nhiễu, điện dung hay kh�
 
 ![B1–B4 từ VCD sạch đã có](../evidence/fig/X004-board-B1-B4.png)
 
-[Script plot_board_vcd.py](../sim/plot_board_vcd.py) đọc [VCD sạch T009](../evidence/T009-clean-board.vcd), giải mã năm nhóm byte/ACK và kiểm ba cặp START/STOP, ba start_pulse, SW, LED và reset. [JSON](../evidence/X004-board-B1-B4.json) lưu SHA256 nguồn, các mốc và kết quả kiểm. Đây là phân tích lại VCD đã PASS, không phải lượt mô phỏng mới.
+[Script plot_board_vcd.py](../sim/plot_board_vcd.py) đọc VCD sạch T009, giải mã năm nhóm byte/ACK và kiểm ba cặp START/STOP, ba start_pulse, SW, LED và reset. JSON lưu SHA256 nguồn, các mốc và kết quả kiểm. Đây là phân tích lại VCD đã PASS, không phải lượt mô phỏng mới.
 
 B1: A0/ACK → 5A/ACK. B2: A1/ACK → 5A/NACK, LED thấp đọc về 5A và LED15 không báo lỗi. B3: A2/NACK vì địa chỉ 0x51 không có slave, LED15 lên 1. B4 reset ở 525,055 µs, LED về 0000. Xung start sau chống dội ở 6,015/210,425/414,835 µs; START trên dây ở 8,525/212,935/417,345 µs. Các mốc đổi SW vẫn là 2,000/206,415/410,825 µs.
 
@@ -111,7 +111,7 @@ Các hình T003/X004 ở trên tiếp tục minh họa đúng các lượt T005/
 | Chờ và phục hồi SCL thấp | T20 trước START; probe tại tám vị trí bus × QDIV1/2/250, hold ≥ 2 ms | Log stretching, VCD QDIV1 đại diện |
 | Checker bắt dữ liệu sai và unknown | Mutant XOR bit0, rdata=X, rdata=Z trên bản sao | Ba log negative control, mã thoát khác 0 |
 | Safety nội bộ | Bộ A1–A15 tại QDIV1/2 | Hai log formal, không thay scoreboard dữ liệu |
-| Slave NACK byte ghi cuối (M2) | T21, 8 phép kiểm | Log 3 seed; control final-NACK chỉ T21 bắt, testbench trước X016 bỏ lọt ([C003](../evidence/C003-review-X016.md)) |
+| Slave NACK byte ghi cuối (M2) | T21, 8 phép kiểm | Log 3 seed; control final-NACK chỉ T21 bắt, testbench trước X016 bỏ lọt ([C003](../evidence/C003-mutants-20261205-150321-summary.json)) |
 | Timing dữ liệu trên bus (M1) | 5 phép kiểm M1 có số mẫu > 0 | Log 3 seed; 5 control sóng dây; mutant RTL late_data/fast_clk của C003 |
 
-[Hồ sơ X007](../evidence/X007-review.md) và [hồ sơ X016](../evidence/X016-review.md) dẫn đúng log, hash nguồn và số thực chạy. Ô ma trận, phép kiểm, giao dịch và coverage là các đại lượng riêng; chưa đo branch/statement/toggle coverage.
+Hồ sơ X007 và [hồ sơ X016](../evidence/X016-final-20261205-150222-summary.json) dẫn đúng log, hash nguồn và số thực chạy. Ô ma trận, phép kiểm, giao dịch và coverage là các đại lượng riêng; chưa đo branch/statement/toggle coverage.
