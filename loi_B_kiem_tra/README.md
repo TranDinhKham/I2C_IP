@@ -30,7 +30,14 @@ Tiêu chí PASS: log có dòng `TEST PASSED` và không có `TEST FAILED|ERROR|T
 
 ### 2.1 T15 với seed khác
 
-T15_KET_QUA
+Hai seed chạy trên cùng ảnh mô phỏng RTL của T15 (`vvp -n sim/out/icarus/tb_top.vvp +TEST=t15_random_regression +SEED=… [+N=…]`). Mặc định của tác giả là seed 1, N = 200 (12147 phép kiểm, 2710 byte).
+
+| Seed | Giao dịch | Phép kiểm scoreboard | Byte so sánh | Lỗi timing / giao thức | Phân bố |
+|---|---|---|---|---|---|
+| 7 (N = 500) | 500 (171 Sr) | **31243**, 0 lỗi | 6858 | 0 / 0 | ghi 230 (21 NACK), đọc ngẫu nhiên 171, đọc hiện hành 46, slave vắng 53, có stretch 101 |
+| 12345 (N = 200) | 200 (74 Sr) | **12454**, 0 lỗi | 2766 | 0 / 0 | ghi 92 (10 NACK), đọc ngẫu nhiên 74, đọc hiện hành 12, slave vắng 22, có stretch 42 |
+
+Cả hai log có dòng `TEST PASSED`.
 
 ## 3. Vivado 2023.2 (OOC, xc7a35tcpg236-1, PCLK 100 MHz)
 
