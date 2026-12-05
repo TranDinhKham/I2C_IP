@@ -383,15 +383,15 @@ Hình 4.2 là sóng XSim mở lại từ kết quả mô phỏng đã lưu, khô
 
 ### 4.8 Dạng sóng tiêu biểu
 
-Hai hình dưới được vẽ tự động từ file VCD của lượt hồi quy cuối. Hàng trên cùng là byte giải mã từ dây (A = ACK, N = NACK).
+Các hình 4.3 đến 4.7 đều là ảnh chụp GTKWave mở trực tiếp file VCD của lượt hồi quy cuối (`evidence/X016-final-20261205-150222-ip-seed-1.vcd`), không vẽ lại. Mã trạng thái FSM: 0 IDLE, 1 START, 2 ADDR, 3 ADDR_ACK, 4 WRITE, 5 WRITE_ACK, 6 READ, 7 READ_ACK, 8 STOP, 9 RESTART.
 
-![Hình 4.3. T9: đọc 8 byte từ thanh ghi 0x10 của EEPROM 0x54, có repeated START và NACK ở byte cuối](hinh/song_T9.png)
+![Hình 4.3. GTKWave: T9 đọc 8 byte từ thanh ghi 0x10 của EEPROM 0x54 (khoảng 11,87–12,93 ms). Vạch đỏ (marker) ở 12 073 µs là lúc FSM vào 9 (RESTART)](hinh/gtk_t9_doc_eeprom.png)
 
-Ở T9, chuỗi byte trên dây là A8 (ghi tới 0x54), 10 (thanh ghi), Sr, A9 (đọc từ 0x54), rồi 8 byte dữ liệu; 7 byte đầu master ACK, byte cuối master NACK rồi STOP. Mỗi byte đọc tạo một xung `rdata_valid` và bộ đếm `rd_cnt` của slave tăng theo.
+Ở hình 4.3, nửa đầu là pha ghi: FSM đi 1 → 2 → 3 → 4 → 5 để gửi địa chỉ 0x54 + ghi và thanh ghi 0x10, rồi vào 9 (RESTART) tạo repeated START, đi tiếp 1 → 2 → 3 với địa chỉ 0x54 + đọc. Sau đó FSM lặp 6 (READ) → 7 (READ_ACK) tám lần. Mỗi byte đọc làm `rdata` đổi giá trị (6E, 16, 2F, 08, E8, 80, 68, FF), có một xung `rdata_valid`, và bộ đếm `rd_cnt` của slave tăng từ 1 tới 8. `eeprom.master_ack` là mức SDA mà slave đọc ở bit thứ chín: bằng 0 (master ACK) ở 7 byte đầu, lên 1 ở byte thứ tám (master NACK), sau đó FSM vào 8 (STOP). Phần ngoài cùng bên phải là giao dịch kế tiếp bắt đầu.
 
-![Hình 4.4. T12: slave 0x3C NACK byte ghi thứ ba, lõi dừng ngay bằng STOP](hinh/song_T12.png)
+![Hình 4.4. GTKWave: T12 slave 0x3C NACK byte ghi thứ ba (khoảng 13,78–14,22 ms). Vạch đỏ (marker) ở 14 197 µs là lúc ack_err lên 1](hinh/gtk_t12_nack.png)
 
-Ở T12, lõi gửi 78 (ghi tới 0x3C), A1, A2 được ACK, A3 bị NACK; `ack_err` lên 1 và lõi đi thẳng sang STOP (trạng thái 5 → 8). Byte A4, A5 không xuất hiện trên dây. Hàng `wdata` vẫn hiện A4, A5 vì lõi lấy trước dữ liệu vào buffer; điều này đúng thiết kế.
+Ở hình 4.4, byte trên SDA là 78 (0x3C + ghi), rồi A1 và A2 được ACK, FSM đi 4 → 5 → 4 bình thường. Byte thứ ba A3 bị NACK: tại 5 (WRITE_ACK) `ack_err` lên 1 và FSM đi thẳng sang 8 (STOP), không quay lại 4. Hàng `wdata` là byte testbench đưa sẵn cho lõi: mỗi xung `wdata_taken` báo lõi đã chốt byte hiện tại vào buffer, testbench liền đưa byte kế tiếp, nên `wdata` luôn đi trước byte trên dây. Vì vậy A4 và A5 có hiện ở `wdata` nhưng không bao giờ xuất hiện trên SDA; điều này đúng thiết kế. Ở mép phải, giao dịch kế tiếp bắt đầu (`wdata` = CA, FSM về 1) và `ack_err` được xoá.
 
 ![Hình 4.5. GTKWave: T1 ghi 0xA5 vào slave 0x50 (0–200 µs). FSM đi 1 → 2 → 3 → 4 → 5 → 8; bit_cnt đếm 7 → 0 cho từng byte](hinh/gtk_t1_ghi.png)
 

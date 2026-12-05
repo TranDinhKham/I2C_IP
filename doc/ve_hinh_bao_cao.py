@@ -1,12 +1,9 @@
-"""Vẽ các hình minh hoạ cho báo cáo (bus open-drain, khung byte, 4 pha, môi trường kiểm chứng)
-và vẽ lại hai dạng sóng T9/T12 từ VCD của lượt hồi quy cuối.
+"""Vẽ các hình minh hoạ cho báo cáo (bus open-drain, khung byte, 4 pha, môi trường kiểm chứng).
+Các ảnh dạng sóng gtk_*.png là ảnh chụp GTKWave, không do script này tạo.
 
 Chạy từ thư mục gốc gói:  py doc/ve_hinh_bao_cao.py
 Ra: doc/hinh/*.png
 """
-import subprocess
-import sys
-import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -19,7 +16,6 @@ DOC = Path(__file__).resolve().parent
 ROOT = DOC.parent
 OUT = DOC / "hinh"
 OUT.mkdir(exist_ok=True)
-VCD = ROOT / "evidence" / "X016-final-20261205-150222-ip-seed-1.vcd"
 
 plt.rcParams["font.family"] = "DejaVu Sans"
 XANH, CAM, XAM, DO = "#1f5fa8", "#d9822b", "#555555", "#b03030"
@@ -246,33 +242,8 @@ def moi_truong_tb():
     luu(fig, "h4_1_moi_truong_tb.png")
 
 
-# ---------------------------------------------------------------- Dạng sóng T9 / T12
-def song_tu_vcd():
-    from PIL import Image
-    if not VCD.exists():
-        print("Bỏ qua dạng sóng: không có", VCD)
-        return
-    with tempfile.TemporaryDirectory() as td:
-        for case in ("T9", "T12"):
-            out = OUT / f"song_{case}.png"
-            subprocess.run([sys.executable, str(ROOT / "sim" / "plot_vcd.py"), str(VCD),
-                            "--case", case, "--output", str(out),
-                            "--json", str(Path(td) / f"{case}.json")], check=True)
-            # bỏ dòng phụ đề có tên tệp nguồn (vùng y 92..140 của ảnh 2400 px)
-            im = Image.open(out)
-            w, h = im.size
-            top = im.crop((0, 0, w, 92))
-            bot = im.crop((0, 140, w, h))
-            new = Image.new(im.mode, (w, h - 48), "white")
-            new.paste(top, (0, 0))
-            new.paste(bot, (0, 92))
-            new.save(out)
-            print("Đã vẽ", out)
-
-
 if __name__ == "__main__":
     bus_open_drain()
     khung_byte()
     bon_pha()
     moi_truong_tb()
-    song_tu_vcd()
