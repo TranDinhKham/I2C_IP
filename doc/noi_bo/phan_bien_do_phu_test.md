@@ -1,10 +1,10 @@
 # Phản biện độ phủ của bộ test lõi I2C Master
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../../evidence/X009-summary.json), [summary/hash](../../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
 
-> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
+> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
 
-Tài liệu trả lời câu 1 và câu 2 ở mục 10 của [kế hoạch kiểm chứng](ke_hoach_kiem_chung_fpga.md). Căn cứ là mã nguồn ngày 03/12/2026: [testbench IP](../tb/tb_i2c_master.sv), [mô hình slave](../tb/i2c_slave_model.sv), [bộ assertion](../rtl/i2c_master_sva.sv) và [tài liệu SVA](sva.md).
+Tài liệu trả lời câu 1 và câu 2 ở mục 10 của [kế hoạch kiểm chứng](ke_hoach_kiem_chung_fpga.md). Căn cứ là mã nguồn ngày 03/12/2026: [testbench IP](../../tb/tb_i2c_master.sv), [mô hình slave](../../tb/i2c_slave_model.sv), [bộ assertion](../../rtl/i2c_master_sva.sv) và [tài liệu SVA](../sva.md).
 
 Các mục 1–4 bên dưới giữ lại phân tích tại thời điểm trước T005 (03/12/2026, khoảng 12:33); số dòng và các câu chưa có phép kiểm là trạng thái của bản testbench cũ. **T005 đã bổ sung hai phép kiểm, chạy minh chứng và được review chéo đạt lúc 14:40 cùng ngày.** Mục 5 cập nhật kết quả thực chạy và giới hạn còn lại.
 
@@ -51,7 +51,7 @@ Giả sử master ACK cả byte thứ 8 trong T9:
 3. Master vẫn tạo được STOP. Slave thấy STOP và về IDLE.
 4. DUT báo đủ 8 `rdata_valid`, dữ liệu đúng, số START/STOP đúng. **T9 đạt.**
 
-Lỗi này chỉ lộ tình cờ ở các lần đọc 1 byte trong T3, khi giá trị ngẫu nhiên có MSB bằng 0. Lúc đó slave giữ SDA thấp, STOP không xuất hiện và các giao dịch sau hỏng dây chuyền, nên báo lỗi không chỉ ra nguyên nhân. Bảng cài lỗi trong [sva.md](sva.md) §5 mới thử chiều ngược lại ("luôn NACK khi đọc").
+Lỗi này chỉ lộ tình cờ ở các lần đọc 1 byte trong T3, khi giá trị ngẫu nhiên có MSB bằng 0. Lúc đó slave giữ SDA thấp, STOP không xuất hiện và các giao dịch sau hỏng dây chuyền, nên báo lỗi không chỉ ra nguyên nhân. Bảng cài lỗi trong [sva.md](../sva.md) §5 mới thử chiều ngược lại ("luôn NACK khi đọc").
 
 ### 3.2 Đọc sai số byte
 
@@ -88,4 +88,4 @@ Bằng chứng cài lỗi cần phân biệt phạm vi:
 
 T005 cũng đã cho FAIL/TIMEOUT trả mã 1 ở testbench và batch runner; validation lưu mã thực đo. Hai log sạch IP T009 và board T009 xác nhận lại 733/10, SVA 0.
 
-Hai khoảng trống chính ở bảng phân tích cũ về **số byte đọc** và **NACK cuối** đã được khắc phục theo phạm vi T005. Chưa xây monitor chức năng tổng quát kiểm mọi bit ACK trung gian của mọi giao dịch; A13 vẫn đảm nhiệm phần quy tắc nội bộ đó, còn bộ giải mã dùng để sinh [hình T9](hinh_dang_song_va_anh_xa_test.md) xác nhận chuỗi ACK/NACK của riêng giao dịch được vẽ.
+Hai khoảng trống chính ở bảng phân tích cũ về **số byte đọc** và **NACK cuối** đã được khắc phục theo phạm vi T005. Chưa xây monitor chức năng tổng quát kiểm mọi bit ACK trung gian của mọi giao dịch; A13 vẫn đảm nhiệm phần quy tắc nội bộ đó, còn bộ giải mã dùng để sinh [hình T9](../hinh_dang_song_va_anh_xa_test.md) xác nhận chuỗi ACK/NACK của riêng giao dịch được vẽ.

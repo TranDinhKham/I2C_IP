@@ -1,15 +1,15 @@
 # Kế hoạch nghiên cứu và kiểm chứng lõi I2C Master bằng mô phỏng và tổng hợp
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../../evidence/X009-summary.json), [summary/hash](../../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
 
-> **Ghi chú 05/12/2026:** đây là kế hoạch lập ngày 03/12. Các số T001/T005/T004 trong tệp là mốc lịch sử của nguồn trước X007. Kết quả hiện tại là X016 (kiểm chứng) và X009 (Vivado) trên RTL `f7b87e1f…`, xem [báo cáo](bao_cao_do_an.md) mục 5–6.
+> **Ghi chú 05/12/2026:** đây là kế hoạch lập ngày 03/12. Các số T001/T005/T004 trong tệp là mốc lịch sử của nguồn trước X007. Kết quả hiện tại là X016 (kiểm chứng) và X009 (Vivado) trên RTL `f7b87e1f…`, xem [báo cáo](../bao_cao_do_an.md) mục 5–6.
 
-> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
+> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
 
 **Nhóm 11 · Ngô Việt Hoàng (23200086) và Trần Đình Khâm (23200044)**  
 Môn Thiết kế vi mạch số và lõi IP · Cập nhật sau T001/T005/T003 ngày 03/12/2026
 
-**Phương án đã chốt ngày 03/12/2026.** Kiểm chứng sâu bằng mô phỏng và formal, giữ báo cáo tổng hợp Yosys; T004 đã hoàn tất Vivado đến bitstream và timing sau route trên laptop. Hướng A đã triển khai trong T005 và được review chéo đạt: thêm kiểm số byte/NACK đọc trên bus, cơ chế mã thoát và ca 255 byte. Không mở rộng top demo trong đợt này. Hai hình T9/T12 và bảng chức năng–test đã tạo ở T003; xem [minh chứng dạng sóng](hinh_dang_song_va_anh_xa_test.md).
+**Phương án đã chốt ngày 03/12/2026.** Kiểm chứng sâu bằng mô phỏng và formal, giữ báo cáo tổng hợp Yosys; T004 đã hoàn tất Vivado đến bitstream và timing sau route trên laptop. Hướng A đã triển khai trong T005 và được review chéo đạt: thêm kiểm số byte/NACK đọc trên bus, cơ chế mã thoát và ca 255 byte. Không mở rộng top demo trong đợt này. Hai hình T9/T12 và bảng chức năng–test đã tạo ở T003; xem [minh chứng dạng sóng](../hinh_dang_song_va_anh_xa_test.md).
 
 ## 1. Mục tiêu, điều kiện và tiêu chí hoàn thành
 
@@ -30,13 +30,13 @@ Môn Thiết kế vi mạch số và lõi IP · Cập nhật sau T001/T005/T003 
 | Lõi RTL | Single master, địa chỉ 7 bit, clock 100 MHz, SCL mục tiêu 100 kHz. Có đọc/ghi 1–255 byte, truy cập địa chỉ thanh ghi, repeated START và clock stretching. |
 | Mô phỏng lõi | Baseline T001: 15 nhóm, 146 phép kiểm PASS, 73 giao dịch, 80 START gồm 7 Sr, 72 STOP. Mốc lịch sử T005: 16 nhóm T1–T16, 733 phép kiểm PASS, 75 giao dịch, 83 START gồm 8 Sr, 74 STOP. Một giao dịch bị reset giữa chừng. |
 | Mô phỏng board | B1–B4, 10 phép kiểm PASS ở cả T001 và T005. Top vẫn demo một byte; đây là mô phỏng chân số, chưa đo board thật. |
-| SVA A1–A15 | 15 assertion, 0 vi phạm ở hồi quy IP/board T005; xem hai log ở trên và [sva.md](sva.md). |
-| Formal Yosys | [Script](../formal/i2c_formal.ys) dùng SAT k-induction ở QDIV=2. T009 đã chạy lại script QDIV=2 bằng Yosys 0.71, SUCCESS ở độ dài 20, mã thoát 0. QDIV=1 là số lịch sử trong [sva.md](sva.md); QDIV=250 chưa có chứng minh quy nạp hoàn tất. |
+| SVA A1–A15 | 15 assertion, 0 vi phạm ở hồi quy IP/board T005; xem hai log ở trên và [sva.md](../sva.md). |
+| Formal Yosys | [Script](../../formal/i2c_formal.ys) dùng SAT k-induction ở QDIV=2. T009 đã chạy lại script QDIV=2 bằng Yosys 0.71, SUCCESS ở độ dài 20, mã thoát 0. QDIV=1 là số lịch sử trong [sva.md](../sva.md); QDIV=250 chưa có chứng minh quy nạp hoàn tất. |
 | Tổng hợp Yosys | Báo cáo hiện có ghi lõi riêng dùng 132 LUT, 76 FF; top demo dùng 117 LUT, 85 FF. Các đầu vào cố định trong top cho phép công cụ lược bỏ phần logic nhiều byte và truy cập thanh ghi. |
 | Vivado và phần cứng | T004 đã chạy Vivado 2023.2, part xc7a35tcpg236-1: top sau route 89 LUT/85 FF, WNS +5.271 ns, WHS +0.139 ns, TNS/THS 0; DRC và methodology 0 vi phạm; đã tạo bitstream. Timing, utilization, bitstream, summary. Chưa chạy XSim/nạp board thật. |
 | Dung lượng | Kiểm tra dung lượng thực tế và yêu cầu bộ cài trước khi chọn ổ; chưa đo lại trong phiên T001/T005. |
 
-Đọc theo thứ tự [đặc tả IP](spec.md), [cách nối công tắc và LED](../fpga/basys3_top.v), [testbench board](../tb/tb_basys3_top.sv), [testbench IP](../tb/tb_i2c_master.sv), [báo cáo tài nguyên hiện có](resource_estimate.md). Khi đưa số liệu vào báo cáo, ghi rõ đó là số nhóm test, số phép kiểm, hay số giao dịch. Một giao dịch có thể được kiểm bằng nhiều điều kiện.
+Đọc theo thứ tự [đặc tả IP](../spec.md), [cách nối công tắc và LED](../../fpga/basys3_top.v), [testbench board](../../tb/tb_basys3_top.sv), [testbench IP](../../tb/tb_i2c_master.sv), [báo cáo tài nguyên hiện có](../resource_estimate.md). Khi đưa số liệu vào báo cáo, ghi rõ đó là số nhóm test, số phép kiểm, hay số giao dịch. Một giao dịch có thể được kiểm bằng nhiều điều kiện.
 
 ## 3. Buổi 1 · Tái lập kết quả trên laptop
 
@@ -89,24 +89,24 @@ Mô hình gồm người dùng giả lập → chân công tắc/nút nhấn →
 | NACK giữa giao dịch ghi | T12 | Yêu cầu 5 byte, slave từ chối byte thứ 3. Master dừng trước byte thứ 4, báo lỗi và thả bus |
 | Biên của tham số độ dài | T15, T16 | `nbytes = 0` được xử lý như 1 byte. T16 đã ghi/đọc 255 byte, kiểm toàn bộ dữ liệu, bắt tay, bộ đếm slave và byte bảo vệ; log T005. |
 
-**Hình ưu tiên 1 – T9, đọc 8 byte từ EEPROM.** Trong VCD T005, cạnh lệnh/done ở **11,882885–12,914915 ms**; hình đã sinh dùng cửa sổ **11,883395–12,914415 ms** theo START/STOP. Mốc và dữ liệu trùng T001: JSON T9, đối chiếu, [PNG](../evidence/fig/T003-T9.png). Tìm `slave_addr=0x54`, `rw=1`, `use_reg=1`, `reg_addr=0x10`, `nbytes=8`. Thêm SCL, SDA, `rdata` và `rdata_valid`. Trình bày chuỗi START → `0xA8` → ACK → `0x10` → ACK → repeated START → `0xA9` → ACK → 8 byte → STOP. Chỉ ra master ACK bảy byte đầu và NACK byte cuối. Dữ liệu phải khớp 8 byte đã ghi ở T8. Dùng hai khung nhìn nếu một ảnh khó thấy cả repeated START và byte cuối.
+**Hình ưu tiên 1 – T9, đọc 8 byte từ EEPROM.** Trong VCD T005, cạnh lệnh/done ở **11,882885–12,914915 ms**; hình đã sinh dùng cửa sổ **11,883395–12,914415 ms** theo START/STOP. Mốc và dữ liệu trùng T001: JSON T9, đối chiếu, [PNG](../../evidence/fig/T003-T9.png). Tìm `slave_addr=0x54`, `rw=1`, `use_reg=1`, `reg_addr=0x10`, `nbytes=8`. Thêm SCL, SDA, `rdata` và `rdata_valid`. Trình bày chuỗi START → `0xA8` → ACK → `0x10` → ACK → repeated START → `0xA9` → ACK → 8 byte → STOP. Chỉ ra master ACK bảy byte đầu và NACK byte cuối. Dữ liệu phải khớp 8 byte đã ghi ở T8. Dùng hai khung nhìn nếu một ảnh khó thấy cả repeated START và byte cuối.
 
-**Hình ưu tiên 2 – T12, lỗi ở byte thứ ba.** Trong VCD T005, cạnh lệnh/done ở **13,786705–14,212425 ms**; hình dùng **13,787215–14,211925 ms** (JSON T12, [PNG](../evidence/fig/T003-T12.png)); đã đối chiếu trùng T001, tìm `slave_addr=0x3C`, `rw=0`, `nbytes=5`. Ba byte xuất hiện là `A1 A2 A3`. Slave từ chối `A3`, nên giá trị cuối được chấp nhận là `A2`. Testbench đếm 37 cạnh lên SCL trong cửa sổ đo. Trong đó có 9 cạnh cho địa chỉ, 27 cạnh cho ba byte kèm ACK/NACK và 1 cạnh khi thả SCL để tạo STOP. Cạnh cuối là đặc điểm của cách đếm trong testbench này.
+**Hình ưu tiên 2 – T12, lỗi ở byte thứ ba.** Trong VCD T005, cạnh lệnh/done ở **13,786705–14,212425 ms**; hình dùng **13,787215–14,211925 ms** (JSON T12, [PNG](../../evidence/fig/T003-T12.png)); đã đối chiếu trùng T001, tìm `slave_addr=0x3C`, `rw=0`, `nbytes=5`. Ba byte xuất hiện là `A1 A2 A3`. Slave từ chối `A3`, nên giá trị cuối được chấp nhận là `A2`. Testbench đếm 37 cạnh lên SCL trong cửa sổ đo. Trong đó có 9 cạnh cho địa chỉ, 27 cạnh cho ba byte kèm ACK/NACK và 1 cạnh khi thả SCL để tạo STOP. Cạnh cuối là đặc điểm của cách đếm trong testbench này.
 
-**Bảng timing đã tái lập.** Log T001 và T005 cho kết quả giống nhau; xem bảng đầy đủ trong [ghi chú dạng sóng](hinh_dang_song_va_anh_xa_test.md#4-bảng-timing-đo-trên-bus). Đặt hai con trỏ trên đoạn truyền ổn định, tránh đoạn stretching nếu đang đo chu kỳ danh định. Ở lần chạy gốc, monitor ghi `tLOW(min) = 5,00 µs`, `tHIGH(min) = 5,01 µs` và SCL xấp xỉ 99,9 kHz. Đưa vào báo cáo cả ngưỡng được kiểm và điều kiện đo. Có thể bổ sung hold của START, setup của STOP, setup của repeated START và thời gian bus rảnh từ log. Ghi rõ đây là số đo trên bus số trong mô phỏng với clock hệ thống 100 MHz.
+**Bảng timing đã tái lập.** Log T001 và T005 cho kết quả giống nhau; xem bảng đầy đủ trong [ghi chú dạng sóng](../hinh_dang_song_va_anh_xa_test.md#4-bảng-timing-đo-trên-bus). Đặt hai con trỏ trên đoạn truyền ổn định, tránh đoạn stretching nếu đang đo chu kỳ danh định. Ở lần chạy gốc, monitor ghi `tLOW(min) = 5,00 µs`, `tHIGH(min) = 5,01 µs` và SCL xấp xỉ 99,9 kHz. Đưa vào báo cáo cả ngưỡng được kiểm và điều kiện đo. Có thể bổ sung hold của START, setup của STOP, setup của repeated START và thời gian bus rảnh từ log. Ghi rõ đây là số đo trên bus số trong mô phỏng với clock hệ thống 100 MHz.
 
 **Điều kiện đạt.** Có log tái lập, ít nhất hai hình chú thích T9/T12, bảng ánh xạ chức năng–test và giải thích được thiết bị nào điều khiển SDA ở bit thứ chín.
 
 ## 6. Buổi 4 · Tổng hợp và triển khai trong Vivado
 
-**Đã thực hiện T004 ngày 03/12/2026.** Log có BUILD_SUCCESS, Bitgen thành công và mã thoát 0. Lõi OOC: 98 LUT/76 FF; top sau route: 89 LUT/85 FF. WNS +5,271 ns, WHS +0,139 ns, TNS/THS 0; DRC/methodology 0. Check_timing không có clock hoặc endpoint nội bộ chưa ràng buộc; 20 input/13 output được loại timing bằng false path, nên kết luận chỉ áp dụng phạm vi nội bộ đã phân tích. Fmax lõi 252,8 MHz là ước lượng OOC sau synthesis, có cảnh báo thiếu HD.CLK_SRC; không gọi là Fmax sau route. Chi tiết và link report nằm trong [báo cáo chương 6](bao_cao_do_an.md#5-tổng-hợp-và-triển-khai-trên-fpga).
+**Đã thực hiện T004 ngày 03/12/2026.** Log có BUILD_SUCCESS, Bitgen thành công và mã thoát 0. Lõi OOC: 98 LUT/76 FF; top sau route: 89 LUT/85 FF. WNS +5,271 ns, WHS +0,139 ns, TNS/THS 0; DRC/methodology 0. Check_timing không có clock hoặc endpoint nội bộ chưa ràng buộc; 20 input/13 output được loại timing bằng false path, nên kết luận chỉ áp dụng phạm vi nội bộ đã phân tích. Fmax lõi 252,8 MHz là ước lượng OOC sau synthesis, có cảnh báo thiếu HD.CLK_SRC; không gọi là Fmax sau route. Chi tiết và link report nằm trong [báo cáo chương 6](../bao_cao_do_an.md#5-tổng-hợp-và-triển-khai-trên-fpga).
 
 Công cụ chạy thành công từ một bản sao Vivado 2023.2 ở đường dẫn ASCII, dự án từ `D:/i2c_build`. Bản cài trong APP có Unicode dù đi qua junction D:/Xilinx vẫn lỗi đọc thư viện synthesis; đã giữ log lỗi đầu và tạo bản sao ASCII riêng. Bản cài gốc không thay đổi; wrapper và hash nguồn trong validation phục vụ chạy lại. Các bước dưới là hướng dẫn tái lập.
 
 1. **Kiểm tra công cụ.** Mở môi trường lệnh Vivado, chạy `vivado -version`. Trong Tcl Console dùng `get_parts xc7a35tcpg236-1` để xác nhận đã cài hỗ trợ đúng chip. Nếu PowerShell thông thường chưa nhận lệnh, kiểm tra từ môi trường do Vivado thiết lập. Với laptop 16 GB, thực hiện một lần build tại một thời điểm. Nếu dung lượng cài hoặc thời gian tải là trở ngại, dùng máy lab có hỗ trợ đúng part và mang về report cùng phiên bản nguồn tương ứng.
-2. **Chạy script hiện có.** Tại thư mục gốc IP, chạy `vivado -mode batch -source fpga/build.tcl`. Script tự tính đường dẫn từ vị trí Tcl. Nếu công cụ báo lỗi đường dẫn có dấu, thử trên một bản sao làm việc ở đường dẫn ngắn như `D:\i2c_lab\i2c_master_ip` và lưu lại bản nguồn đã build. [Script triển khai](../fpga/build.tcl)
+2. **Chạy script hiện có.** Tại thư mục gốc IP, chạy `vivado -mode batch -source fpga/build.tcl`. Script tự tính đường dẫn từ vị trí Tcl. Nếu công cụ báo lỗi đường dẫn có dấu, thử trên một bản sao làm việc ở đường dẫn ngắn như `D:\i2c_lab\i2c_master_ip` và lưu lại bản nguồn đã build. [Script triển khai](../../fpga/build.tcl)
 3. **Đọc kết quả theo hai thiết kế.** Phần đầu tổng hợp riêng `i2c_master` ở chế độ out-of-context. Phần sau chạy synthesis, placement, routing và tạo bitstream cho `basys3_top`. Ghi tên top ở đầu mỗi bảng. Lõi đầy đủ và top demo kích hoạt hai tập tính năng khác nhau.
-4. **Rà soát clock và các ngoại lệ.** Kiểm tra clock hệ thống 10 ns tồn tại, đường setup/hold được phân tích, các đường chưa ràng buộc được giải thích. XDC hiện có `set_false_path` cho công tắc, nút và chân I2C. Rà từng nhóm với RTL. SCL/SDA đi qua bộ đồng bộ hai FF, còn bus công tắc nối vào thông tin giao dịch và phụ thuộc giả định người dùng đặt SW ổn định trước khi nhấn. Ghi giả định đó khi đánh giá timing. [Ràng buộc XDC](../fpga/basys3.xdc)
+4. **Rà soát clock và các ngoại lệ.** Kiểm tra clock hệ thống 10 ns tồn tại, đường setup/hold được phân tích, các đường chưa ràng buộc được giải thích. XDC hiện có `set_false_path` cho công tắc, nút và chân I2C. Rà từng nhóm với RTL. SCL/SDA đi qua bộ đồng bộ hai FF, còn bus công tắc nối vào thông tin giao dịch và phụ thuộc giả định người dùng đặt SW ổn định trước khi nhấn. Ghi giả định đó khi đánh giá timing. [Ràng buộc XDC](../../fpga/basys3.xdc)
 5. **Đọc trạng thái sau route.** Mục tiêu clock nội bộ 100 MHz đạt khi các đường liên quan được ràng buộc đúng, worst setup slack và worst hold slack đều ≥ 0 ns, tổng vi phạm setup/hold bằng 0. Xem thêm trạng thái route, cảnh báo nghiêm trọng và DRC. Ghi lại đường xấu nhất cùng miền clock nếu có vi phạm.
 6. **Lưu bộ kết quả của cùng một lần build.** Giữ script, XDC, log Vivado, báo cáo và bitstream. Nếu script dừng sớm, ghi lệnh lỗi và bước cuối đã thành công. Kiểm tra thời gian sửa tệp để tránh nhầm với kết quả của lần cũ.
 
@@ -144,7 +144,7 @@ Nhóm chốt hướng A ngày 03/12/2026; T005 đã thực hiện; review chéo 
 
 - Kiểm số byte thực sự do slave gửi và NACK cuối sau mỗi lần đọc thành công tới cả ba slave. Bước này tăng từ 146 lên 214 phép kiểm (log).
 - Thêm T16 ghi/đọc 255 byte từ 0x00, mẫu `i ^ 0x5A`; đối chiếu toàn bộ dữ liệu, bắt tay và byte bảo vệ. Hồi quy cuối đạt 733 phép kiểm IP và 10 phép kiểm board, SVA 0 (IP, board).
-- Cho FAIL/TIMEOUT trả mã 1 và kiểm bằng cài lỗi trên bản sao; nguồn đúng trả 0. Với lỗi chỉ tại T9, bản cũ chỉ thất bại do tổng SVA, còn bản mới bắt trực tiếp NACK cuối; [minh chứng trước/sau](sva.md#51-minh-chứng-trướcsau-cho-ack-byte-cuối-t005), mã thoát.
+- Cho FAIL/TIMEOUT trả mã 1 và kiểm bằng cài lỗi trên bản sao; nguồn đúng trả 0. Với lỗi chỉ tại T9, bản cũ chỉ thất bại do tổng SVA, còn bản mới bắt trực tiếp NACK cuối; [minh chứng trước/sau](../sva.md#51-minh-chứng-trướcsau-cho-ack-byte-cuối-t005), mã thoát.
 
 Ca thay đổi vị trí/độ dài stretching chưa bổ sung; T5 vẫn giữ mô hình stretching hữu hạn hiện có. Đây là phần có thể làm sau, không nằm trong phạm vi T005 đã chốt.
 
@@ -185,7 +185,7 @@ Giữ lại demo một byte làm mốc hồi quy. Đề xuất thêm chế độ
 
 ## 10. Phiếu thảo luận của nhóm
 
-Người phản biện cần đọc tệp này cùng [đặc tả](spec.md), [RTL](../rtl/i2c_master.v), [testbench IP](../tb/tb_i2c_master.sv), [testbench board](../tb/tb_basys3_top.sv), [XDC](../fpga/basys3.xdc) và [script Vivado](../fpga/build.tcl).
+Người phản biện cần đọc tệp này cùng [đặc tả](../spec.md), [RTL](../../rtl/i2c_master.v), [testbench IP](../../tb/tb_i2c_master.sv), [testbench board](../../tb/tb_basys3_top.sv), [XDC](../../fpga/basys3.xdc) và [script Vivado](../../fpga/build.tcl).
 
 > Hãy phản biện kế hoạch của nhóm 11 trong điều kiện chưa có board, sử dụng laptop 16 GB RAM. Với mỗi điểm, ghi mục trong kế hoạch, bằng chứng từ mã hoặc báo cáo, ảnh hưởng tới kết luận, sửa đổi nhỏ nhất và phép thử để chấp nhận sửa đổi. Phân biệt kết quả đã chạy với giả thuyết cần thử. Cuối cùng đề xuất thứ tự việc cho hai người nếu chỉ còn hai buổi. Trước mắt chỉ thảo luận kế hoạch.
 
@@ -200,10 +200,10 @@ Người phản biện cần đọc tệp này cùng [đặc tả](spec.md), [RT
 | Mức minh chứng trong phạm vi nghiên cứu? | Quyết định 03/12 đã chốt mô phỏng mức board, formal, tổng hợp và report/bitstream | Đã chốt; không cần demo hoặc đo board thật để hoàn thành phạm vi hiện tại. |
 | Chạy Vivado trên laptop hay máy lab? | T004 đã build thành công bằng Vivado 2023.2 trên laptop | Có report sau route và bitstream trong evidence/T004-*; dùng bản sao công cụ và dự án đường dẫn ASCII. |
 | Chọn tối đa một hướng mở rộng cho đợt đầu? | Hướng A theo bàn giao ngày 03/12 | Đã chọn A, triển khai T005; chưa làm B/C. |
-| Cần sửa test hoặc XDC nào trước khi đưa số liệu vào báo cáo? | Phân tích T002/T006 và minh chứng T005 | Đã sửa test trong T005, review chéo đạt; không đổi XDC. Nêu rõ SW đứng yên khi chốt lệnh và phạm vi timing theo [rà soát](ra_soat_timing_xdc.md). |
+| Cần sửa test hoặc XDC nào trước khi đưa số liệu vào báo cáo? | Phân tích T002/T006 và minh chứng T005 | Đã sửa test trong T005, review chéo đạt; không đổi XDC. Nêu rõ SW đứng yên khi chốt lệnh và phạm vi timing theo [rà soát](../ra_soat_timing_xdc.md). |
 
 **Mốc kết thúc thảo luận.** Nhóm thống nhất một danh sách việc có người phụ trách, bằng chứng phải nộp và tiêu chí đạt cho từng việc. Mọi số liệu mới đều dẫn về log, VCD hoặc báo cáo của đúng lần chạy.
 
 ## 11. Trạng thái nghiên cứu và việc tiếp theo
 
-Nguồn RTL/TB/FPGA hiện khớp các hash đã dùng cho T009/T004; mô phỏng và build không cần chạy lại chỉ vì đồng bộ tài liệu. [Hướng dẫn chạy thử](huong_dan_nghien_cuu_va_chay_thu.md) và [hình board](../evidence/fig/X004-board-B1-B4.png) giúp quan sát B1–B4 trước khi thử biến thể. Manifest gom các bản sao Vivado có nguồn/log/hash. Chưa xuất Word/PDF hoặc chốt báo cáo final; nhóm đang ở giai đoạn nghiên cứu và chạy thử.
+Nguồn RTL/TB/FPGA hiện khớp các hash đã dùng cho T009/T004; mô phỏng và build không cần chạy lại chỉ vì đồng bộ tài liệu. [Hướng dẫn chạy thử](huong_dan_nghien_cuu_va_chay_thu.md) và [hình board](../../evidence/fig/X004-board-B1-B4.png) giúp quan sát B1–B4 trước khi thử biến thể. Manifest gom các bản sao Vivado có nguồn/log/hash. Chưa xuất Word/PDF hoặc chốt báo cáo final; nhóm đang ở giai đoạn nghiên cứu và chạy thử.

@@ -10,6 +10,7 @@
 | Báo cáo (bản in) | `Nhom11_BaoCao_I2C_Master_IP.pdf`; nguồn Markdown [doc/bao_cao_do_an.md](doc/bao_cao_do_an.md) |
 | **Lõi A**: lõi chính, Verilog, giao diện lệnh trực tiếp, có luồng FPGA đến bitstream (Ngô Việt Hoàng) | thư mục gốc: `rtl/ tb/ sim/ formal/ fpga/ doc/ evidence/`; báo cáo chương 3–5 |
 | **Lõi B**: lõi mở rộng, SystemVerilog, giao tiếp APB3, Fast-mode, phát hiện mất phân xử (Trần Đình Khâm) | [loi_B/](loi_B/README.md) (snapshot repo của tác giả, commit ở [loi_B/COMMIT.txt](loi_B/COMMIT.txt)); báo cáo chương 6 |
+| Minh chứng lõi A (log, VCD, report Vivado, bitstream): tệp nào chứng minh gì, log nào cố ý FAIL | [evidence/README.md](evidence/README.md) |
 | Minh chứng nhóm chạy lại lõi B (mô phỏng, netlist, Vivado, thí nghiệm giới hạn) | [loi_B/kiem_tra/](loi_B/kiem_tra/README.md) |
 
 Phần còn lại của README này mô tả lõi A. Lõi B có README riêng trong `loi_B/`.
@@ -104,9 +105,10 @@ doc/      spec.md                 đặc tả, FSM, thông số thời gian, yê
           ve_so_do.py             vẽ hai sơ đồ kiến trúc, FSM vào doc/fig/
           ve_hinh_bao_cao.py      vẽ các hình minh hoạ vào doc/hinh/
           fig/, hinh/             hình của báo cáo (hinh/ gồm cả ảnh chụp GTKWave, Vivado)
-          sva.md, hinh_dang_song_va_anh_xa_test.md, ra_soat_timing_xdc.md, ...
-evidence/ log, VCD, report Vivado, bitstream của các lượt chạy hiện tại; fig/ hình dạng sóng
-loi_B/    lõi B nguyên trạng theo commit của tác giả (rtl/ tb/ sim/ syn/ doc/)
+          sva.md, hinh_dang_song_va_anh_xa_test.md, ra_soat_timing_xdc.md, resource_estimate.md, mo_phong_board_vivado_xsim.md
+          noi_bo/                 ghi chép nội bộ khi làm đồ án (kế hoạch, hướng dẫn, tự phản biện)
+evidence/ log, VCD, report Vivado, bitstream của các lượt chạy hiện tại; README.md là chỉ mục; fig/ hình dạng sóng
+loi_B/    lõi B theo commit f3a7fbc của tác giả (rtl/ tb/ sim/ syn/ doc/; tài liệu có chỉnh nhẹ, xem COMMIT.txt)
           kiem_tra/               minh chứng nhóm chạy lại lõi B
 ```
 
@@ -114,7 +116,7 @@ loi_B/    lõi B nguyên trạng theo commit của tác giả (rtl/ tb/ sim/ syn
 
 Cần Icarus Verilog 12 trở lên (đã chạy với 12 và 14), Yosys (bản `yowasp-yosys` qua pip, hoặc `yosys` của OSS CAD Suite), Python 3; board XSim cần Vivado 2023.2.
 
-Mô phỏng nhanh từng testbench (Windows, trong thư mục `sim/`): `run_sim.bat` (IP T1–T21), `run_sim.bat board` (top một byte), `run_sim.bat reg` (top chế độ thanh ghi); thêm `wave` ở cuối để mở GTKWave. Testbench ghi VCD vào thư mục đang chạy, đổi chỗ bằng `+VCD=<đường dẫn>`.
+Mô phỏng nhanh từng testbench (Windows, trong thư mục `sim/`): `run_sim.bat` (IP T1–T21), `run_sim.bat board` (top một byte), `run_sim.bat reg` (top chế độ thanh ghi); thêm `wave` sau tên chế độ để mở GTKWave, ví dụ `run_sim.bat ip wave`. Script ghi `.vvp` và VCD vào `sim/sim_out/`. Khi tự gọi `vvp` không qua script, testbench ghi VCD vào thư mục đang chạy, đổi chỗ bằng `+VCD=<đường dẫn>`.
 
 Biến môi trường (không bắt buộc):
 

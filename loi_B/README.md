@@ -2,7 +2,7 @@
 
 Đề tài: *Thiết kế và kiểm chứng lõi IP I2C Master trên FPGA sử dụng Verilog/SystemVerilog*.
 Phạm vi: đặc tả → kiến trúc → RTL → kế hoạch kiểm chứng → testbench → mô phỏng RTL và netlist → lint → tổng hợp logic.
-Không làm: place & route, gán chân, bitstream, chạy trên board.
+Không làm: gán chân, bitstream, chạy trên board. Tổng hợp + place & route out-of-context bằng Vivado do nhóm chạy bổ sung ngày 05/12/2026 (xem bảng trạng thái bên dưới và `kiem_tra/vivado/`).
 
 Tính năng chính: master I2C địa chỉ 7 bit, Standard-mode 100 kHz / Fast-mode 400 kHz (prescaler 16 bit), START / STOP /
 repeated START, ghi/đọc nhiều byte, ACK/NACK, clock stretching, phát hiện mất phân xử (A1–A6), ngắt, đồng bộ 2FF + lọc glitch,
@@ -11,8 +11,10 @@ giao tiếp AMBA APB3 8 bit, một miền clock (PCLK), reset bất đồng bộ
 ## Cấu trúc thư mục
 
 ```
-i2c_master/
+loi_B/
 ├── README.md
+├── COMMIT.txt                   nguồn snapshot (commit f3a7fbc) và phần nhóm chỉnh khi đóng gói
+├── kiem_tra/                    minh chứng nhóm chạy lại lõi B (không thuộc commit gốc)
 ├── doc/
 │   ├── 01_spec.md               đặc tả (register map, lệnh, định thời, phân xử, thay đổi)
 │   ├── 02_architecture.md       sơ đồ khối, FSM, độ trễ, WaveDrom
@@ -59,16 +61,17 @@ i2c_master/
 | OSS CAD Suite (YosysHQ, bản Windows 2026-12-02) | Verilator 5.055, Icarus Verilog 14.0, Yosys 0.71 | lint, mô phỏng, tổng hợp |
 | MSYS2 (ucrt64) | g++ 14.1, GNU make 4.4 | biên dịch mô phỏng Verilator, chạy Makefile |
 | Python | 3.11 | báo cáo coverage, mức logic |
-| Vivado / XSim, Questa | — | **không có trên máy** |
+| Vivado | 2023.2 | tổng hợp + place & route OOC, do nhóm chạy bổ sung (`kiem_tra/vivado/`) |
+| XSim, Questa | — | chưa chạy |
 
 Cài đặt (Windows, chạy trong Git Bash hoặc MSYS2):
-1. Giải nén OSS CAD Suite vào `../tools/oss-cad-suite` (tức `D:\I2C_IP\tools\oss-cad-suite`), hoặc đặt biến `OSS=<đường dẫn>`.
+1. Giải nén OSS CAD Suite vào `../tools/oss-cad-suite`, hoặc đặt biến `OSS=<đường dẫn>`.
 2. Cài MSYS2 tại `C:\msys64` với gói `mingw-w64-ucrt-x86_64-gcc` và `make` (hoặc đặt `MSYS=<đường dẫn>`).
 3. Các script tự thêm đường dẫn cần thiết vào `PATH`.
 
 ## Cách chạy
 
-Từ thư mục `i2c_master/`:
+Từ thư mục `loi_B/`:
 
 ```bash
 sim/run_lint.sh                       # lint Verilator -Wall toàn bộ rtl/ (log: sim/out/lint.log)

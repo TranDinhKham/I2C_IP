@@ -3,7 +3,7 @@
 # Dung khi chua co Vivado. So lieu chinh thuc van lay tu Vivado (build.tcl).
 #
 # Cai dat:  python -m pip install --user yowasp-yosys
-# Chay (tu thu muc i2c_master_ip):
+# Chay (tu thu muc goc goi nop):
 #     yowasp-yosys -s fpga/yosys_estimate.ys
 # ==============================================================================
 

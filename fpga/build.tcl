@@ -1,12 +1,12 @@
 # ==============================================================================
 # build.tcl - Tong hop va trien khai tren Vivado (non-project mode)
 # Cach chay (mo "Vivado Tcl Shell" hoac cmd co Vivado trong PATH):
-#     cd <thu_muc_do_an>\i2c_master_ip
+#     cd <thu_muc_goc_goi_nop>
 #     vivado -mode batch -source fpga/build.tcl
 # Ket qua nam trong fpga/build/ (bao cao .rpt va file bitstream .bit)
 #
 # LUU Y: Vivado tren Windows hay loi voi duong dan co dau tieng Viet / dau cach.
-#        Nen copy thu muc i2c_master_ip ra vi tri nhu D:\i2c_master_ip roi chay.
+#        Nen copy thu muc goc goi nop ra vi tri nhu D:\i2c_master roi chay.
 #
 # Top che do thanh ghi (basys3_top_reg.v + basys3_reg.xdc), ket qua o fpga/build_reg/:
 #     vivado -mode batch -source fpga/build.tcl -tclargs reg

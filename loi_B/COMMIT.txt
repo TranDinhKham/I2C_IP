@@ -6,3 +6,4 @@ Tai lieu (README.md, doc/02..05): nhom chinh sua ngay 05/12/2026 khi dong goi
   - them gioi han R01-R03 tim duoc khi kiem tra cheo
   - khong doi rtl/, tb/, sim/, syn/ (SHA-256 RTL trung loi_B/kiem_tra/SHA256_nguon_loi_B.txt)
 Snapshot bang git archive, khong co .git
+kiem_tra/: nhom them ngay 05/12/2026 khi dong goi, KHONG thuoc commit f3a7fbc (log, report nhom chay lai loi B)

@@ -228,7 +228,7 @@ Kết quả hiện tại: **BOARD TEST PASSED (10 phép kiểm)**, gồm 9 kiể
 
 ## 7. Yêu cầu nghiệm thu
 
-Danh sách do nhóm duyệt ngày 04/12/2026, chi tiết tiêu chí trong review C001 §3. Nhóm A là yêu cầu cốt lõi của đề tài, nhóm B là chức năng hiện có cần giữ, nhóm C là điều kiện nghiệm thu và đóng gói. Cột "Trạng thái" phản ánh minh chứng trên RTL SHA256 `f7b87e1f…`, cập nhật theo X016 và review C003 ngày 05/12/2026; "Có" nghĩa là log PASS đã có và đã được review chéo, chưa đồng nghĩa nghiệm thu của giảng viên.
+Danh sách do nhóm duyệt ngày 04/12/2026. Nhóm A là yêu cầu cốt lõi của đề tài, nhóm B là chức năng hiện có cần giữ, nhóm C là điều kiện nghiệm thu và đóng gói. Cột "Trạng thái" phản ánh minh chứng trên RTL SHA256 `f7b87e1f…`, cập nhật theo X016 và review C003 ngày 05/12/2026; "Có" nghĩa là log PASS đã có và đã được review chéo, chưa đồng nghĩa nghiệm thu của giảng viên.
 
 ### 7.1 Ma trận yêu cầu → test → minh chứng
 
@@ -255,7 +255,7 @@ Danh sách do nhóm duyệt ngày 04/12/2026, chi tiết tiêu chí trong review
 | REQ-VER-002 | C | Negative control bắt được lỗi; sửa test phải có lý do, chạy lại và review chéo | 16 control X016 (timing, payload/X/Z, ACK cuối, NACK ghi cuối, cấu hình sai); mutant độc lập C003 | [validation](../evidence/X016-final-20261205-150222-summary.json), [C003](../evidence/C003-mutants-20261205-150321-summary.json) | Có |
 | REQ-VER-003 | C | Formal ghi đúng phạm vi: 15 safety assertion, QDIV 1/2 | Yosys SAT induction | [Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log) | Có |
 | REQ-DOC-001 | C | Spec, báo cáo, README khớp nguồn cuối | Rà tài liệu | Tài liệu này, [báo cáo](bao_cao_do_an.md), README; C003 | Có (05/12/2026) |
-| REQ-REL-001 | C | Gói nộp mới có MANIFEST hash, từ nguồn đã review | Rà manifest | Gói X017 013101, review C004 | Có (05/12/2026); bản Word/PDF chờ Q2 |
+| REQ-REL-001 | C | Gói nộp có báo cáo PDF và chỉ mục minh chứng; RTL trùng hash ghi trong minh chứng | Đối chiếu SHA-256 RTL trong summary với `rtl/` | `Nhom11_BaoCao_I2C_Master_IP.pdf`, [evidence/README.md](../evidence/README.md) | Có (05/12/2026) |
 
 ### 7.2 Giả định môi trường
 

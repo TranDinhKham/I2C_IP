@@ -1,6 +1,6 @@
 # Hướng dẫn nghiên cứu và chạy thử lõi I2C Master
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../../evidence/X009-summary.json), [summary/hash](../../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
 
 Mục tiêu hiện tại là hiểu thiết kế, tự quan sát mô phỏng và giải thích các kết quả đã có. Định dạng nộp, thông tin bìa và bản báo cáo cuối sẽ làm sau theo kế hoạch của nhóm. Phạm vi đã chốt là nghiên cứu lý thuyết dựa trên mô phỏng, formal và tổng hợp FPGA; mô phỏng mức board được chấp nhận cho phần trình diễn. Không cần board thật để thực hiện lộ trình này.
 
@@ -8,12 +8,12 @@ Mục tiêu hiện tại là hiểu thiết kế, tự quan sát mô phỏng và
 
 | Phần | Kết quả đã chạy | Nguồn |
 |---|---|---|
-| Lõi IP | X016: ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch, SVA 0, mã 0 | [seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log), [hồ sơ X016](../evidence/X016-final-20261205-150222-summary.json) |
-| Timing bus | 11 phép kiểm Standard-mode đạt, gồm chu kỳ SCL, tSU;DAT, tHD;DAT, tVD | [Báo cáo mục 5.3](bao_cao_do_an.md) |
-| Mức board | Icarus 10 phép kiểm; Vivado XSim 17 phép kiểm, 3 giao dịch; SVA 0 | [board Icarus](../evidence/X016-final-20261205-150222-board.log), [XSim](../evidence/X016-xsim-20261205_150223-summary.json) |
-| Cài lỗi | 16 control X016 bắt đúng lỗi mục tiêu; ba mutant RTL viết độc lập | [validation](../evidence/X016-final-20261205-150222-summary.json), [C003](../evidence/C003-mutants-20261205-150321-summary.json) |
-| Formal nguồn đúng | 15 assertion an toàn, QDIV=1/2, induction SUCCESS độ dài 23/30 | [Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log) |
-| Top sau place & route | X009: 93 LUT/85 FF, WNS +5,262 ns, WHS +0,174 ns, TNS/THS 0; DRC/methodology 0 | [Hồ sơ X009](../evidence/X009-summary.json) |
+| Lõi IP | X016: ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch, SVA 0, mã 0 | [seed 1](../../evidence/X016-final-20261205-150222-ip-seed-1.log), [hồ sơ X016](../../evidence/X016-final-20261205-150222-summary.json) |
+| Timing bus | 11 phép kiểm Standard-mode đạt, gồm chu kỳ SCL, tSU;DAT, tHD;DAT, tVD | [Báo cáo mục 5.3](../bao_cao_do_an.md) |
+| Mức board | Icarus 10 phép kiểm; Vivado XSim 17 phép kiểm, 3 giao dịch; SVA 0 | [board Icarus](../../evidence/X016-final-20261205-150222-board.log), [XSim](../../evidence/X016-xsim-20261205_150223-summary.json) |
+| Cài lỗi | 16 control X016 bắt đúng lỗi mục tiêu; ba mutant RTL viết độc lập | [validation](../../evidence/X016-final-20261205-150222-summary.json), [C003](../../evidence/C003-mutants-20261205-150321-summary.json) |
+| Formal nguồn đúng | 15 assertion an toàn, QDIV=1/2, induction SUCCESS độ dài 23/30 | [Q1](../../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../../evidence/X016-final-20261205-150222-formal-q2.log) |
+| Top sau place & route | X009: 93 LUT/85 FF, WNS +5,262 ns, WHS +0,174 ns, TNS/THS 0; DRC/methodology 0 | [Hồ sơ X009](../../evidence/X009-summary.json) |
 
 Các số T005/T009 (733/10 phép kiểm, formal QDIV=2 độ dài 20) và T004 (89 LUT, WNS +5,271 ns) trước đây ghi ở bảng này là mốc lịch sử của nguồn trước X007.
 
@@ -21,7 +21,7 @@ Kiểm tra nguồn X004 xác nhận các nguồn RTL/TB/FPGA/formal hiện tại
 
 ## 2. Học theo đường đi của một lệnh
 
-Đọc [bảng giao diện](spec.md#2-sơ-đồ-chân), sau đó theo đường `start` trong [RTL](../rtl/i2c_master.v). Khi IDLE, IP chốt địa chỉ, chiều đọc/ghi, thanh ghi và độ dài. Bộ chia tạo từng pha cho FSM; FSM điều khiển kéo thấp hoặc thả SCL/SDA. Khi đọc, mức SDA qua hai FF rồi được dịch vào thanh ghi. Khi xong một byte, `rdata_valid` báo dữ liệu cho phía hệ thống; khi kết thúc qua STOP, `done` lên một chu kỳ.
+Đọc [bảng giao diện](../spec.md#2-sơ-đồ-chân), sau đó theo đường `start` trong [RTL](../../rtl/i2c_master.v). Khi IDLE, IP chốt địa chỉ, chiều đọc/ghi, thanh ghi và độ dài. Bộ chia tạo từng pha cho FSM; FSM điều khiển kéo thấp hoặc thả SCL/SDA. Khi đọc, mức SDA qua hai FF rồi được dịch vào thanh ghi. Khi xong một byte, `rdata_valid` báo dữ liệu cho phía hệ thống; khi kết thúc qua STOP, `done` lên một chu kỳ.
 
 Cần tự trả lời được:
 
@@ -31,11 +31,11 @@ Cần tự trả lời được:
 4. Vì sao một xung `wdata_taken` có thể xuất hiện trước lúc byte được truyền trên bus?
 5. Clock hệ thống 100 MHz và SCL gần 100 kHz liên hệ qua QDIV=250 như thế nào?
 
-Nguồn đối chiếu là [đặc tả](spec.md), [top](../fpga/basys3_top.v) và [báo cáo nghiên cứu](bao_cao_do_an.md#3-thiết-kế-lõi-ip).
+Nguồn đối chiếu là [đặc tả](../spec.md), [top](../../fpga/basys3_top.v) và [báo cáo nghiên cứu](../bao_cao_do_an.md#3-thiết-kế-lõi-ip).
 
 ## 3. Quan sát mô phỏng mức board B1–B4 trước
 
-![Toàn cảnh mô phỏng B1–B4](../evidence/fig/X004-board-B1-B4.png)
+![Toàn cảnh mô phỏng B1–B4](../../evidence/fig/X004-board-B1-B4.png)
 
 | Ca | Lệnh công tắc trong testbench | Byte thực trên bus | Điều cần hiểu |
 |---|---|---|---|
@@ -54,14 +54,14 @@ Các nút/công tắc/LED ở đây đều là tín hiệu trong testbench. DB_C
 
 ## 4. Sau đó xem T9 và T12 để hiểu giao thức
 
-**T9:** mở [hình đọc tám byte](../evidence/fig/T003-T9.png) và JSON. Tìm A8/ACK → REG 10/ACK → repeated START → A9/ACK → tám byte dữ liệu. Master ACK bảy byte đầu, NACK byte cuối. Đối chiếu tám lần `rdata_valid` với dữ liệu đã ghi T8; chú ý `eeprom.master_ack` do slave lấy mẫu từ bus.
+**T9:** mở [hình đọc tám byte](../../evidence/fig/T003-T9.png) và JSON. Tìm A8/ACK → REG 10/ACK → repeated START → A9/ACK → tám byte dữ liệu. Master ACK bảy byte đầu, NACK byte cuối. Đối chiếu tám lần `rdata_valid` với dữ liệu đã ghi T8; chú ý `eeprom.master_ack` do slave lấy mẫu từ bus.
 
-**T12:** mở [hình NACK byte thứ ba](../evidence/fig/T003-T12.png). Trên bus chỉ có 78/ACK, A1/ACK, A2/ACK, A3/NACK rồi STOP. `wdata` có thể đã hiện A4/A5 do cơ chế cấp trước vào buffer; điều đó không có nghĩa slave đã nhận A4/A5. Phép kiểm đếm cạnh SCL và byte phía slave mới xác định điểm dừng.
+**T12:** mở [hình NACK byte thứ ba](../../evidence/fig/T003-T12.png). Trên bus chỉ có 78/ACK, A1/ACK, A2/ACK, A3/NACK rồi STOP. `wdata` có thể đã hiện A4/A5 do cơ chế cấp trước vào buffer; điều đó không có nghĩa slave đã nhận A4/A5. Phép kiểm đếm cạnh SCL và byte phía slave mới xác định điểm dừng.
 
-[Giải thích hình và bảng chức năng–test](hinh_dang_song_va_anh_xa_test.md) có các mốc thời gian, dữ liệu và timing đầy đủ.
+[Giải thích hình và bảng chức năng–test](../hinh_dang_song_va_anh_xa_test.md) có các mốc thời gian, dữ liệu và timing đầy đủ.
 
 
-**Kết quả X007 (mốc lịch sử cùng RTL, trước M1/M2; kết quả hiện tại là X016 ở bảng mục 1):** seed 1 T1–T20 đạt 2054 phép kiểm/146 giao dịch/34 ô ma trận; seed 42 và seed 2026 T1–T16 đạt 742/736 phép kiểm, mỗi lượt 75 giao dịch. Board đạt 10 phép kiểm. Các lượt đúng đều SVA 0, mã 0; formal QDIV1/QDIV2 chứng minh 15 safety assertion ở induction length 23/30, mã 0. Hồ sơ X007 tách probe/negative controls và phiên bản nguồn; task chờ review; [Vivado X009 trên cùng hash RTL đã đạt](../evidence/X009-summary.json).
+**Kết quả X007 (mốc lịch sử cùng RTL, trước M1/M2; kết quả hiện tại là X016 ở bảng mục 1):** seed 1 T1–T20 đạt 2054 phép kiểm/146 giao dịch/34 ô ma trận; seed 42 và seed 2026 T1–T16 đạt 742/736 phép kiểm, mỗi lượt 75 giao dịch. Board đạt 10 phép kiểm. Các lượt đúng đều SVA 0, mã 0; formal QDIV1/QDIV2 chứng minh 15 safety assertion ở induction length 23/30, mã 0. Hồ sơ X007 tách probe/negative controls và phiên bản nguồn; task chờ review; [Vivado X009 trên cùng hash RTL đã đạt](../../evidence/X009-summary.json).
 
 ## 5. Chạy lại khi cần thao tác thực tế
 
@@ -84,7 +84,7 @@ Script ghi đè `sim/sim_out`, nên chép log/VCD cần giữ sang `evidence/` v
 py -I sim/plot_board_vcd.py evidence/T009-clean-board.vcd --output evidence/fig/X004-board-B1-B4.png --json evidence/X004-board-B1-B4.json
 ```
 
-Đọc [fault T9 cũ/mới](sva.md#51-minh-chứng-trướcsau-cho-ack-byte-cuối-t005) sau khi hiểu nguồn đúng. Log fault có ERROR/FAILED là đúng mục đích của thử nghiệm cài lỗi; không dùng nó làm log hồi quy nguồn đúng.
+Đọc [fault T9 cũ/mới](../sva.md#51-minh-chứng-trướcsau-cho-ack-byte-cuối-t005) sau khi hiểu nguồn đúng. Log fault có ERROR/FAILED là đúng mục đích của thử nghiệm cài lỗi; không dùng nó làm log hồi quy nguồn đúng.
 
 ## 6. Thử nghiệm tiếp theo khi đã nắm ca cơ bản
 

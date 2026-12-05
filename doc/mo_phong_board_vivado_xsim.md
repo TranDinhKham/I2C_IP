@@ -4,17 +4,17 @@
 
 **Phần demo bằng tool đã thực hiện được.** Đây là mô phỏng các chân clock/công tắc/nút/LED/I2C của top Basys 3, đúng phương án nhóm đã chốt khi không có board. Vivado/XSim hiển thị tín hiệu và dạng sóng; không phải hình board 3D với nút bấm bằng chuột.
 
-Lượt RTL mới nhất `X016-xsim-20261205_150223` chạy **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA **0 vi phạm**, compiler/elaborator/simulator đều mã **0**. Dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log), [summary](../evidence/X016-xsim-20261205_150223-summary.json). Lượt đầu `X010-20261204_143324` cho cùng kết quả (log). Hai lượt dùng cùng hash RTL, SVA, top, debounce, slave model và `tb_board_xsim.sv`; chỉ runner khác. Dùng đúng **clock100MHz, debounce1.000.000 chu kỳ=10ms, giữ nút11ms**, tổng kịch bản66,0535ms. Không sửa RTL/top/XDC hoặc đổi debounce để làm demo này.
+Lượt RTL mới nhất `X016-xsim-20261205_150223` chạy **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA **0 vi phạm**, compiler/elaborator/simulator đều mã **0**. Dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log), [summary](../evidence/X016-xsim-20261205_150223-summary.json). Lượt đầu `X010-20261204_143324` (log không nằm trong gói) cho cùng kết quả. Hai lượt dùng cùng hash RTL, SVA, top, debounce, slave model và `tb_board_xsim.sv`; chỉ runner khác. Dùng đúng **clock100MHz, debounce1.000.000 chu kỳ=10ms, giữ nút11ms**, tổng kịch bản66,0535ms. Không sửa RTL/top/XDC hoặc đổi debounce để làm demo này.
 
 ## 2. Mở mô phỏng tương tác
 
-Từ gốc `i2c_master_ip`:
+Từ thư mục gốc gói nộp:
 
 ```powershell
 .\sim\open_board_xsim.bat
 ```
 
-Hoặc double-click `sim/open_board_xsim.bat` trong Explorer. Launcher đọc `evidence/X010-latest.json`, nên mở snapshot của lượt có prefix X010 (hiện là `X010-20261204_143324`). Snapshot này có cùng nguồn với lượt X016 như ghi ở mục 1. Launcher mở **XSim tương tác**, tự chạy tới **12ms**, rồi dừng sau kịch bản ghi B1. Có các nút Restart, Run For và Run All. Ở trạng thái này phải thấy: `scenario=1, sw=505A, led=4000, scl=sda=1`.
+Hoặc double-click `sim/open_board_xsim.bat` trong Explorer. Launcher đọc `evidence/xsim-latest.json`, trỏ tới summary của lượt XSim mới nhất đã PASS (trong gói là `X016-xsim-20261205_150223`), rồi mở snapshot đã biên dịch của lượt đó. Snapshot nằm trong thư mục làm việc của lượt chạy, không nằm trong gói; trên máy khác cần chạy lại runner ở mục 5 trước. Launcher mở **XSim tương tác**, tự chạy tới **12ms**, rồi dừng sau kịch bản ghi B1. Có các nút Restart, Run For và Run All. Ở trạng thái này phải thấy: `scenario=1, sw=505A, led=4000, scl=sda=1`.
 
 Cửa sổ Vivado mở trước đó chỉ là đọc lại WDB: toolbar chạy bị vô hiệu. Để điều khiển thời gian, dùng cửa sổ **XSim** mới có nút Run/Restart đang hoạt động.
 
@@ -44,7 +44,7 @@ Di chuột lên từng nút để xem tên và phím tắt mà Vivado hiển th�
 
 Khi xem SCL/SDA, phóng to vùng khoảng 10,02–10,23 ms cho B1, 32,03–32,23 ms cho B2 hoặc 54,03–54,15 ms cho B3. Toàn timeline 66 ms làm giao dịch I2C khoảng 0,2 ms trông rất hẹp; zoom để thấy từng bit. Bấm mũi tên cạnh `led[15:0]` để xem từng LED.
 
-**Không dùng lệnh `wave zoom full`.** Lệnh này có trong script lịch sử `evidence/X010-view-rtl.tcl` (dòng 10) và làm Tcl console báo lỗi khi mở GUI. X015 đã xác định đây là tệp một lần của X010; launcher hiện tại `sim/open_board_xsim.py` và `sim/run_board_xsim.py` không sinh lệnh này. Nếu cần mở lại WDB bằng script, dùng bản đã bỏ dòng lỗi X015-view-rtl.tcl (kết quả kiểm X015), rồi zoom bằng nút Zoom Fit.
+**Không dùng lệnh `wave zoom full`.** Lệnh này làm Tcl console báo lỗi khi mở GUI. Launcher hiện tại `sim/open_board_xsim.py` và `sim/run_board_xsim.py` không sinh lệnh này; muốn xem toàn bộ thì bấm nút Zoom Fit.
 
 ## 4. Đọc LED và dữ liệu bus
 
@@ -61,7 +61,7 @@ py sim/run_board_xsim.py
 .\sim\open_board_xsim.bat
 ```
 
-Runner mặc định chạy RTL nhanh, tạo snapshot ASCII mới và prefix evidence có timestamp; không ghi đè kết quả cũ. Runner kiểm mã thoát, dòng lỗi, `SVA: 0 violations` và hash nguồn sau khi chạy. Mặc định prefix là X010 và runner cập nhật pointer `evidence/X010-latest.json`, nên lệnh mở tương tác nạp đúng snapshot vừa PASS, dừng tại 12 ms.
+Runner mặc định chạy RTL nhanh, tạo snapshot ASCII mới và prefix evidence có timestamp; không ghi đè kết quả cũ. Runner kiểm mã thoát, dòng lỗi, `SVA: 0 violations` và hash nguồn sau khi chạy. Lượt PASS cập nhật pointer `evidence/xsim-latest.json`, nên lệnh mở tương tác nạp đúng snapshot vừa PASS, dừng tại 12 ms.
 
 Tham số `--task-id` (mặc định `X016`) đặt mã lượt chạy trong tên evidence; mọi lượt PASS đều cập nhật pointer `evidence/xsim-latest.json` mà launcher GUI đọc. Dùng `open_board_xsim.bat --replay` để đọc WDB đã ghi, không chạy simulator tương tác.
 

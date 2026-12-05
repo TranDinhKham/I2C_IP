@@ -1,29 +1,8 @@
 # Ước lượng tài nguyên phần cứng
 
-> **Vivado nguồn hiện tại — X009, 04/12/2026:** Đã build đúng RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`, mã 0; IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS **0**, DRC/methodology **0**. [Report, artifact và phạm vi timing](../evidence/X009-summary.json), [summary/hash](../evidence/X009-summary.json). Kết quả timing vẫn theo XDC hiện tại với I/O false path; chưa có số đo board hoặc XSim sau route.
+Tài liệu này ghi tài nguyên của lõi A theo hai công cụ: **Yosys** dùng để ước lượng nhanh, **Vivado 2023.2** là số chính thức dùng trong báo cáo. Cả hai cùng chạy trên RTL SHA-256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`. Hai bộ số được giữ riêng, không cộng hay trộn với nhau.
 
-> **Phiên bản nguồn — 04/12/2026:** Các bảng T004/T005/T009 và tọa độ dòng mã lịch sử bên dưới thuộc nguồn trước X007; kết quả nguồn hiện tại nằm trong cập nhật X009 ở đầu tài liệu. RTL chính hiện đã sửa tick stretching và testbench đã bổ sung T17–T20; xem hồ sơ X007 cho hash, hồi quy/formal mới và giới hạn. X009 đã có build Vivado/tài nguyên/timing sau route cho đúng hash RTL X007; xem [kết quả X009](../evidence/X009-summary.json). Các bảng T004 bên dưới vẫn là số lịch sử. Các nhận xét về phần test còn thiếu ở mốc cũ cần đối chiếu cập nhật X007.
-
-> **Yosys trên nguồn hiện tại — C002, 04/12/2026:** chạy lại [script](../fpga/yosys_estimate.ys) bằng Yosys 0.71 trên RTL `f7b87e1f…`: lõi riêng **131 LUT / 76 FF / 6 CARRY4**, top demo **118 LUT / 85 FF / 11 CARRY4**. Report ở [fpga/yosys_ip_stat.rpt](../fpga/yosys_ip_stat.rpt), [fpga/yosys_top_stat.rpt](../fpga/yosys_top_stat.rpt), log. Các bảng Yosys bên dưới (132/117 LUT) là số nguồn trước X007, report gốc lưu ở IP và top.
-
-## 1. Phương pháp
-
-Số liệu trong tài liệu này lấy từ **Yosys 0.71** (gói `yowasp-yosys`), lệnh `synth_xilinx -family xc7`, nhắm tới **Artix-7 XC7A35T-1CPG236C** (chip trên board Basys 3).
-
-- Script: [`fpga/yosys_estimate.ys`](../fpga/yosys_estimate.ys)
-- Báo cáo gốc: `fpga/yosys_ip_stat.rpt`, `fpga/yosys_top_stat.rpt`
-- Chạy lại bằng lệnh (đứng trong thư mục `i2c_master_ip`):
-
-```
-yowasp-yosys -s fpga/yosys_estimate.ys
-```
-
-**Giới hạn của Yosys:**
-- Đây là **số ước lượng sau tổng hợp**. Vivado tối ưu khác Yosys, nên số LUT có thể lệch vài chục phần trăm.
-- Yosys **không cho** timing (Fmax, WNS) và công suất. Những số này phải lấy từ Vivado bằng [`fpga/build.tcl`](../fpga/build.tcl).
-- Cột LUT dưới đây là tổng LUT2–LUT6. Ngoài ra Yosys còn sinh khoảng 13–18 cell `INV`. Vivado thường gộp các cell này vào LUT khác hoặc biến thành LUT1.
-
-## 2. Tài nguyên của Artix-7 XC7A35T
+## 1. Tài nguyên của Artix-7 XC7A35T
 
 | Tài nguyên | Có sẵn |
 |---|---|
@@ -33,20 +12,42 @@ yowasp-yosys -s fpga/yosys_estimate.ys
 | I/O (gói CPG236) | 106 |
 | BUFG | 32 |
 
-## 3. Kết quả
+## 2. Kết quả Vivado (số chính thức)
 
-### 3.1 Lõi IP `i2c_master` (đứng riêng)
+Build X009 ngày 04/12/2026, Vivado 2023.2, part xc7a35tcpg236-1, clock 100 MHz. Report gốc ở `evidence/X009-*`, xem [chỉ mục minh chứng](../evidence/README.md).
 
-Tổng hợp riêng lõi IP, không tính bộ đệm I/O và BUFG:
+| Thiết kế / bước | LUT | FF | Report |
+|---|---:|---:|---|
+| Lõi `i2c_master`, tổng hợp out-of-context | 89 | 76 | [X009-ip_utilization.rpt](../evidence/X009-ip_utilization.rpt) |
+| Top `basys3_top`, sau route | 93 (0,45 %) | 85 (0,20 %) | [X009-post_route_utilization.rpt](../evidence/X009-post_route_utilization.rpt) |
 
-| Tài nguyên | Số lượng | % XC7A35T |
-|---|---|---|
-| LUT | 132 | 0.63 % |
-| Flip-flop (FDCE + FDPE) | 76 | 0.18 % |
-| CARRY4 | 6 | 0.07 % |
-| MUXF7 | 1 | – |
+- Timing top sau route: WNS **+5,262 ns**, WHS **+0,174 ns**, TNS/THS 0; DRC và methodology 0 vi phạm ([timing](../evidence/X009-post_route_timing.rpt)). I/O được đặt false path, nên kết luận chỉ áp dụng cho các đường nội bộ; xem [rà soát timing](ra_soat_timing_xdc.md).
+- Fmax lõi **215,8 MHz** tính từ WNS +5,367 ns của lõi OOC sau tổng hợp ([X009-ip_fmax.txt](../evidence/X009-ip_fmax.txt)). Đây là ước lượng, không phải Fmax sau route.
+- Top dùng 37 I/O (34,9 %) và 1 BUFG.
+- Công suất 0,073 W là ước lượng mức tin cậy Low, không có file activity.
+- Đã sinh bitstream `X009-basys3_top.bit`; chưa nạp và đo trên board thật.
 
-Số FF khớp với số thanh ghi trong RTL. Phân bổ cụ thể:
+## 3. Ước lượng Yosys
+
+Script [`fpga/yosys_estimate.ys`](../fpga/yosys_estimate.ys), Yosys 0.71 (gói `yowasp-yosys`), lệnh `synth_xilinx -family xc7`. Chạy từ thư mục gốc gói nộp:
+
+```
+yowasp-yosys -s fpga/yosys_estimate.ys
+```
+
+| Thiết kế | LUT | FF | CARRY4 | Report |
+|---|---:|---:|---:|---|
+| Lõi `i2c_master` | 131 (0,63 %) | 76 (0,18 %) | 6 | [yosys_ip_stat.rpt](../fpga/yosys_ip_stat.rpt) |
+| Top một byte `basys3_top` | 118 (0,57 %) | 85 (0,20 %) | 11 | [yosys_top_stat.rpt](../fpga/yosys_top_stat.rpt) |
+| Top chế độ thanh ghi `basys3_top_reg` | 269 (1,29 %) | 231 (0,56 %) | 25 | [yosys_top_reg_stat.rpt](../fpga/yosys_top_reg_stat.rpt) |
+
+Cột LUT là tổng LUT2–LUT6. Yosys còn sinh thêm 13–20 cell `INV`; Vivado thường gộp chúng vào LUT khác. Top chế độ thanh ghi chưa build bằng Vivado.
+
+**Giới hạn của Yosys:** đây là số ước lượng sau tổng hợp. Vivado tối ưu khác nên số LUT lệch khá nhiều (131 so với 89 ở lõi). Yosys không cho timing và công suất.
+
+### 3.1 Phân bổ flip-flop của lõi
+
+Số FF của lõi là 76 ở cả Yosys lẫn Vivado, khớp với số thanh ghi trong RTL:
 
 | Nhóm thanh ghi | FF |
 |---|---|
@@ -58,35 +59,24 @@ Số FF khớp với số thanh ghi trong RTL. Phân bổ cụ thể:
 | Cờ (`rw_r`, `reg_phase`, `scl_oe_r`, `sda_oe_r`, `done`, `ack_err`, `rdata_valid`, `wdata_taken`) | 8 |
 | **Tổng** | **76** |
 
-### 3.2 Top-level Basys 3 (IP + chống dội + LED + I/O)
+### 3.2 Vì sao top một byte dùng ít LUT hơn lõi
 
-| Tài nguyên | Số lượng | % XC7A35T |
-|---|---|---|
-| LUT | 117 | 0.56 % |
-| Flip-flop | 85 | 0.20 % |
-| CARRY4 | 11 | 0.13 % |
-| I/O | 37 (19 vào, 16 ra, 2 hai chiều) | 34.9 % |
-| BUFG | 1 | 3.1 % |
+Theo Yosys, top một byte dùng 118 LUT, ít hơn lõi đứng riêng (131 LUT), dù có thêm bộ chống dội và LED. Lý do: top nối cố định `use_reg = 0`, `nbytes = 1`, `reg_addr = 0`. Công cụ lan truyền hằng số và xoá phần logic không bao giờ dùng: đếm byte, thanh ghi địa chỉ, repeated START. Vì vậy số liệu đúng để **đánh giá lõi IP là số của lõi đứng riêng**; số của top chỉ phản ánh bản demo. Top chế độ thanh ghi dùng đủ các tính năng nên lớn hơn hẳn (thêm 2 bộ chống dội và bộ đệm 8 byte).
 
-**Nhận xét:** top-level dùng **ít LUT hơn nhưng nhiều FF hơn** lõi IP đứng riêng: 117/85 so với 132/76. Đây là hai kết quả Yosys trong [report IP](../fpga/yosys_ip_stat.rpt) và [report top](../fpga/yosys_top_stat.rpt), đã đối chiếu trong T008.
-- Lý do: trong cấu hình top demo được mô phỏng ở mức board, các ngõ vào `use_reg = 0`, `nbytes = 1`, `reg_addr = 0` được nối cố định.
-- Công cụ tổng hợp lan truyền hằng số (constant propagation) và xóa toàn bộ phần logic không bao giờ được dùng: đếm byte, thanh ghi địa chỉ, repeated START.
-- Vì vậy số liệu đúng để **đánh giá lõi IP là mục 3.1**. Số liệu mục 3.2 chỉ phản ánh bản demo.
+## 4. Tối ưu đã làm: thu gọn độ rộng bộ đếm
 
-## 4. Tối ưu: thu gọn độ rộng bộ đếm
-
-Bản đầu tiên dùng bộ đếm rộng hơn mức cần thiết:
+Bản đầu tiên dùng bộ đếm rộng hơn mức cần:
 - Bộ chia tần `div_cnt` dùng 16 bit, trong khi `QDIV = 250` chỉ cần 8 bit.
 - Bộ chống dội `cnt` dùng 32 bit, trong khi `CNT_MAX = 1 000 000` chỉ cần 20 bit.
 
-Cách sửa: tính độ rộng tự động theo tham số bằng `$clog2`.
+Cách sửa: tính độ rộng theo tham số bằng `$clog2`.
 
 ```verilog
 localparam integer DIV_W = (QDIV > 1) ? $clog2(QDIV) : 1;
 reg [DIV_W-1:0] div_cnt;
 ```
 
-So sánh trước và sau (tổng hợp giữ nguyên cấu trúc phân cấp, không flatten):
+So sánh trước và sau bằng Yosys (giữ phân cấp, không flatten). Đây là số đo trên phiên bản RTL lúc tối ưu, trước khi sửa tick clock stretching, nên chỉ dùng để thấy mức giảm tương đối:
 
 | Khối | FF trước | FF sau | LUT trước | LUT sau | CARRY4 trước | CARRY4 sau |
 |---|---|---|---|---|---|---|
@@ -95,19 +85,4 @@ So sánh trước và sau (tổng hợp giữ nguyên cấu trúc phân cấp, k
 | Toàn bộ top | 123 | 103 | 187 | 164 | 16 | 11 |
 | **Giảm** | | **−16 %** | | **−12 %** | | **−31 %** |
 
-Số 145/145 và 9/9 là kết quả chức năng lịch sử của bước tối ưu, chưa có log riêng trong bộ minh chứng hiện tại. Hồi quy hiện tại sau T005 đạt **733 phép kiểm IP / 10 phép kiểm board**, SVA 0 và mã thoát 0: IP sạch T009, board sạch T009. Không so trực tiếp tổng phép kiểm cũ/mới để suy ra thay đổi chức năng.
-
-Một lợi ích nữa: khi đổi tham số (ví dụ `SYS_CLK_HZ = 50 MHz` hoặc `I2C_HZ = 400 kHz`), độ rộng bộ đếm tự điều chỉnh theo, không cần sửa code.
-
-## 5. Kết quả Vivado đã chạy trong T004
-
-Vivado 2023.2 Build 4029153 đã tổng hợp lõi OOC và triển khai top đến bitstream trên xc7a35tcpg236-1. Số liệu Yosys ở trên được giữ riêng để so sánh với các bước của Vivado, không cộng/trộn tài nguyên giữa hai công cụ.
-
-| Thiết kế / bước | LUT | FF | Nguồn |
-|---|---:|---:|---|
-| Lõi i2c_master, sau synthesis OOC | 98 | 76 | IP utilization T004 |
-| Top basys3_top, sau route | 89 | 85 | Post-route utilization T004 |
-
-Timing top sau route ghi WNS +5,271 ns, WHS +0,139 ns, TNS/THS 0 ở clock 100 MHz. DRC và methodology đều 0 vi phạm. I/O được đặt false path nên kết luận chỉ áp dụng các đường nội bộ được phân tích; xem [rà soát timing](ra_soat_timing_xdc.md).
-
-Fmax lõi 252,8 MHz là ước lượng sau synthesis OOC, có cảnh báo thiếu HD.CLK_SRC, không phải Fmax sau route. Power 0,073 W chỉ là ước lượng Low confidence, không có activity file. Bitstream đã sinh, không có phép đo hoặc nạp board thật trong phạm vi đề tài.
+Lợi ích thêm: khi đổi tham số (ví dụ `SYS_CLK_HZ = 50 MHz` hoặc `I2C_HZ = 400 kHz`), độ rộng bộ đếm tự điều chỉnh, không cần sửa code.

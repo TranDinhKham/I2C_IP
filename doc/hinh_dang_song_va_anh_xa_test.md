@@ -73,14 +73,14 @@ fSCL xấp xỉ **99,9 kHz**. Thời gian ghi một byte ở T5: thường **200
 
 ## 5. Tái tạo và mở GTKWave
 
-Chạy từ thư mục gốc `i2c_master_ip`, bằng Python/Pillow đã có trên máy:
+Hai hình T9/T12 trong `evidence/fig/` được vẽ từ VCD của một lượt trước (VCD đó không nằm trong gói). Vẽ lại từ VCD của lượt hồi quy cuối, chạy từ thư mục gốc gói nộp, cần Python và Pillow:
 
 ```powershell
-py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T9 --output evidence/fig/T003-T9.png --json evidence/T003-T9.json
-py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T12 --output evidence/fig/T003-T12.png --json evidence/T003-T12.json
+py -I sim/plot_vcd.py evidence/X016-final-20261205-150222-ip-seed-1.vcd --case T9 --output sim/sim_out/T9.png --json sim/sim_out/T9.json
+py -I sim/plot_vcd.py evidence/X016-final-20261205-150222-ip-seed-1.vcd --case T12 --output sim/sim_out/T12.png --json sim/sim_out/T12.json
 ```
 
-Có thể chỉ định `--start-ms`, `--end-ms` và `--signals` để đổi cửa sổ/tín hiệu. Script dừng nếu không tìm được duy nhất giao dịch cần vẽ hoặc nếu giải mã khác chuỗi mong đợi. Hai tệp lưu danh sách tín hiệu T9.gtkw, T12.gtkw đã được tạo; chưa mở kiểm tra trong GUI GTKWave. Có thể nạp VCD rồi tệp save tương ứng và chỉnh zoom theo cửa sổ ở trên.
+Có thể chỉ định `--start-ms`, `--end-ms` và `--signals` để đổi cửa sổ/tín hiệu. Script dừng nếu không tìm được duy nhất giao dịch cần vẽ hoặc nếu giải mã khác chuỗi mong đợi. Có thể mở VCD bằng GTKWave rồi chỉnh zoom theo cửa sổ ở trên.
 
 Không dùng các hình để suy ra sườn lên, nhiễu, điện dung hay khả năng chạy trên board thật: mô hình chỉ có mức số và pull-up lý tưởng.
 
@@ -94,10 +94,10 @@ B1: A0/ACK → 5A/ACK. B2: A1/ACK → 5A/NACK, LED thấp đọc về 5A và LED
 
 NACK cuối khi đọc B2 do master phát để kết thúc; NACK địa chỉ B3 do không có slave kéo SDA thấp. Hai tình huống có cùng mức SDA=1 ở bit thứ chín nhưng ý nghĩa và cờ lỗi khác nhau. Khi xem tổng quan, xung start một chu kỳ được đánh dấu bằng vạch; muốn thấy rung phím chi tiết, zoom vùng 2–7 µs trong VCD.
 
-Tái tạo từ thư mục gốc IP:
+Vẽ lại từ VCD board của lượt hồi quy cuối (thư mục gốc gói nộp):
 
 ```powershell
-py -I sim/plot_board_vcd.py evidence/T009-clean-board.vcd --output evidence/fig/X004-board-B1-B4.png --json evidence/X004-board-B1-B4.json
+py -I sim/plot_board_vcd.py evidence/X016-final-20261205-150222-board.vcd --output sim/sim_out/board-B1-B4.png --json sim/sim_out/board-B1-B4.json
 ```
 ## 7. Ánh xạ bổ sung X007 và X016
 

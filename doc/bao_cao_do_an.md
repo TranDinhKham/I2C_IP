@@ -523,6 +523,7 @@ Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từ
 | Log mô phỏng board Vivado XSim | `evidence/X016-xsim-20261205_150223-*` |
 | Log cài lỗi RTL (trước / sau T21) | `evidence/C003-mutants-20261205-150321-*` |
 | Report Vivado, bitstream | `evidence/X009-*` (utilization, timing, DRC, power, `X009-basys3_top.bit`) |
+| Chỉ mục minh chứng (ý nghĩa từng tệp, log nào cố ý FAIL) | `evidence/README.md` |
 | Lõi B và minh chứng chạy lại | `loi_B/`, `loi_B/kiem_tra/` |
 
 ### Phụ lục B. Lệnh chạy lại

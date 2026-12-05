@@ -1,17 +1,18 @@
 # Kiểm tra chéo lõi B (APB3, Trần Đình Khâm)
 
-Thư mục này chứa minh chứng nhóm **chạy lại** lõi B trên máy Ngô Việt Hoàng ngày 05/12/2026. Mã nguồn lõi B nằm ở [`../loi_B/`](../README.md), commit ghi trong [`../loi_B/COMMIT.txt`](../COMMIT.txt). Mỗi con số trong chương 7 của báo cáo đều dẫn về một tệp ở đây, trừ các số được ghi rõ là "theo tài liệu tác giả".
+Thư mục này chứa minh chứng nhóm **chạy lại** lõi B trên máy Ngô Việt Hoàng ngày 05/12/2026. Mã nguồn lõi B nằm ở thư mục cha [`loi_B/`](../README.md), commit ghi trong [`loi_B/COMMIT.txt`](../COMMIT.txt). Mỗi con số trong chương 6 của báo cáo đều dẫn về một tệp ở đây, trừ các số được ghi rõ là "theo tài liệu tác giả".
 
 ## 1. Nguồn và công cụ
 
-- Nguồn: `git archive` commit `f3a7fbc`. SHA-256 của 7 tệp RTL, `syn/run_syn.tcl` và `syn/i2c_master.xdc` nằm ở [SHA256_nguon_loi_B.txt](SHA256_nguon_loi_B.txt). Các tệp này phải trùng với `../loi_B/rtl/*.sv`.
+- Nguồn: `git archive` commit `f3a7fbc`. SHA-256 của 7 tệp RTL, `syn/run_syn.tcl` và `syn/i2c_master.xdc` nằm ở [SHA256_nguon_loi_B.txt](SHA256_nguon_loi_B.txt). Các tệp này phải trùng với `loi_B/rtl/*.sv` của gói.
 - Công cụ: Icarus Verilog 12.0, Yosys 0.71 (YoWASP), Vivado 2023.2. Phiên bản đầy đủ ở [phien_ban_cong_cu.txt](phien_ban_cong_cu.txt).
-- **Bản vá cho Icarus 12** ([ic12_workaround.diff](ic12_workaround.diff)): README của lõi B yêu cầu Icarus ≥ 13, vì Icarus 12 lỗi khi gặp enum khai báo trong package. Máy chạy lại chỉ có Icarus 12, nên mô phỏng chạy trên một bản sao đã sửa cú pháp:
+- **Bản vá cho Icarus 12** ([ic12_workaround.diff](ic12_workaround.diff)): Tác giả chạy lõi B bằng Icarus 14.0; Icarus 12 lỗi khi gặp enum khai báo trong package. Máy chạy lại chỉ có Icarus 12, nên mô phỏng chạy trên một bản sao đã sửa cú pháp:
   - đưa `typedef` của `i2c_pkg` ra phạm vi `$unit`;
   - bỏ tiền tố `i2c_pkg::`;
   - chỉnh vài cấu trúc testbench mà Icarus 12 không hỗ trợ.
 
   Phần RTL chỉ đổi cách gọi tên kiểu, **không đổi logic**. Yosys và Vivado chạy trên **nguồn gốc chưa sửa**.
+- **Đường dẫn trong log:** lần chạy lại làm trong thư mục `D:/I2C_kiem_loi_B/` (gồm `src_goc/` là nguồn gốc, `ic12/` là bản đã vá). `OSS=/d/I2C_kiem_loi_B/tools/oss_shim` là thư mục chứa lệnh bọc gọi Icarus 12 và YoWASP Yosys thay cho OSS CAD Suite mà script của tác giả cần. Log giữ nguyên các đường dẫn này.
 
 ## 2. Mô phỏng (Icarus 12)
 
@@ -91,5 +92,5 @@ Commit `f3a7fbc` chưa đưa log của các mục này vào repo.
 3. Trong ic12/: bash sim/run_unit.sh ; bash sim/run_review_regress.sh ; bash sim/run_icarus.sh
 4. Netlist: bash syn/run_syn.sh ; bash sim/run_icarus.sh -g
 5. T15 seed khác: vvp -n sim/out/icarus/tb_top.vvp +TEST=t15_random_regression +SEED=7 +N=500
-6. Vivado: vivado -mode batch -source run_vivado_ooc_route.tcl  (đặt cạnh rtl/ và syn/ gốc)
+6. Vivado: vivado -mode batch -source run_vivado_ooc_route.tcl  (đặt trong một bản sao, cạnh rtl/ và syn/; report ghi vào syn/reports/ của bản sao, rồi chép vào vivado/reports/ ở đây)
 ```

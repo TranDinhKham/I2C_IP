@@ -1,6 +1,7 @@
 Vivado 2023.2, OOC tong hop + place & route, loi B (RTL goc f3a7fbc), part xc7a35tcpg236-1, PCLK 10.000 ns
 Lenh: (trong vivado/) vivado -mode batch -source run_vivado_ooc_route.tcl -log vivado_build.log -nojournal
 Script: vivado/run_vivado_ooc_route.tcl = source syn/run_syn.tcl (goc) + opt/place/phys_opt/route + report
+Ghi chu: script ghi report vao syn/reports/ cua ban sao dung de chay; trong goi nop cac report nay nam o vivado/reports/.
 
 Dong ket qua trong vivado_build.log:
   KQ_VIVADO WNS=3.430 WHS=0.144 FMAX_UOC_LUONG_MHZ=152.2 LUT=303 FF=135 (chu ky PCLK 10.000 ns)
