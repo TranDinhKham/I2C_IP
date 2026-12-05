@@ -213,6 +213,8 @@ Mốc lịch sử T005 trên nguồn trước X007: **ALL TESTS PASSED (733 phé
 
 Testbench đóng vai người dùng: gạt SW, nhấn BTNC (có giả lập rung phím), nhấn BTNU, rồi đọc LED. Trong mô phỏng mức board, mô hình slave 0x50 được nối vào hai cổng SCL/SDA tương ứng JA1/JA2. Top demo dùng giao dịch một byte.
 
+**Top thứ hai, chế độ thanh ghi** (`fpga/basys3_top_reg.v`, testbench `tb/tb_basys3_top_reg.sv`, thêm ngày 05/12/2026): BTNL chốt địa chỉ thanh ghi, BTNR ghi 8 byte mẫu, BTNC ghi 1 byte hoặc đọc 8 byte có repeated START, SW[2:0] chọn byte hiện trên LED. Testbench R1–R6 dùng EEPROM giả lập 0x54, đếm START/STOP trên dây bus: **BOARD REG TEST PASSED (36 phép kiểm)**, SVA 0. Top một byte ở trên giữ nguyên làm mốc hồi quy và là top của bitstream X009. Cách dùng ở [README](../README.md#demo-chế-độ-thanh-ghi-top-thứ-hai).
+
 Kết quả hiện tại: **BOARD TEST PASSED (10 phép kiểm)**, gồm 9 kiểm tra chức năng và 1 kiểm tra tổng SVA, có 0 vi phạm ([X016](../evidence/X016-final-20261205-150222-board.log); mốc lịch sử T005). Bản Vivado XSim `tb/tb_board_xsim.sv` dùng debounce 10 ms như bitstream: **17 phép kiểm, 3 giao dịch**, SVA 0 ([X016](../evidence/X016-xsim-20261205_150223-summary.json), [hướng dẫn](mo_phong_board_vivado_xsim.md)). Phạm vi đề tài đã chốt là nghiên cứu trên mô phỏng và tổng hợp; mô phỏng mức board được dùng cho phần trình diễn, không có số đo phần cứng.
 
 > Đây là **mô phỏng**, không phải đo trên phần cứng thật.

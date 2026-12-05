@@ -18,3 +18,10 @@ design -reset
 read_verilog rtl/i2c_master.v fpga/debounce.v fpga/basys3_top.v
 synth_xilinx -family xc7 -top basys3_top -flatten
 tee -o fpga/yosys_top_stat.rpt stat
+
+design -reset
+
+# ---- 3) Top che do thanh ghi (IP + 3 bo chong doi + bo dem 8 byte + I/O) ----
+read_verilog rtl/i2c_master.v fpga/debounce.v fpga/basys3_top_reg.v
+synth_xilinx -family xc7 -top basys3_top_reg -flatten
+tee -o fpga/yosys_top_reg_stat.rpt stat

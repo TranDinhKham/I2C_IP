@@ -38,7 +38,7 @@ def main():
     width, height, left, right = 2400, 1480, 300, 2330
     image = Image.new("RGB", (width, height), "#f8fafc")
     draw = ImageDraw.Draw(image)
-    fonts = {size: ImageFont.truetype("C:/Windows/Fonts/arial.ttf", size) for size in (21, 24, 27, 42)}
+    fonts = {size: reader.load_font(size) for size in (21, 24, 27, 42)}
     ink, muted, blue, red = "#102638", "#506579", "#087c9b", "#bd3f38"
     x = lambda tick: left + tick / end * (right-left)
     us = lambda tick: tick * vcd.scale_ms * 1000

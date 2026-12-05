@@ -3,6 +3,7 @@ REM ============================================================
 REM  Chay mo phong bang Icarus Verilog
 REM    run_sim.bat            -> testbench loi IP (tb_i2c_master)
 REM    run_sim.bat board      -> mo phong muc board Basys 3
+REM    run_sim.bat reg        -> mo phong top che do thanh ghi (basys3_top_reg)
 REM    them "wave" o cuoi de mo GTKWave, vd: run_sim.bat ip wave
 REM ============================================================
 setlocal
@@ -22,6 +23,9 @@ set IP=..\rtl\i2c_master.v ..\rtl\i2c_master_sva.sv
 if /I "%MODE%"=="board" (
     set TOP=tb_basys3_top
     set SRC=%IP% ..\fpga\debounce.v ..\fpga\basys3_top.v ..\tb\i2c_slave_model.sv ..\tb\tb_basys3_top.sv
+) else if /I "%MODE%"=="reg" (
+    set TOP=tb_basys3_top_reg
+    set SRC=%IP% ..\fpga\debounce.v ..\fpga\basys3_top_reg.v ..\tb\i2c_slave_model.sv ..\tb\tb_basys3_top_reg.sv
 ) else (
     set TOP=tb_i2c_master
     set SRC=%IP% ..\tb\i2c_slave_model.sv ..\tb\tb_i2c_master.sv
@@ -35,7 +39,7 @@ if errorlevel 1 (
 )
 
 echo [2] Chay mo phong ...
-vvp -n sim_out\%TOP%.vvp
+vvp -n sim_out\%TOP%.vvp +VCD=sim_out/%TOP%.vcd
 if errorlevel 1 (
     echo MO PHONG FAILED
     exit /b 1

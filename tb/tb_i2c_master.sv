@@ -106,39 +106,6 @@ module tb_i2c_master;
     integer n_sr     = 0;          // so lan repeated START mong doi
     integer test_id  = 0;          // nhan ca test cho phep kiem tren bus
 
-
-    integer x007_seed=1,x007_seed_work,x007_discard;
-    integer x007_cells=0;
-    reg x007_hold_scl=0;
-    assign scl=x007_hold_scl ? 1'b0:1'bz;
-    i2c_slave_model #(.SLAVE_ADDR(7'h55),.MODE(1),.NACK_ON_BYTE(1)) reject_reg(.scl(scl),.sda(sda));
-    i2c_slave_model #(.SLAVE_ADDR(7'h56),.MODE(1),.NACK_READ_ADDR(1)) reject_raddr(.scl(scl),.sda(sda));
-    task x007_cell(input integer len,input integer pat,input bit regmode);
-      integer actual;
-      reg [7:0] base,expected;
-      logic err; // preserve X/Z from ack_err through the transfer task
-      begin
-        actual=(len==0)?1:len;base=8'hf8;
-        for(integer j=0;j<actual;j++)begin
-          case(pat)
-            0:wbuf[j]=8'h00;1:wbuf[j]=8'hff;2:wbuf[j]=8'h55;3:wbuf[j]=8'haa;
-            default:wbuf[j]=j[7:0]^8'h3c;
-          endcase
-        end
-        i2c_xfer(regmode?7'h54:7'h50,0,regmode,base,len[7:0],err);
-        check(err===0 && n_taken==actual,"matrix write acknowledged and exact host byte count");
-        if(regmode)for(integer j=0;j<actual;j++)check(eeprom.eeprom[(base+j)%256]===wbuf[j],"matrix memory content including address wrap");
-        i2c_xfer(regmode?7'h54:7'h50,1,regmode,base,len[7:0],err);
-        check(err===0 && n_valid==actual,"matrix read acknowledged and exact host byte count");
-        for(integer j=0;j<actual;j++)begin
-          expected=regmode?wbuf[j]:wbuf[actual-1];
-          check(rbuf[j]===expected,$sformatf("matrix data len=%0d pat=%0d regmode=%b byte=%0d",len,pat,regmode,j));
-        end
-        x007_cells++;
-        $display("MATRIX_CELL len=%0d pat=%0d regmode=%b bytes=%0d",len,pat,regmode,actual);
-      end
-    endtask
-
     task automatic check(input logic cond, input string msg);
         test_cnt++;
         if (cond !== 1'b1) begin
@@ -155,7 +122,62 @@ module tb_i2c_master;
     logic [7:0] rbuf [0:255];
     integer     n_taken = 0;       // so lan IP lay wdata
     integer     n_valid = 0;       // so byte IP doc ve
-    logic x016_ack_err_at_done;
+    logic       ack_err_at_done;   // ack_err chup dung luc done (dung cho T21)
+
+    //--------------------------------------------------------------------------
+    // Phan bo sung cho T17-T20 (ma tran do dai/mau du lieu, NACK, SCL bi giu)
+    // Dat SAU khai bao wbuf/rbuf/n_taken/n_valid: SystemVerilog bat buoc khai
+    // bao truoc khi dung (Icarus 13 tro len bao loi neu dao thu tu).
+    //--------------------------------------------------------------------------
+    integer seed = 1;              // hat giong ngau nhien (+SEED=...)
+    integer seed_state, seed_discard;
+    integer matrix_cells = 0;      // so o ma tran T17 da chay
+    reg     ext_hold_scl = 0;      // 1: thiet bi ngoai giu SCL thap (T20)
+    assign scl = ext_hold_scl ? 1'b0 : 1'bz;
+
+    // Slave 0x55 NACK byte dia chi thanh ghi; slave 0x56 NACK ADDR+R sau Sr
+    i2c_slave_model #(.SLAVE_ADDR(7'h55), .MODE(1), .NACK_ON_BYTE(1))   reject_reg   (.scl(scl), .sda(sda));
+    i2c_slave_model #(.SLAVE_ADDR(7'h56), .MODE(1), .NACK_READ_ADDR(1)) reject_raddr (.scl(scl), .sda(sda));
+
+    // Mot o ma tran: ghi len byte theo mau pat, doc lai va so sanh.
+    //   regmode = 1: EEPROM 0x54, co dia chi thanh ghi (bat dau 0xF8, kiem tra quay vong 0xFF -> 0x00)
+    //   regmode = 0: slave 0x50 mot thanh ghi (doc lai luon ra byte ghi cuoi)
+    task matrix_cell(input integer len, input integer pat, input bit regmode);
+        integer   actual;
+        reg [7:0] base, expected;
+        logic     err;             // giu ca X/Z cua ack_err qua task giao dich
+        begin
+            actual = (len == 0) ? 1 : len;
+            base   = 8'hF8;
+            for (integer j = 0; j < actual; j++) begin
+                case (pat)
+                    0:       wbuf[j] = 8'h00;
+                    1:       wbuf[j] = 8'hFF;
+                    2:       wbuf[j] = 8'h55;
+                    3:       wbuf[j] = 8'hAA;
+                    default: wbuf[j] = j[7:0] ^ 8'h3C;
+                endcase
+            end
+
+            i2c_xfer(regmode ? 7'h54 : 7'h50, 0, regmode, base, len[7:0], err);
+            check(err === 0 && n_taken == actual, "matrix write acknowledged and exact host byte count");
+            if (regmode)
+                for (integer j = 0; j < actual; j++)
+                    check(eeprom.eeprom[(base + j) % 256] === wbuf[j],
+                          "matrix memory content including address wrap");
+
+            i2c_xfer(regmode ? 7'h54 : 7'h50, 1, regmode, base, len[7:0], err);
+            check(err === 0 && n_valid == actual, "matrix read acknowledged and exact host byte count");
+            for (integer j = 0; j < actual; j++) begin
+                expected = regmode ? wbuf[j] : wbuf[actual - 1];
+                check(rbuf[j] === expected,
+                      $sformatf("matrix data len=%0d pat=%0d regmode=%b byte=%0d", len, pat, regmode, j));
+            end
+
+            matrix_cells++;
+            $display("MATRIX_CELL len=%0d pat=%0d regmode=%b bytes=%0d", len, pat, regmode, actual);
+        end
+    endtask
 
     // Khi IP lay 1 byte -> dua byte ke tiep; khi IP doc xong 1 byte -> cat vao rbuf
     always @(posedge clk) begin
@@ -195,7 +217,7 @@ module tb_i2c_master;
         @(posedge clk);
         start      <= 1'b0;
         do @(posedge clk); while (!done);
-        x016_ack_err_at_done = ack_err;
+        ack_err_at_done = ack_err;
         @(posedge clk);
         nack = ack_err;
         n_trans++;
@@ -296,8 +318,12 @@ module tb_i2c_master;
     logic [7:0] val;
     realtime    t0, t_normal, t_stretch;
 
+    // File VCD: mac dinh ghi o thu muc dang chay; doi bang +VCD=<duong_dan>
+    // (run_sim.bat va verify_x016.py truyen +VCD=sim_out/tb_i2c_master.vcd)
+    string vcd_file;
     initial begin
-        $dumpfile("sim_out/tb_i2c_master.vcd");
+        if (!$value$plusargs("VCD=%s", vcd_file)) vcd_file = "tb_i2c_master.vcd";
+        $dumpfile(vcd_file);
         // chi dump cac tin hieu can xem (khong dump clk de file VCD nho)
         $dumpvars(0, scl, sda, start, rw, slave_addr, use_reg, reg_addr, nbytes);
         $dumpvars(0, wdata, wdata_taken, rdata, rdata_valid, busy, done, ack_err);
@@ -312,9 +338,11 @@ module tb_i2c_master;
     integer     n;
 
     initial begin
-        if (!$value$plusargs("SEED=%d",x007_seed)) x007_seed=1;
-        x007_seed_work=x007_seed; x007_discard=$urandom(x007_seed_work);
-        $display("X007_SEED %0d CORE_ONLY=%0d",x007_seed,$test$plusargs("CORE_ONLY"));
+        // +SEED=n chon hat giong ngau nhien; +CORE_ONLY bo qua T17-T20
+        if (!$value$plusargs("SEED=%d", seed)) seed = 1;
+        seed_state   = seed;
+        seed_discard = $urandom(seed_state);
+        $display("SEED %0d CORE_ONLY=%0d", seed, $test$plusargs("CORE_ONLY"));
         rst_n = 1'b0; start = 1'b0; rw = 1'b0; slave_addr = '0; wdata = '0;
         use_reg = 1'b0; reg_addr = '0; nbytes = 8'd1;
         repeat (10) @(posedge clk);
@@ -537,38 +565,55 @@ module tb_i2c_master;
         check(eeprom.eeprom[8'hFF] === guard_ff, "T16: byte bao ve 0xFF bi thay doi sau doc");
         $display("    T16 read: valid=%0d first=%h last=%h", n_valid, rbuf[0], rbuf[254]);
 
-
         if (!$test$plusargs("CORE_ONLY")) begin
-        test_id=17;
-        $display("X007 MATRIX: patterns and byte boundaries");
-        for(integer mode=0;mode<2;mode++)for(integer pat=0;pat<4;pat++)begin
-          x007_cell(0,pat,mode[0]);x007_cell(1,pat,mode[0]);x007_cell(2,pat,mode[0]);x007_cell(8,pat,mode[0]);
-        end
-        x007_cell(254,4,1);x007_cell(255,4,1);
-        test_id=18;
-        $display("X007 NACK register byte");
-        wbuf[0]=8'h5a;
-        i2c_xfer(7'h55,0,1,8'h12,8'd2,nack);
-        check(nack===1 && reject_reg.wr_cnt==1,"register-byte NACK stops before any data");
-        check(scl===1 && sda===1,"bus idle after register-byte NACK");
-        test_id=19;
-        $display("X007 NACK read address after repeated START");
-        i2c_xfer(7'h56,1,1,8'h12,8'd2,nack);
-        check(nack===1 && n_valid==0 && reject_raddr.wr_cnt==1,"read-address NACK returns no payload");
-        repeat(1000)@(posedge clk);
-        check(ack_err===1,"ack_err remains set while idle after NACK");
-        test_id=20;
-        $display("X007 finite external SCL stall before START");
-        x007_hold_scl=1;
-        wbuf[0]=8'h69;
-        fork
-          begin i2c_xfer(7'h50,0,0,0,1,nack);check(nack===0 && slave0.mem===8'h69,"transaction recovers after finite external stall");end
-          begin repeat(2000)@(posedge clk);check(busy===1 && done===0,"held SCL prevents early completion");x007_hold_scl=0;end
-        join
-        check(ack_err===0,"next accepted transaction clears ack_err");
+            // ---- T17: ma tran do dai 0/1/2/8 byte x 4 mau x 2 che do, them 254/255 byte ----
+            test_id = 17;
+            $display("T17: ma tran mau du lieu va bien so byte");
+            for (integer mode = 0; mode < 2; mode++)
+                for (integer pat = 0; pat < 4; pat++) begin
+                    matrix_cell(0, pat, mode[0]);
+                    matrix_cell(1, pat, mode[0]);
+                    matrix_cell(2, pat, mode[0]);
+                    matrix_cell(8, pat, mode[0]);
+                end
+            matrix_cell(254, 4, 1);
+            matrix_cell(255, 4, 1);
 
+            // ---- T18: slave NACK byte dia chi thanh ghi -> dung truoc khi gui du lieu ----
+            test_id = 18;
+            $display("T18: slave NACK byte dia chi thanh ghi");
+            wbuf[0] = 8'h5A;
+            i2c_xfer(7'h55, 0, 1, 8'h12, 8'd2, nack);
+            check(nack === 1 && reject_reg.wr_cnt == 1, "register-byte NACK stops before any data");
+            check(scl === 1 && sda === 1, "bus idle after register-byte NACK");
+
+            // ---- T19: slave NACK ADDR+R sau repeated START -> khong tra du lieu ----
+            test_id = 19;
+            $display("T19: slave NACK dia chi doc sau repeated START");
+            i2c_xfer(7'h56, 1, 1, 8'h12, 8'd2, nack);
+            check(nack === 1 && n_valid == 0 && reject_raddr.wr_cnt == 1, "read-address NACK returns no payload");
+            repeat (1000) @(posedge clk);
+            check(ack_err === 1, "ack_err remains set while idle after NACK");
+
+            // ---- T20: thiet bi ngoai giu SCL thap truoc START trong 2000 chu ky ----
+            test_id = 20;
+            $display("T20: SCL bi giu thap mot luc truoc START");
+            ext_hold_scl = 1;
+            wbuf[0] = 8'h69;
+            fork
+                begin
+                    i2c_xfer(7'h50, 0, 0, 0, 1, nack);
+                    check(nack === 0 && slave0.mem === 8'h69, "transaction recovers after finite external stall");
+                end
+                begin
+                    repeat (2000) @(posedge clk);
+                    check(busy === 1 && done === 0, "held SCL prevents early completion");
+                    ext_hold_scl = 0;
+                end
+            join
+            check(ack_err === 0, "next accepted transaction clears ack_err");
         end
-        $display("X007_MATRIX_CELLS %0d",x007_cells);
+        $display("MATRIX_CELLS %0d", matrix_cells);
 
         // ---------------- Kiem tra giao thuc tren bus ----------------
         repeat (1000) @(posedge clk);
@@ -579,7 +624,7 @@ module tb_i2c_master;
         wbuf[0]=8'h61; wbuf[1]=8'h62; wbuf[2]=8'h63;
         wr_before=slave1.wr_cnt; n=stop_seen;
         i2c_xfer(7'h3C,0,0,0,3,nack);
-        check(x016_ack_err_at_done===1'b1,"T21: ack_err must be 1 at done for final-byte NACK");
+        check(ack_err_at_done===1'b1,"T21: ack_err must be 1 at done for final-byte NACK");
         check(nack===1'b1,"T21: final-byte NACK result must remain set");
         check(slave1.wr_cnt-wr_before==3,"T21: exactly 3 payload bytes on wire");
         check(stop_seen==n+1,"T21: one STOP after final-byte NACK");
@@ -592,7 +637,7 @@ module tb_i2c_master;
                 check(ack_err===1'b0,"T21: accepted next start clears ack_err");
             end
         join
-        check(nack===1'b0 && x016_ack_err_at_done===1'b0 && slave0.mem===8'h6B,
+        check(nack===1'b0 && ack_err_at_done===1'b0 && slave0.mem===8'h6B,
               "T21: next transaction completes normally");
         $display("T21_RESULT checks=8 final_nack=1 recovery_byte=%h",slave0.mem);
 

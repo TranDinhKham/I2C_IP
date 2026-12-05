@@ -6,14 +6,35 @@ Each mutant changes exactly one line of rtl/i2c_master.v in a temporary copy:
   final_nack : ack_err ignores a NACK on the last written byte
 final_nack is also run against the testbench before X016 (sim/mutants/tb_i2c_master_truoc_X016.sv)
 to show that it slipped through the old test set.
-Tool paths: IVERILOG_BIN (default C:/iverilog/bin). Writes evidence/C003-mutants-<timestamp>-*.
+Tool paths: IVERILOG_BIN (default C:/iverilog/bin, otherwise iverilog found in PATH).
+Work folder: I2C_WORK_ROOT (default D:/ if it exists, otherwise the system temp folder).
+Writes evidence/C003-mutants-<timestamp>-*.
 """
 from pathlib import Path
-import datetime, hashlib, json, os, re, shutil, subprocess
+import datetime, hashlib, json, os, re, shutil, subprocess, tempfile
 
 IP = Path(__file__).resolve().parents[1]
 E = IP / 'evidence'
-IVBIN = Path(os.environ.get('IVERILOG_BIN', 'C:/iverilog/bin'))
+
+
+def tool_dir(env, default, exe):
+    """Thu muc chua cong cu: bien moi truong > duong dan mac dinh > tim trong PATH."""
+    if os.environ.get(env):
+        return Path(os.environ[env])
+    if Path(default).is_dir():
+        return Path(default)
+    found = shutil.which(exe)
+    return Path(found).parent if found else Path(default)
+
+
+def work_root():
+    """Thu muc lam viec ASCII: I2C_WORK_ROOT > D:/ (neu co) > thu muc tam cua he thong."""
+    if os.environ.get('I2C_WORK_ROOT'):
+        return Path(os.environ['I2C_WORK_ROOT'])
+    return Path('D:/') if Path('D:/').is_dir() else Path(tempfile.gettempdir())
+
+
+IVBIN = tool_dir('IVERILOG_BIN', 'C:/iverilog/bin', 'iverilog')
 MUTANTS = {
     'late_data': ("                        2'd2: scl_oe_r <= 1'b1;            // SCL xuong\n                        2'd3: begin\n                            if (bit_cnt == 3'd0) begin\n                                sda_oe_r <= 1'b0;          // tha SDA cho slave ACK",
                   "                        2'd1: scl_oe_r <= 1'b1;            // SCL xuong\n                        2'd3: begin\n                            if (bit_cnt == 3'd0) begin\n                                sda_oe_r <= 1'b0;          // tha SDA cho slave ACK"),
@@ -33,7 +54,7 @@ def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def main():
     tag = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     prefix = 'C003-mutants-' + tag
-    work = Path('D:/i2c_mutants_' + tag); work.mkdir(parents=True, exist_ok=False)
+    work = work_root() / ('i2c_mutants_' + tag); work.mkdir(parents=True, exist_ok=False)
     rtl = (IP / 'rtl/i2c_master.v').read_text(encoding='utf-8')
     files = {}
     for name, rep in MUTANTS.items():

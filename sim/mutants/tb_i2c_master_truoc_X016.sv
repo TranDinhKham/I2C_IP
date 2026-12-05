@@ -103,6 +103,25 @@ module tb_i2c_master;
     integer test_id  = 0;          // nhan ca test cho phep kiem tren bus
 
 
+
+    task automatic check(input logic cond, input string msg);
+        test_cnt++;
+        if (cond !== 1'b1) begin
+            err_cnt++;
+            $display("[%0t ns] ERROR: %s", $time, msg);
+        end
+    endtask
+
+    //--------------------------------------------------------------------------
+    // Cac task giao dich muc cao
+    //--------------------------------------------------------------------------
+    // Bo dem du lieu: wbuf = du lieu can ghi, rbuf = du lieu doc ve
+    logic [7:0] wbuf [0:255];
+    logic [7:0] rbuf [0:255];
+    integer     n_taken = 0;       // so lan IP lay wdata
+    integer     n_valid = 0;       // so byte IP doc ve
+    // Khoi T17-T20 duoc doi xuong sau khai bao wbuf/rbuf/n_taken/n_valid (chi doi thu tu,
+    // khong doi logic) de bien dich duoc tren Icarus 13 tro len.
     integer x007_seed=1,x007_seed_work,x007_discard;
     integer x007_cells=0;
     reg x007_hold_scl=0;
@@ -134,23 +153,6 @@ module tb_i2c_master;
         $display("MATRIX_CELL len=%0d pat=%0d regmode=%b bytes=%0d",len,pat,regmode,actual);
       end
     endtask
-
-    task automatic check(input logic cond, input string msg);
-        test_cnt++;
-        if (cond !== 1'b1) begin
-            err_cnt++;
-            $display("[%0t ns] ERROR: %s", $time, msg);
-        end
-    endtask
-
-    //--------------------------------------------------------------------------
-    // Cac task giao dich muc cao
-    //--------------------------------------------------------------------------
-    // Bo dem du lieu: wbuf = du lieu can ghi, rbuf = du lieu doc ve
-    logic [7:0] wbuf [0:255];
-    logic [7:0] rbuf [0:255];
-    integer     n_taken = 0;       // so lan IP lay wdata
-    integer     n_valid = 0;       // so byte IP doc ve
 
     // Khi IP lay 1 byte -> dua byte ke tiep; khi IP doc xong 1 byte -> cat vao rbuf
     always @(posedge clk) begin

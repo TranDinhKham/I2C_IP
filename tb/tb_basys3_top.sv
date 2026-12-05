@@ -69,8 +69,11 @@ module tb_basys3_top;
         join
     endtask
 
+    // File VCD: mac dinh ghi o thu muc dang chay; doi bang +VCD=<duong_dan>
+    string vcd_file;
     initial begin
-        $dumpfile("sim_out/tb_basys3_top.vcd");
+        if (!$value$plusargs("VCD=%s", vcd_file)) vcd_file = "tb_basys3_top.vcd";
+        $dumpfile(vcd_file);
         $dumpvars(0, btnC, btnU, sw, led, scl, sda, dut.start_pulse, dut.u_i2c.state);
     end
 

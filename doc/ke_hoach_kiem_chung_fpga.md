@@ -161,6 +161,13 @@ Ca thay đổi vị trí/độ dài stretching chưa bổ sung; T5 vẫn giữ m
 
 Giữ lại demo một byte làm mốc hồi quy. Đề xuất thêm chế độ demo riêng hoặc module top riêng, chốt lựa chọn với nhóm trước khi sửa. Ví dụ BTNC phát lệnh đọc 8 byte từ địa chỉ thanh ghi `0x10` của slave `0x54`; mỗi `rdata_valid` chốt một byte vào bộ đệm 8 phần tử; ba công tắc chọn byte hiển thị trên tám LED. Chốt địa chỉ, cách khởi tạo dữ liệu mẫu, và hành vi nếu người dùng nhấn khi đang bận.
 
+> **Trạng thái (05/12/2026): đã làm ở mức mô phỏng, theo hướng module top riêng.** `fpga/basys3_top_reg.v` + `fpga/basys3_reg.xdc`; `basys3_top.v` không đổi. Các lựa chọn đã chốt:
+> - Địa chỉ thanh ghi không cố định: BTNL chốt `SW[7:0]` (chỉ khi lõi rảnh).
+> - Dữ liệu mẫu: BTNR ghi 8 byte `SW[7:0]`, `SW[7:0]+1`, …, `+7`, dùng cơ chế `wdata_taken`.
+> - Nhấn khi đang bận: lõi bỏ qua `start`, top không đổi trạng thái.
+>
+> Đối chiếu điều kiện nghiệm thu (`tb/tb_basys3_top_reg.sv`, R1–R6, 36 phép kiểm PASS, SVA 0): đúng một repeated START (đếm trên dây); tám byte khác nhau A0..A7; cả tám giá trị đúng trên LED khi gạt SW[2:0]; báo lỗi khi slave 0x51 vắng; đọc hợp lệ sau lỗi; hồi quy IP và demo cũ chạy lại đạt. Tài nguyên ước lượng bằng Yosys: `fpga/yosys_top_reg_stat.rpt` (269 LUT / 231 FF). **Chưa build Vivado, chưa có bitstream** cho top này: `vivado -mode batch -source fpga/build.tcl -tclargs reg`.
+
 **Điều kiện nghiệm thu.** Testbench mức board thực hiện thao tác qua công tắc/nút, thấy đúng một repeated START, nhận đủ tám byte khác nhau, chọn được cả tám giá trị đúng trên LED, báo lỗi nếu slave vắng mặt và vẫn chạy được giao dịch hợp lệ sau lỗi. Chạy lại testbench IP và demo cũ. Nếu tổng hợp top mới, lập bảng tài nguyên riêng.
 
 **Thứ tự chọn.** Nếu chỉ còn một buổi phát triển sau baseline, chọn A để củng cố đánh giá lõi. Nếu giảng viên coi trọng kiểm chứng sau triển khai và đã có Vivado, chọn B. Nếu yêu cầu chính là một demo trực quan làm rõ lợi ích của repeated START, chọn C. Các hướng AXI/APB, multi-master hoặc 400 kHz có thể để sau khi hoàn tất các tiêu chí môn học.

@@ -3,9 +3,35 @@ import argparse
 import bisect
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+
+# Font cho hinh: bien moi truong I2C_FONT > Arial (Windows/macOS) > DejaVu (Linux)
+# > font mac dinh cua Pillow. Truoc day chi chay duoc tren Windows.
+FONT_CANDIDATES = [
+    "C:/Windows/Fonts/arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/TTF/DejaVuSans.ttf",
+    "DejaVuSans.ttf",
+    "arial.ttf",
+]
+
+
+def load_font(size):
+    paths = ([os.environ["I2C_FONT"]] if os.environ.get("I2C_FONT") else []) + FONT_CANDIDATES
+    for path in paths:
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    try:
+        return ImageFont.load_default(size=size)  # Pillow >= 10.1
+    except TypeError:
+        return ImageFont.load_default()
 
 
 class VCD:
@@ -107,7 +133,7 @@ def plot(vcd, begin, end, names, title, output, data, markers, conclusion):
     width, height, left, right = 2400, 1320, 330, 2330
     image = Image.new("RGB", (width, height), "#f8fafc")
     draw = ImageDraw.Draw(image)
-    fonts = {size: ImageFont.truetype("C:/Windows/Fonts/arial.ttf", size) for size in (19, 23, 26, 31, 44)}
+    fonts = {size: load_font(size) for size in (19, 23, 26, 31, 44)}
     ink, muted, blue, red = "#102638", "#506579", "#087c9b", "#bd3f38"
     x = lambda tick: left + (tick - begin) / (end - begin) * (right - left)
     draw.text((64, 38), title, font=fonts[44], fill=ink)

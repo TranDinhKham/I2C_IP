@@ -2,6 +2,10 @@
 sim/sim_out/
 *.vvp
 fpga/build/
+fpga/build_reg/
+# VCD sinh ra khi chay testbench ngoai sim_out (mac dinh ghi o thu muc dang chay)
+/*.vcd
+sim/*.vcd
 __pycache__/
 *.pyc
 *.jou

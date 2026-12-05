@@ -1,6 +1,7 @@
 """Open the latest successful RTL board simulation in the XSim GUI, paused after B1.
 
 Set VIVADO_BIN to the Vivado 2023.2 bin folder if it is not C:/Xilinx/Vivado/2023.2/bin.
+Windows only (calls the Vivado .bat launchers through cmd.exe).
 """
 from pathlib import Path
 import argparse,json,os,subprocess

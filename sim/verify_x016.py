@@ -5,19 +5,41 @@ All three final seeds run T1..T21 (no CORE_ONLY). Formal and negative controls
 are kept distinct from functional PASS and are described in the summary.
 """
 from pathlib import Path
-import argparse, datetime, hashlib, json, os, re, shutil, subprocess, time
+import argparse, datetime, hashlib, json, os, re, shutil, subprocess, tempfile, time
 
 IP=Path(__file__).resolve().parents[1]
 E=IP/'evidence'
-# Tool paths: override with IVERILOG_BIN / YOSYS environment variables.
-IVBIN=Path(os.environ.get('IVERILOG_BIN','C:/iverilog/bin'))
-IVER=IVBIN/'iverilog.exe'
-VVP=IVBIN/'vvp.exe'
-YOSYS=Path(os.environ.get('YOSYS',str(Path(os.environ.get('APPDATA',''))/'Python/Python314/Scripts/yowasp-yosys.exe')))
+EXE='.exe' if os.name=='nt' else ''
+
+def tool_dir(env,default,exe):
+    """Thu muc chua cong cu: bien moi truong > duong dan mac dinh > tim trong PATH."""
+    if os.environ.get(env):return Path(os.environ[env])
+    if Path(default).is_dir():return Path(default)
+    found=shutil.which(exe)
+    return Path(found).parent if found else Path(default)
+
+def find_yosys():
+    if os.environ.get('YOSYS'):return Path(os.environ['YOSYS'])
+    pip_yosys=Path(os.environ.get('APPDATA',''))/'Python/Python314/Scripts/yowasp-yosys.exe'
+    if pip_yosys.is_file():return pip_yosys
+    found=shutil.which('yowasp-yosys') or shutil.which('yosys')
+    return Path(found) if found else pip_yosys
+
+def work_root():
+    """Thu muc lam viec ASCII: I2C_WORK_ROOT > D:/ (neu co) > thu muc tam cua he thong."""
+    if os.environ.get('I2C_WORK_ROOT'):return Path(os.environ['I2C_WORK_ROOT'])
+    return Path('D:/') if Path('D:/').is_dir() else Path(tempfile.gettempdir())
+
+# Tool paths: override with IVERILOG_BIN / YOSYS / I2C_WORK_ROOT environment variables.
+IVBIN=tool_dir('IVERILOG_BIN','C:/iverilog/bin','iverilog')
+IVER=IVBIN/('iverilog'+EXE)
+VVP=IVBIN/('vvp'+EXE)
+YOSYS=find_yosys()
+NO_WINDOW=getattr(subprocess,'CREATE_NO_WINDOW',0)
 SOURCES=['rtl/i2c_master.v','rtl/i2c_master_sva.sv','tb/i2c_slave_model.sv',
  'tb/tb_i2c_master.sv','tb/tb_i2c_timing_control.sv','tb/tb_basys3_top.sv',
- 'tb/tb_i2c_param.sv','tb/tb_i2c_stretch.sv','tb/tb_i2c_reset.sv',
- 'fpga/basys3_top.v','fpga/debounce.v','formal/i2c_formal.ys','sim/verify_x016.py']
+ 'tb/tb_basys3_top_reg.sv','tb/tb_i2c_param.sv','tb/tb_i2c_stretch.sv','tb/tb_i2c_reset.sv',
+ 'fpga/basys3_top.v','fpga/basys3_top_reg.v','fpga/debounce.v','formal/i2c_formal.ys','sim/verify_x016.py']
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -25,7 +47,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--ip-only',action='store_true');args=ap.parse_args()
     tag=datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     prefix='X016-'+('development-' if args.ip_only else 'final-')+tag
-    work=Path('D:/i2c_check_X016_'+tag);work.mkdir(exist_ok=False)
+    work=work_root()/('i2c_check_X016_'+tag);work.mkdir(exist_ok=False)
     (work/'sim_out').mkdir()
     hashes={};records=[];failures=[];artifacts={}
     for rel in SOURCES:
@@ -34,7 +56,7 @@ def main():
         began=time.monotonic();timed_out=False
         try:
             proc=subprocess.run([str(x) for x in command],cwd=work,capture_output=True,timeout=timeout,
-                                creationflags=subprocess.CREATE_NO_WINDOW)
+                                creationflags=NO_WINDOW)
             rc=proc.returncode;out=(proc.stdout+proc.stderr).decode('utf-8',errors='replace')
         except subprocess.TimeoutExpired as exc:
             timed_out=True;rc=None;out=((exc.stdout or b'')+(exc.stderr or b'')).decode('utf-8',errors='replace')+'\nRUNNER_TIMEOUT\n'
@@ -69,11 +91,16 @@ def main():
     seeds=[1] if args.ip_only else [1,42,2026]
     run('icarus-version',[IVER,'-V'])
     for seed in seeds:
-        sim(f'ip-seed-{seed}','tb_i2c_master','tb/tb_i2c_master.sv',marker='ALL TESTS PASSED',plus=(f'+SEED={seed}',))
+        sim(f'ip-seed-{seed}','tb_i2c_master','tb/tb_i2c_master.sv',marker='ALL TESTS PASSED',
+            plus=(f'+SEED={seed}','+VCD=sim_out/tb_i2c_master.vcd'))
         preserve(f'ip-seed-{seed}.vcd',work/'sim_out/tb_i2c_master.vcd')
     if not args.ip_only:
-        sim('board','tb_basys3_top','tb/tb_basys3_top.sv',extra=('fpga/basys3_top.v','fpga/debounce.v'),marker='BOARD TEST PASSED')
+        sim('board','tb_basys3_top','tb/tb_basys3_top.sv',extra=('fpga/basys3_top.v','fpga/debounce.v'),marker='BOARD TEST PASSED',
+            plus=('+VCD=sim_out/tb_basys3_top.vcd',))
         preserve('board.vcd',work/'sim_out/tb_basys3_top.vcd')
+        sim('board-reg','tb_basys3_top_reg','tb/tb_basys3_top_reg.sv',extra=('fpga/basys3_top_reg.v','fpga/debounce.v'),
+            marker='BOARD REG TEST PASSED',plus=('+VCD=sim_out/tb_basys3_top_reg.vcd',))
+        preserve('board-reg.vcd',work/'sim_out/tb_basys3_top_reg.vcd')
         for name,top in [('param','param_probe'),('stretch','stretch_probe'),('reset','reset_probe')]:
             sim(name,top,'tb/tb_i2c_'+name+'.sv',marker={'param':'PARAM_FUNCTIONAL_PROBE_PASSED','stretch':'STRETCH_PROBE_PASSED','reset':'RESET_PROBE_PASSED'}[name])
             preserve(name+'.vcd',work/(name+'_probe.vcd'))

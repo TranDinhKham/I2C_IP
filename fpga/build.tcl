@@ -7,11 +7,20 @@
 #
 # LUU Y: Vivado tren Windows hay loi voi duong dan co dau tieng Viet / dau cach.
 #        Nen copy thu muc i2c_master_ip ra vi tri nhu D:\i2c_master_ip roi chay.
+#
+# Top che do thanh ghi (basys3_top_reg.v + basys3_reg.xdc), ket qua o fpga/build_reg/:
+#     vivado -mode batch -source fpga/build.tcl -tclargs reg
 # ==============================================================================
 
 set part   xc7a35tcpg236-1          ;# Artix-7 tren Basys 3
 set root   [file normalize [file join [file dirname [info script]] ..]]
-set outdir [file join $root fpga build]
+if {[llength $argv] > 0 && [lindex $argv 0] eq "reg"} {
+    set top    basys3_top_reg
+    set outdir [file join $root fpga build_reg]
+} else {
+    set top    basys3_top
+    set outdir [file join $root fpga build]
+}
 file mkdir $outdir
 
 # ------------------------------------------------------------------------------
@@ -37,14 +46,17 @@ close_design
 # ------------------------------------------------------------------------------
 # PHAN 2: Trien khai day du top-level Basys 3 den bitstream
 # ------------------------------------------------------------------------------
-puts "===== PHAN 2: trien khai basys3_top ====="
+puts "===== PHAN 2: trien khai $top ====="
 read_verilog [list \
     [file join $root rtl  i2c_master.v] \
     [file join $root fpga debounce.v]   \
-    [file join $root fpga basys3_top.v] ]
+    [file join $root fpga $top.v] ]
 read_xdc [file join $root fpga basys3.xdc]
+if {$top eq "basys3_top_reg"} {
+    read_xdc [file join $root fpga basys3_reg.xdc]
+}
 
-synth_design -top basys3_top -part $part
+synth_design -top $top -part $part
 report_utilization    -file [file join $outdir post_synth_utilization.rpt]
 report_timing_summary -file [file join $outdir post_synth_timing.rpt]
 
@@ -63,8 +75,8 @@ report_clock_interaction         -file [file join $outdir post_route_clock_inter
 report_methodology               -file [file join $outdir post_route_methodology.rpt]
 
 # Netlist sau route + file SDF de mo phong co timing (post-implementation sim)
-write_verilog -force -mode timesim -sdf_anno true [file join $outdir basys3_top_timesim.v]
-write_sdf     -force [file join $outdir basys3_top_timesim.sdf]
+write_verilog -force -mode timesim -sdf_anno true [file join $outdir ${top}_timesim.v]
+write_sdf     -force [file join $outdir ${top}_timesim.sdf]
 
-write_bitstream -force [file join $outdir basys3_top.bit]
+write_bitstream -force [file join $outdir $top.bit]
 puts "===== XONG. Xem bao cao trong $outdir ====="
