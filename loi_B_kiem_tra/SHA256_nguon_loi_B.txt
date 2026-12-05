@@ -1,0 +1,30 @@
+# SHA-256 nguon loi B (git archive commit f3a7fbc062817aa3e6eb308703bc3272864e1657 -> src_goc/)
+# Lenh: (trong D:/I2C_kiem_loi_B) sha256sum src_goc/rtl/*.sv src_goc/syn/run_syn.tcl src_goc/syn/i2c_master.xdc
+cfdf47d60672be2011f4cc23780b43180cc3df9f3969a7d2c4b23a0d392e2e66 *src_goc/rtl/i2c_bit_ctrl.sv
+925de6eefa0e723d10524695745b050d5cb453b87ec192638b7fc80c3914f497 *src_goc/rtl/i2c_byte_ctrl.sv
+4d75642432cf9f881d36977f8d46580ae5c339eeeea8768429d46fbdc5d8cd19 *src_goc/rtl/i2c_master_pad_wrapper.sv
+9d857c275f3dabb7e14e059f6dd87b56c479522bb43b48b60fdbf67c0c7881c8 *src_goc/rtl/i2c_master_top.sv
+67ced51ed464eb11ee4c003c5a6270bc76a2c2ba9b906e978cea29da35105292 *src_goc/rtl/i2c_pkg.sv
+3d4e991c2029031b7490bad23d3a067310a43f5e3a650ecb4705c3b9d57958a9 *src_goc/rtl/i2c_regs_apb.sv
+d454c2b3fe6be01e67bbca77c6708719eaa4fa4d6cd2fd0b3e2c645fe14a653f *src_goc/rtl/i2c_sync_filter.sv
+e0f76a898dba989bf557e03f9ca9981571f45aac1ae732273f4842fe6809fff9 *src_goc/syn/run_syn.tcl
+38b0622f5fbaf7240f8e95ff1c7561e5476fc93ef37880c9a90555df08ad6629 *src_goc/syn/i2c_master.xdc
+# Kiem tra: ban chep cho Vivado (vivado/rtl, vivado/syn) va cho Yosys (yosys_goc/) trung SHA voi src_goc:
+#   vivado/rtl/i2c_bit_ctrl.sv: OK
+#   vivado/rtl/i2c_byte_ctrl.sv: OK
+#   vivado/rtl/i2c_master_pad_wrapper.sv: OK
+#   vivado/rtl/i2c_master_top.sv: OK
+#   vivado/rtl/i2c_pkg.sv: OK
+#   vivado/rtl/i2c_regs_apb.sv: OK
+#   vivado/rtl/i2c_sync_filter.sv: OK
+#   vivado/syn/run_syn.tcl: OK
+#   vivado/syn/i2c_master.xdc: OK
+#   yosys_goc/rtl/i2c_bit_ctrl.sv: OK
+#   yosys_goc/rtl/i2c_byte_ctrl.sv: OK
+#   yosys_goc/rtl/i2c_master_pad_wrapper.sv: OK
+#   yosys_goc/rtl/i2c_master_top.sv: OK
+#   yosys_goc/rtl/i2c_pkg.sv: OK
+#   yosys_goc/rtl/i2c_regs_apb.sv: OK
+#   yosys_goc/rtl/i2c_sync_filter.sv: OK
+#   yosys_goc/syn/run_syn.tcl: OK
+#   yosys_goc/syn/i2c_master.xdc: OK

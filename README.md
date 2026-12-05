@@ -1,8 +1,22 @@
-# Lõi IP I2C Master · Verilog trên FPGA Basys 3
+# Thiết kế và kiểm chứng lõi IP I2C Master trên FPGA sử dụng Verilog/SystemVerilog
 
-**Môn:** Thiết kế vi mạch số và lõi IP · **Nhóm 11:** Ngô Việt Hoàng (23200086), Trần Đình Khâm (23200044)
+**Môn:** Thiết kế vi mạch số và lõi IP · **GVHD:** Bùi An Đông · **HK1, năm học 2025–2026**
+**Nhóm 11:** Ngô Việt Hoàng (23200086), Trần Đình Khâm (23200044)
 
-Đề tài thiết kế lõi IP I2C Master ở mức RTL bằng Verilog/SystemVerilog và triển khai trên FPGA. IP hỗ trợ các chức năng giao tiếp cơ bản: START/STOP, Read/Write, địa chỉ 7-bit và xử lý ACK/NACK. Thiết kế được mô phỏng, kiểm chứng bằng testbench và tổng hợp để đánh giá hoạt động, tài nguyên phần cứng và khả năng triển khai trên FPGA.
+## Đọc gói nộp này
+
+| Mục | Ở đâu |
+|---|---|
+| Báo cáo (bản in) | `Nhom11_BaoCao_I2C_Master_IP.pdf`; nguồn Markdown [doc/bao_cao_do_an.md](doc/bao_cao_do_an.md) |
+| **Lõi A**: lõi chính, Verilog, giao diện lệnh trực tiếp, có luồng FPGA đến bitstream (Ngô Việt Hoàng) | thư mục gốc: `rtl/ tb/ sim/ formal/ fpga/ doc/ evidence/`; báo cáo chương 3–6 |
+| **Lõi B**: lõi mở rộng, SystemVerilog, giao tiếp APB3, Fast-mode, phát hiện mất phân xử (Trần Đình Khâm) | [loi_B/](loi_B/README.md) (snapshot repo của tác giả, commit ở [loi_B/COMMIT.txt](loi_B/COMMIT.txt)); báo cáo chương 7 |
+| Minh chứng nhóm chạy lại lõi B (mô phỏng, netlist, Vivado, thí nghiệm giới hạn) | [loi_B_kiem_tra/](loi_B_kiem_tra/README.md) |
+
+Phần còn lại của README này mô tả lõi A. Lõi B có README riêng trong `loi_B/`.
+
+## Lõi A
+
+Lõi A thiết kế lõi IP I2C Master ở mức RTL bằng Verilog/SystemVerilog và triển khai trên FPGA. IP hỗ trợ các chức năng giao tiếp cơ bản: START/STOP, Read/Write, địa chỉ 7-bit và xử lý ACK/NACK. Thiết kế được mô phỏng, kiểm chứng bằng testbench và tổng hợp để đánh giá hoạt động, tài nguyên phần cứng và khả năng triển khai trên FPGA.
 
 ## Tính năng
 
@@ -30,7 +44,7 @@ Mỗi bit SCL chia 4 quarter (QDIV = 100 MHz / 100 kHz / 4 = 250 chu kỳ): th�
 | Vivado 2023.2, xc7a35tcpg236-1 | Lõi (OOC) **89 LUT / 76 FF**; top sau route **93 LUT / 85 FF** (0,45 % LUT); WNS **+5,262 ns**, WHS **+0,174 ns**, DRC 0 | [timing](evidence/X009-post_route_timing.rpt), [utilization](evidence/X009-post_route_utilization.rpt), [summary](evidence/X009-summary.json) |
 | Bitstream | `evidence/X009-basys3_top.bit`, SHA256 `161f2271…0ffdc` | |
 
-**Giới hạn:** chưa nạp và đo trên board thật; mô phỏng sau route có trễ (SDF) chưa hoàn tất; không có timeout cho clock stretching, không có bus recovery, không hỗ trợ multi-master/arbitration và địa chỉ 10 bit. Timing bus đo trên mô hình số với pull-up lý tưởng. Danh sách đầy đủ ở [đặc tả §7.3](doc/spec.md).
+**Giới hạn:** chưa nạp và đo trên board thật; mô phỏng sau route có trễ (SDF) chưa hoàn tất; không có timeout cho clock stretching, không có bus recovery, không hỗ trợ multi-master/arbitration và địa chỉ 10 bit (APB3, Fast-mode và phát hiện mất phân xử có ở lõi B). Timing bus đo trên mô hình số với pull-up lý tưởng. Danh sách đầy đủ ở [đặc tả §7.3](doc/spec.md).
 
 ## Cấu trúc thư mục
 
@@ -52,9 +66,12 @@ sim/      verify_x016.py          hồi quy đầy đủ (IP, board, probe, cont
           vcd_timing.py           đo timing độc lập từ VCD
           run_sim.bat, plot_vcd.py, plot_board_vcd.py
 doc/      spec.md                 đặc tả, FSM, thông số thời gian, yêu cầu
-          bao_cao_do_an.md        báo cáo đồ án
+          bao_cao_do_an.md        báo cáo đồ án (cả hai lõi)
+          xuat_pdf.py, ve_so_do.py  xuất báo cáo ra PDF (Chrome/Edge headless), vẽ hai sơ đồ
           sva.md, hinh_dang_song_va_anh_xa_test.md, ra_soat_timing_xdc.md, ...
 evidence/ log, VCD, report Vivado, bitstream của các lượt chạy hiện tại; fig/ hình dạng sóng
+loi_B/    lõi B nguyên trạng theo commit của tác giả (rtl/ tb/ sim/ syn/ doc/)
+loi_B_kiem_tra/  minh chứng nhóm chạy lại lõi B
 ```
 
 ## Chạy lại

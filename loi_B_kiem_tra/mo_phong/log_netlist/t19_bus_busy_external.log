@@ -1,0 +1,29 @@
+SIMULATION: post-synthesis netlist (GATE_SIM)
+TEST = t19_bus_busy_external   SEED = 1
+---- T19 bus_busy_external ----
+[285396000] MON TXN(Sm): S [50W+] 33+ a7+ P  (len=2 Sr=0 stretch=0)
+[575746000] MON TXN(Sm): S [50W+] 34+ a8+ P  (len=2 Sr=0 stretch=0)
+[884695000] MON TXN(Sm): S [50W+] 35+ 4d+ P  (len=2 Sr=0 stretch=0)
+[1485955000] MON TXN(Sm): S [50W+] 33+ Sr [50R+] a7+ a8+ 4d- P  (len=3 Sr=1 stretch=0)
+[1507106000] MON TXN(Sm): S P  (len=0 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     120      10000.0      10120.0      min 10000
+    tLOW              140       5000.0       6110.0      min 4700
+    tHIGH             136       4100.0      12100.0      min 4000
+    tSU;STA             1       6100.0       6100.0      min 4700
+    tHD;STA             5       5000.0       6000.0      min 4000
+    tSU;STO             4       5000.0       6100.0      min 4000
+    tBUF                3       5350.0      18120.0      min 4700
+    tHD;DAT(DUT)       32       2020.0       2110.0      max 3450
+    tSU;DAT            86       2500.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 100.000 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  START=5 Sr=1 STOP=5 bytes=15 txn=5  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t19_bus_busy_external : 62 scoreboard checks, 0 scoreboard errors, 15 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=84
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 1512995000 (1ps)

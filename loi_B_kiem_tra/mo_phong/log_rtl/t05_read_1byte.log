@@ -1,0 +1,27 @@
+SIMULATION: RTL
+TEST = t05_read_1byte   SEED = 1
+---- T05 read_1byte ----
+[303995000] MON TXN(Sm): S [50W+] 20+ c3+ P  (len=2 Sr=0 stretch=0)
+[522455000] MON TXN(Sm): S [50R+] 84- P  (len=1 Sr=0 stretch=0)
+[941405000] MON TXN(Sm): S [50W+] 20+ Sr [50R+] c3- P  (len=1 Sr=1 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)      72      10120.0      10120.0      min 10000
+    tLOW               85       6020.0       6110.0      min 4700
+    tHIGH              82       4100.0      12100.0      min 4000
+    tSU;STA             1       6100.0       6100.0      min 4700
+    tHD;STA             4       6000.0       6000.0      min 4000
+    tSU;STO             3       6100.0       6100.0      min 4000
+    tBUF                2      18120.0      18150.0      min 4700
+    tHD;DAT(DUT)       27       2020.0       2110.0      max 3450
+    tSU;DAT            42       4000.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  START=3 Sr=1 STOP=3 bytes=9 txn=3  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t05_read_1byte : 45 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=85
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 947995000 (1ps)

@@ -1,0 +1,32 @@
+SIMULATION: RTL
+TEST = t13_reset_mid_transfer   SEED = 1
+---- T13 reset_mid_transfer ----
+  (a) reset during a DUT-driven byte
+[629925000] MON TXN(Sm): S [50W+] 60+ d0+ d1+ d2+ P  (len=4 Sr=0 stretch=0)
+[1231185000] MON TXN(Sm): S [50W+] 60+ Sr [50R+] d0+ d1+ d2- P  (len=3 Sr=1 stretch=0)
+  (b) reset while the slave drives SDA low
+[1540875000] MON TXN(Sm): S [50W+] 70+ 00+ P  (len=2 Sr=0 stretch=0)
+[1892928000] MON TXN(Sm): S [50W+] 70+ Sr [50R+] P  (len=0 Sr=1 stretch=0)
+[2288285000] MON TXN(Sm): S [50W+] 70+ e0+ e1+ P  (len=3 Sr=0 stretch=0)
+[2798375000] MON TXN(Sm): S [50W+] 70+ Sr [50R+] e0+ e1- P  (len=2 Sr=1 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     208      10120.0      10120.0      min 10000
+    tLOW              242       6020.0       6110.0      min 4700
+    tHIGH             237       4100.0      12100.0      min 4000
+    tSU;STA             3       6100.0       6100.0      min 4700
+    tHD;STA             9       6000.0       6000.0      min 4000
+    tSU;STO             5       6100.0       6100.0      min 4000
+    tBUF                5      12647.0      18150.0      min 4700
+    tHD;DAT(DUT)       79       2020.0       2110.0      max 3450
+    tSU;DAT           115       4000.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 710 .. 1012 PCLK cycles
+  START=7 Sr=3 STOP=6 bytes=27 txn=6  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t13_reset_mid_transfer : 132 scoreboard checks, 0 scoreboard errors, 26 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=256
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 2804965000 (1ps)

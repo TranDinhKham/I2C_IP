@@ -1,0 +1,63 @@
+VCD info: dumpfile tb_i2c_bit_ctrl.vcd opened for output.
+---- ena=0: command ignored ----
+---- START from idle ----
+[2206000] INFO : tHD;STA = 30 cycles (OK)
+---- write 0xA5 ----
+[2816000] INFO : tLOW = 31 cycles (OK)
+[2816000] INFO : tHIGH = 30 cycles (OK)
+[2816000] INFO : tHD;DAT = 11 cycles (OK)
+[2816000] INFO : tSU;DAT = 20 cycles (OK)
+[3426000] INFO : tLOW = 31 cycles (OK)
+[3426000] INFO : tHIGH = 30 cycles (OK)
+[3426000] INFO : tHD;DAT = 11 cycles (OK)
+[3426000] INFO : tSU;DAT = 20 cycles (OK)
+[4036000] INFO : tLOW = 31 cycles (OK)
+[4036000] INFO : tHIGH = 30 cycles (OK)
+[4036000] INFO : tHD;DAT = 11 cycles (OK)
+[4036000] INFO : tSU;DAT = 20 cycles (OK)
+[4646000] INFO : tLOW = 31 cycles (OK)
+[4646000] INFO : tHIGH = 30 cycles (OK)
+[4646000] INFO : tHD;DAT = 11 cycles (OK)
+[4646000] INFO : tSU;DAT = 20 cycles (OK)
+[5256000] INFO : tLOW = 31 cycles (OK)
+[5256000] INFO : tHIGH = 30 cycles (OK)
+[5866000] INFO : tLOW = 31 cycles (OK)
+[5866000] INFO : tHIGH = 30 cycles (OK)
+[5866000] INFO : tHD;DAT = 11 cycles (OK)
+[5866000] INFO : tSU;DAT = 20 cycles (OK)
+[6476000] INFO : tLOW = 31 cycles (OK)
+[6476000] INFO : tHIGH = 30 cycles (OK)
+[6476000] INFO : tHD;DAT = 11 cycles (OK)
+[6476000] INFO : tSU;DAT = 20 cycles (OK)
+[7086000] INFO : tLOW = 31 cycles (OK)
+[7086000] INFO : tHIGH = 30 cycles (OK)
+[7086000] INFO : tHD;DAT = 11 cycles (OK)
+[7086000] INFO : tSU;DAT = 20 cycles (OK)
+---- read 0x3C ----
+---- clock stretching (slave holds SCL low 25u) ----
+[16166000] INFO : SCL rises when the slave releases it = 0 cycles (OK)
+[16166000] INFO : tHIGH after stretching = 30 cycles (OK)
+---- repeated START ----
+[17176000] INFO : tLOW before repeated START = 31 cycles (OK)
+[17176000] INFO : tSU;STA = 40 cycles (OK)
+[17176000] INFO : tHD;STA (repeated) = 30 cycles (OK)
+[17786000] INFO : tLOW = 31 cycles (OK)
+[17786000] INFO : tHIGH = 30 cycles (OK)
+[17786000] INFO : tHD;DAT = 11 cycles (OK)
+[17786000] INFO : tSU;DAT = 20 cycles (OK)
+---- STOP ----
+[18796000] INFO : tLOW before STOP = 31 cycles (OK)
+[18796000] INFO : tSU;STO = 40 cycles (OK)
+[18796000] INFO : STOP to done (tBUF) = 30 cycles (OK)
+---- A4: START while bus busy ----
+---- A1: SDA mismatch ----
+---- A2: SDA low at START ----
+---- A3: SDA low at STOP ----
+---- A5: foreign STOP ----
+---- ena=0 abort ----
+---- A6: foreign START while owner ----
+---- A6: foreign START during START preparation ----
+---- reset with SDA held low ----
+tb_i2c_bit_ctrl: 148 checks, 0 errors
+TEST PASSED
+D:/I2C_kiem_loi_B/ic12/tb/unit/tb_i2c_bit_ctrl.sv:411: $finish called at 38475000 (1ps)

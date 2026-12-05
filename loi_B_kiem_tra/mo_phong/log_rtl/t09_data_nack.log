@@ -1,0 +1,25 @@
+SIMULATION: RTL
+TEST = t09_data_nack   SEED = 1
+---- T09 data_nack ----
+[486395000] MON TXN(Sm): S [50W+] 80+ 60+ 61+ 62- P  (len=4 Sr=0 stretch=0)
+[887225000] MON TXN(Sm): S [50W+] 90+ 60+ 61- P  (len=3 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)      72      10120.0      10120.0      min 10000
+    tLOW               83       6020.0       6110.0      min 4700
+    tHIGH              81       4100.0       4100.0      min 4000
+    tHD;STA             2       6000.0       6000.0      min 4000
+    tSU;STO             2       6100.0       6100.0      min 4000
+    tBUF                1      18120.0      18120.0      min 4700
+    tHD;DAT(DUT)       33       2020.0       2110.0      max 3450
+    tSU;DAT            37       4000.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  START=2 Sr=0 STOP=2 bytes=9 txn=2  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t09_data_nack : 48 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=83
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 893785000 (1ps)

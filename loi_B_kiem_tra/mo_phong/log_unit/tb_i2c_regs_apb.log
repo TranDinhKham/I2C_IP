@@ -1,0 +1,4 @@
+VCD info: dumpfile tb_i2c_regs_apb.vcd opened for output.
+tb_i2c_regs_apb: 199 checks, 0 errors
+TEST PASSED
+D:/I2C_kiem_loi_B/ic12/tb/unit/tb_i2c_regs_apb.sv:261: $finish called at 9175000 (1ps)

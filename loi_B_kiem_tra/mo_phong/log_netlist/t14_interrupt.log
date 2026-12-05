@@ -1,0 +1,28 @@
+SIMULATION: post-synthesis netlist (GATE_SIM)
+TEST = t14_interrupt   SEED = 1
+---- T14 interrupt ----
+[150155000] MON TXN(Fm): S [50W+] 20+ 90+ 91+ 92+ 93+ P  (len=5 Sr=0 stretch=0)
+[329795000] MON TXN(Fm): S [50W+] 20+ Sr [50R+] 90+ 91+ 92+ 93- P  (len=4 Sr=1 stretch=0)
+[362745000] MON TXN(Fm): S [50W+] P  (len=0 Sr=0 stretch=0)
+[379526000] MON TXN(Fm): S P  (len=0 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Fm 400 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     112       2620.0       2620.0      min 2500
+    tLOW              130       1520.0       1640.0      min 1300
+    tHIGH             127       1100.0       3100.0      min 600
+    tSU;STA             1       1600.0       1600.0      min 600
+    tHD;STA             4       1500.0       1500.0      min 600
+    tSU;STO             3       1600.0       1600.0      min 600
+    tBUF                2       4650.0       4750.0      min 1300
+    tHD;DAT(DUT)       44        520.0        640.0      max 900
+    tSU;DAT            73       1000.0       1285.0      min 100
+    f_SCL measured = 381.679 .. 381.679 kHz (limit 400 kHz); DUT period = 262 .. 262 PCLK cycles
+  START=4 Sr=1 STOP=4 bytes=14 txn=4  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t14_interrupt : 71 scoreboard checks, 0 scoreboard errors, 14 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=130
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 385425000 (1ps)

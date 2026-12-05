@@ -1,0 +1,42 @@
+k=40: B-START seen by A at cyc 112 (A bit_state=3 cmd_valid=0) | A al @114 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=41: B-START seen by A at cyc 1698 (A bit_state=2 cmd_valid=0) | A al @1700 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=42: B-START seen by A at cyc 3286 (A bit_state=2 cmd_valid=0) | A al @3286 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=43: B-START seen by A at cyc 4874 (A bit_state=2 cmd_valid=0) | A al @4874 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=44: B-START seen by A at cyc 6462 (A bit_state=2 cmd_valid=0) | A al @6464 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=45: B-START seen by A at cyc 8052 (A bit_state=2 cmd_valid=0) | A al @8054 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=46: B-START seen by A at cyc 9644 (A bit_state=2 cmd_valid=0) | A al @9644 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=47: B-START seen by A at cyc 11236 (A bit_state=2 cmd_valid=0) | A al @11236 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=48: B-START seen by A at cyc 12828 (A bit_state=2 cmd_valid=0) | A al @12830 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=49: B-START seen by A at cyc 14422 (A bit_state=2 cmd_valid=0) | A al @14424 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=50: B-START seen by A at cyc 16018 (A bit_state=2 cmd_valid=0) | A al @16018 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=51: B-START seen by A at cyc 17614 (A bit_state=2 cmd_valid=0) | A al @17614 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=52: B-START seen by A at cyc 19210 (A bit_state=2 cmd_valid=0) | A al @19212 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=53: B-START seen by A at cyc 20808 (A bit_state=2 cmd_valid=0) | A al @20810 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=54: B-START seen by A at cyc 22408 (A bit_state=2 cmd_valid=0) | A al @22408 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=55: B-START seen by A at cyc 24008 (A bit_state=2 cmd_valid=0) | A al @24008 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=56: B-START seen by A at cyc 25608 (A bit_state=2 cmd_valid=0) | A al @25610 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=57: B-START seen by A at cyc 27210 (A bit_state=2 cmd_valid=0) | A al @27212 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=58: B-START seen by A at cyc 28814 (A bit_state=2 cmd_valid=0) | A al @28814 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=59: B-START seen by A at cyc 30418 (A bit_state=2 cmd_valid=0) | A al @30418 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=60: B-START seen by A at cyc 32022 (A bit_state=2 cmd_valid=0) | A al @32024 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=61: B-START seen by A at cyc 33628 (A bit_state=1 cmd_valid=0) | A al @33630 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=62: B-START seen by A at cyc 35236 (A bit_state=1 cmd_valid=0) | A al @35236 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=63: B-START seen by A at cyc 36844 (A bit_state=1 cmd_valid=0) | A al @36844 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=64: B-START seen by A at cyc 38452 (A bit_state=1 cmd_valid=0) | A al @38454 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=65: B-START seen by A at cyc 40062 (A bit_state=1 cmd_valid=0) | A al @40064 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=66: B-START seen by A at cyc 41674 (A bit_state=1 cmd_valid=0) | A al @41674 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=67: B-START seen by A at cyc 43286 (A bit_state=1 cmd_valid=0) | A al @43286 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=68: B-START seen by A at cyc 44898 (A bit_state=1 cmd_valid=0) | A al @44900 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=69: B-START seen by A at cyc 46512 (A bit_state=1 cmd_valid=0) | A al @46514 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=70: B-START seen by A at cyc 48128 (A bit_state=1 cmd_valid=0) | A al @48128 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=71: B-START seen by A at cyc 49744 (A bit_state=0 cmd_valid=1) | A al @49744 (+0 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=72: B-START seen by A at cyc 51360 (A bit_state=0 cmd_valid=0) | A al @51362 (+2 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=73: B-START seen by A at cyc 52978 (A bit_state=0 cmd_valid=0) | A al @52982 (+4 cyc after det) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=74: B-START seen by A at cyc 54598 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=75: B-START seen by A at cyc 56218 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=76: B-START seen by A at cyc 57838 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=77: B-START seen by A at cyc 59460 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=78: B-START seen by A at cyc 61084 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=79: B-START seen by A at cyc 62708 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+k=80: B-START seen by A at cyc 64332 (A bit_state=0 cmd_valid=0) | A al @-1 (none) | A pulls SDA @-1 (bus SCL low=0) | A: AL=1 TIP=0 IF=1 owner=0 | B: AL=0 TIP=0 IF=1 | bus START conds=1
+D:/I2C_kiem_loi_B/ic12/tb/unit/review/tb_missed_start.sv:98: $finish called at 658456000 (1ps)

@@ -1,13 +1,16 @@
-# THIẾT KẾ VÀ KIỂM CHỨNG LÕI IP I2C MASTER
+# THIẾT KẾ VÀ KIỂM CHỨNG LÕI IP I2C MASTER TRÊN FPGA SỬ DỤNG VERILOG/SYSTEMVERILOG
 
 > **Trạng thái nguồn cuối — 05/12/2026:** RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`. Kiểm chứng cuối **X016** (review chéo đạt, C003): ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch; timing bus đủ 11 phép kiểm; 16 negative control; board Icarus 10 và board XSim 17 phép kiểm; formal QDIV1/2 đạt; SVA 0 ([mục 5](#5-kiểm-chứng)). Vivado **X009** trên cùng RTL: IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, DRC/methodology **0** ([mục 6](#6-tổng-hợp-và-timing)). Chưa có mô phỏng SDF sau route hoàn tất và không đo trên board thật.
 
+> **Hai lõi:** lõi A (chương 3–6, Ngô Việt Hoàng) là lõi chính. Lõi B là lõi mở rộng APB3 của Trần Đình Khâm, trình bày ở [chương 7](#7-lõi-mở-rộng-apb3-phần-của-trần-đình-khâm). Nhóm đã chạy lại lõi B: T01–T19 đạt 19/19 trên RTL và netlist. Vivado OOC sau route cho 261 LUT / 135 FF, WNS +3,430 ns ở 100 MHz ([minh chứng](../loi_B_kiem_tra/README.md)).
+
 **Môn:** Thiết kế vi mạch số và lõi IP  
 **Nhóm 11:** Ngô Việt Hoàng – 23200086; Trần Đình Khâm – 23200044  
-**Giảng viên:** [CẦN ĐIỀN: tên giảng viên]  
-**Lớp / học kỳ / trường:** [CẦN ĐIỀN]  
+**Giảng viên hướng dẫn:** Bùi An Đông  
+**Học kỳ:** HK1, năm học 2025–2026  
+**Trường:** Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
 **Ngày cập nhật:** 05/12/2026  
-**Trạng thái:** bản nghiên cứu và chạy thử; định dạng nộp và thông tin bìa sẽ hoàn thiện sau.
+**Trạng thái:** bản nộp.
 
 > **Lịch sử phiên bản:** X007 (04/12) sửa `qtick` để FSM chờ SCL thấp cả khi QDIV=1 và thêm kiểm tham số (hồ sơ X007). X016 (04/12) bổ sung monitor timing dữ liệu M1 và ca T21, không đổi RTL ([hồ sơ X016](../evidence/X016-final-20261205-150222-summary.json)). Các số T001/T005/T009, hình T003/X004 và build T004 là mốc lịch sử của nguồn trước X007, chỉ được nhắc kèm nhãn "lịch sử".
 
@@ -17,7 +20,7 @@
 
 Đề tài thiết kế một lõi IP I2C Master bằng Verilog, có thể tái sử dụng trong một hệ thống FPGA. Lõi nhận lệnh từ logic hệ thống, tạo giao dịch trên SCL/SDA và trả dữ liệu cùng trạng thái hoàn tất/lỗi. Phần kiểm chứng cần thể hiện được cả giao dịch thành công lẫn phản ứng trước NACK, clock stretching, yêu cầu khi bận và reset giữa giao dịch.
 
-Phạm vi triển khai hiện tại là single master, địa chỉ 7 bit, Standard-mode mục tiêu 100 kHz với clock hệ thống 100 MHz. IP hỗ trợ ghi/đọc 1–255 byte, truy cập một byte địa chỉ thanh ghi, repeated START và clock stretching. Bản top Basys 3 giữ giao dịch trực tiếp một byte để làm demo hồi quy. Chưa tích hợp APB/AXI, địa chỉ 10 bit, arbitration hoặc bus recovery. Căn cứ: [đặc tả](spec.md), [RTL](../rtl/i2c_master.v), [top demo](../fpga/basys3_top.v).
+Phạm vi triển khai hiện tại là single master, địa chỉ 7 bit, Standard-mode mục tiêu 100 kHz với clock hệ thống 100 MHz. IP hỗ trợ ghi/đọc 1–255 byte, truy cập một byte địa chỉ thanh ghi, repeated START và clock stretching. Bản top Basys 3 giữ giao dịch trực tiếp một byte để làm demo hồi quy. Lõi A chưa tích hợp APB/AXI, địa chỉ 10 bit, arbitration hoặc bus recovery. Các hướng APB3, Fast-mode và phát hiện mất phân xử được lõi B hiện thực ([chương 7](#7-lõi-mở-rộng-apb3-phần-của-trần-đình-khâm)). Căn cứ: [đặc tả](spec.md), [RTL](../rtl/i2c_master.v), [top demo](../fpga/basys3_top.v).
 
 ### 1.2 Điều kiện thực hiện và mức minh chứng
 
@@ -32,6 +35,14 @@ Nhóm chưa có board Basys 3 để đo thực tế. Do đó báo cáo trình b�
 | Vivado 2023.2, Build 4029153 | X009 tổng hợp lõi OOC, triển khai top đến bitstream trên RTL hiện tại; [log](../evidence/X009-summary.json), [tóm tắt số liệu](../evidence/X009-summary.json). Vivado XSim chạy mô phỏng RTL mức board ([X016](../evidence/X016-xsim-20261205_150223-summary.json)) |
 
 Không dùng PASS mô phỏng để khẳng định đã nạp hoặc chạy trên board thật. Các nhóm test, phép kiểm, giao dịch và assertion là những đại lượng khác nhau. Mọi kết quả hiện tại lấy từ lượt X016 trên RTL `f7b87e1f…` (mục 5) và build X009 trên cùng RTL (mục 6).
+
+### 1.3 Phân công
+
+| Thành viên | Phần việc chính |
+|---|---|
+| Ngô Việt Hoàng – 23200086 | Lõi A: đặc tả, RTL Verilog, testbench T1–T21, assertion và formal, tổng hợp Vivado, top Basys 3 và mô phỏng mức board (chương 3–6). Kiểm tra chéo lõi B (mục 7.5–7.6) |
+| Trần Đình Khâm – 23200044 | Lõi B: đặc tả, RTL SystemVerilog giao tiếp APB3, môi trường kiểm chứng có coverage, bug log (chương 7, thư mục `loi_B/`) |
+| Cả nhóm | So sánh hai lõi, báo cáo chung |
 
 ## 2. Tóm tắt giao thức I2C
 
@@ -443,9 +454,181 @@ Các cảnh báo thường trong log, đã phân loại:
 
 Lượt T004 (03/12/2026) build nguồn trước khi sửa `qtick` ở X007: lõi OOC 98 LUT / 76 FF, top sau route 89 LUT / 85 FF, WNS +5,271 ns, WHS +0,139 ns, Fmax OOC ước lượng 252,8 MHz (summary T004). Các số này không áp dụng cho RTL hiện tại; chỉ giữ để so sánh và truy vết.
 
-## 7. Giới hạn của mô phỏng và hướng phát triển
+## 7. Lõi mở rộng APB3 (phần của Trần Đình Khâm)
 
-Bảng giới hạn trùng LIM-01…07 trong [đặc tả §7.3](spec.md#73-giới-hạn), đã được nhóm duyệt cùng danh sách yêu cầu.
+### 7.1 Vai trò trong đồ án
+
+Nhóm nộp hai lõi:
+
+- **Lõi A** (chương 3–6, Ngô Việt Hoàng) là lõi chính, có đủ luồng FPGA: Vivado, bitstream, top Basys 3 và mô phỏng mức board.
+- **Lõi B** (Trần Đình Khâm) đi theo hướng một IP tích hợp vào SoC:
+  - giao tiếp AMBA APB3 và tập thanh ghi;
+  - đạt cả Standard-mode lẫn Fast-mode;
+  - phát hiện mất phân xử khi có nhiều master;
+  - có ngắt và bộ lọc nhiễu đầu vào.
+
+Hai lõi được thiết kế độc lập, không dùng chung RTL hay testbench. Ngày 05/12/2026, nhóm kiểm tra chéo lõi B: chạy lại mô phỏng, tổng hợp Yosys và build Vivado trên máy của Hoàng. Chương này tóm tắt lõi B và tách rõ hai loại con số: số nhóm đã chạy lại, và số lấy theo tài liệu của lõi B.
+
+| Mục | Giá trị |
+|---|---|
+| Nguồn | Thư mục [`loi_B/`](../loi_B/README.md) trong gói nộp: snapshot repo [github.com/TranDinhKham/I2C_IP](https://github.com/TranDinhKham/I2C_IP), nhánh `main`, commit ghi trong [`loi_B/COMMIT.txt`](../loi_B/COMMIT.txt) |
+| Ngôn ngữ | SystemVerilog, 7 tệp RTL (~1150 dòng) |
+| Tài liệu của lõi B | `loi_B/doc/01_spec.md` (đặc tả), `02_architecture.md`, `03_verification_plan.md`, `04_bug_log.md`, `05_results.md` |
+| Minh chứng kiểm tra chéo | Thư mục [`loi_B_kiem_tra/`](../loi_B_kiem_tra/README.md) |
+
+### 7.2 Kiến trúc và giao diện
+
+```text
+ APB3 (PCLK) -> i2c_regs_apb -> i2c_byte_ctrl -> i2c_bit_ctrl -> scl_oe / sda_oe (open-drain)
+                thanh ghi, IRQ   START, 8 bit,     FSM 16 trang thai, bo dem u,
+                                 ACK, STOP         BUSY/owner, mat phan xu A1-A6
+ scl_i / sda_i -> i2c_sync_filter (2FF + loc FILTER_LEN = 7 chu ky + co settled) -> i2c_bit_ctrl
+```
+
+- Toàn bộ lõi chạy trên một clock PCLK, reset bất đồng bộ tích cực thấp. SCL không được dùng làm clock.
+- Mỗi lệnh phần mềm tương ứng **một byte** trên bus; phần mềm tự ghép các lệnh thành giao dịch. Lõi A khác: một lệnh tương ứng **cả giao dịch**.
+
+| Địa chỉ | Thanh ghi | Nội dung |
+|---|---|---|
+| 0x00 / 0x04 | PRER_LO / PRER_HI | Prescaler 16 bit, chỉ ghi được khi EN = 0; reset 199 (100 kHz ở 100 MHz) |
+| 0x08 | CTRL | [7] EN, [6] IEN |
+| 0x0C | TXR (ghi) / RXR (đọc) | Byte gửi / byte nhận |
+| 0x10 | CMD (ghi) | [7] STA, [6] STO, [5] RD, [4] WR, [3] ACK, [0] IACK |
+| 0x10 | STATUS (đọc) | [7] RxACK, [6] BUSY, [5] AL, [1] TIP, [0] IF |
+
+Bố trí bit tham khảo lõi `i2c_master` của OpenCores (R. Herveille). Bus Wishbone được thay bằng APB3; RTL và FSM là thiết kế riêng.
+
+Lõi chỉ nhận ba dạng lệnh; lệnh không hợp lệ bị bỏ qua:
+
+- `[STA]WR[STO]`;
+- `RD[STO]`, khi đang sở hữu bus;
+- `STO` đứng riêng, khi đang sở hữu bus.
+
+Ví dụ đọc một byte từ EEPROM địa chỉ 0x50, ô nhớ 0x10:
+
+1. Ghi PRER khi EN = 0, rồi ghi CTRL = 0x80.
+2. TXR = 0xA0, CMD = STA|WR. Chờ TIP = 0, kiểm RxACK.
+3. TXR = 0x10, CMD = WR.
+4. TXR = 0xA1, CMD = STA|WR (repeated START).
+5. CMD = RD|ACK|STO (ACK = 1 nghĩa là NACK byte cuối). Đọc RXR.
+
+### 7.3 Định thời bus
+
+Lõi dùng đơn vị thời gian `u = (PRER + 1)·T_clk`. Mỗi bit gồm:
+
+- SCL thấp 3u: 1u giữ dữ liệu, 2u thiết lập dữ liệu;
+- SCL cao 2u, bắt đầu đếm khi bộ lọc đã thấy SCL lên mức cao. Nhờ vậy clock stretching được xử lý tự nhiên.
+
+Chu kỳ SCL đúng bằng `5(PRER + 1) + L + c` chu kỳ PCLK, với L = 10 (trễ đồng bộ và lọc) và c = 2 (trễ nạp lệnh). Bảng dưới lấy từ test T11 của lõi B, nhóm chạy lại ngày 05/12 ([bảng đo](../loi_B_kiem_tra/mo_phong/dinh_thoi_rtl.md)):
+
+| Thông số | PRER = 199 (Sm) | Giới hạn UM10204 | PRER = 49 (Fm) | Giới hạn UM10204 |
+|---|---|---|---|---|
+| f_SCL | 98,814 kHz | ≤ 100 kHz | 381,679 kHz | ≤ 400 kHz |
+| tLOW | 6,02 µs | ≥ 4,7 | 1,52 µs | ≥ 1,3 |
+| tHIGH | 4,10 µs | ≥ 4,0 | 1,10 µs | ≥ 0,6 |
+| tSU;STA / tHD;STA | 6,10 / 6,00 µs | ≥ 4,7 / 4,0 | 1,60 / 1,50 µs | ≥ 0,6 |
+| tSU;STO / tBUF | 6,10 / 18,12 µs | ≥ 4,0 / 4,7 | 1,60 / 4,62 µs | ≥ 0,6 / 1,3 |
+| tHD;DAT (lõi lái) | 2,02–2,11 µs | ≤ 3,45 | 0,52–0,61 µs | ≤ 0,9 |
+| tSU;DAT | 4,00 µs | ≥ 0,25 | 1,00 µs | ≥ 0,1 |
+
+- Lõi B đạt Fast-mode. Lõi A không đạt (LIM-02, mục 8).
+- Biên tHIGH ở Sm chỉ 0,10 µs, còn 0,09 µs khi slave kéo giãn clock (T10/T15). Trên bus thật có thời gian sườn lên, nên tHIGH có thể xuống dưới 4,0 µs. Khi lên board nên dùng PRER = 249.
+
+### 7.4 BUSY, quyền sở hữu bus và mất phân xử
+
+- **BUSY**: bộ phát hiện START/STOP chạy trên tín hiệu đã lọc. Cờ `settled` khoá bộ phát hiện ngay sau reset, để không bắt nhầm START giả khi slave đang kéo SDA.
+- **owner**: lõi đang giữ bus. Bit này lên 1 khi lõi tạo xong START. Nó về 0 khi lõi thấy chính STOP của mình, khi mất phân xử, hoặc khi EN = 0.
+
+| Mã | Điều kiện báo mất phân xử (AL = 1, IF = 1) |
+|---|---|
+| A1 | Lõi gửi bit 1 (kể cả bit NACK khi đọc) nhưng lấy mẫu thấy SDA = 0 |
+| A2 | Hết tSU;STA mà SDA không ở mức cao |
+| A3 | Hết tBUF mà không thấy STOP của chính mình |
+| A4 | Xin START khi bus bận và lõi không sở hữu bus (bắt ngay lúc ghi CMD) |
+| A5 | Thấy STOP lạ trong lúc đang sở hữu bus |
+| A6 | Thấy START lạ trong lúc đang sở hữu hoặc đang chuẩn bị START |
+
+Khi mất phân xử, lõi thả SDA trước rồi mới thả SCL ở cạnh clock sau, nên hai chân không bao giờ đổi trên cùng một cạnh. Lõi không có cơ chế đồng bộ clock kiểu wired-AND giữa nhiều master; đây là giới hạn đã ghi trong đặc tả lõi B.
+
+### 7.5 Kiểm chứng
+
+Môi trường kiểm chứng của lõi B gồm:
+
+- APB BFM, mô hình slave EEPROM 256 byte có NACK, kéo giãn clock và lọc nhiễu;
+- monitor bus đo 9 thông số UM10204, scoreboard có mô hình tham chiếu riêng;
+- SVA gắn bằng `bind`, 7 covergroup;
+- 19 test hệ thống, 5 unit test và 8 bench tái hiện lỗi race.
+
+Các lỗi đã tìm và sửa được ghi trong `loi_B/doc/04_bug_log.md`: B01–B12 là lỗi thiết kế, E01–E14 là lỗi môi trường.
+
+| Hạng mục | Kết quả | Nguồn |
+|---|---|---|
+| Unit test (5 bench) | 5/5 đạt; 43/148/40/199/25 phép kiểm | Nhóm chạy lại ([log](../loi_B_kiem_tra/mo_phong/unit.txt)) |
+| Bench tái hiện lỗi B08–B11 (8 bench) | 8/8 đạt | Chạy lại ([log](../loi_B_kiem_tra/mo_phong/review.txt)) |
+| T01–T19 trên RTL (Icarus) | 19/19 đạt; số phép kiểm và số byte trên bus khớp tài liệu lõi B | Chạy lại ([tóm tắt](../loi_B_kiem_tra/mo_phong/tom_tat_rtl.txt)) |
+| T01–T19 trên netlist Yosys | 19/19 đạt | Chạy lại ([tóm tắt](../loi_B_kiem_tra/mo_phong/tom_tat_netlist.txt)) |
+| T15 ngẫu nhiên, thêm seed 7 (N = 500) và seed 12345 | Đạt; 31 243 và 12 454 phép kiểm | Chạy lại ([seed 7](../loi_B_kiem_tra/mo_phong/t15_seed7_N500.log), [seed 12345](../loi_B_kiem_tra/mo_phong/t15_seed12345.log)) |
+| Cài lỗi: rút tHD;STA từ 3u xuống 1u | T03 báo FAIL, đúng kỳ vọng | Chạy lại ([log](../loi_B_kiem_tra/mo_phong/mutant_tHDSTA_t03.log)) |
+| Yosys `synth_xilinx` | 133 FF / 313 LUT / 0 latch | Chạy lại ([log](../loi_B_kiem_tra/mo_phong/yosys.txt)) |
+| Lint Verilator `-Wall`; T01–T19 trên Verilator kèm SVA; functional coverage 110/110 bin; code coverage line 94,3 %, toggle 98,5 %, expression 96,3 % | Đạt | **Theo tài liệu lõi B** (`loi_B/doc/05_results.md`); nhóm chưa chạy lại vì máy kiểm tra không có Verilator |
+
+Về cách chạy lại:
+
+- Lõi B dùng Icarus 14. Máy kiểm tra có Icarus 12, bản này không biên dịch được nguyên trạng testbench SystemVerilog của lõi B.
+- Bản chạy lại sửa 9 điểm cú pháp trên một bản sao ([diff](../loi_B_kiem_tra/ic12_workaround.diff)). RTL chỉ đổi vị trí khai báo kiểu.
+- Tổng hợp chạy trên RTL gốc.
+
+### 7.6 Tổng hợp Vivado
+
+Lõi B được build bằng Vivado 2023.2, out-of-context cho xc7a35tcpg236-1, với ràng buộc clock 100 MHz trong `loi_B/syn/i2c_master.xdc`. Bước synth dùng nguyên script `loi_B/syn/run_syn.tcl`; bước place và route được thêm vào ([script](../loi_B_kiem_tra/vivado/run_vivado_ooc_route.tcl), [log](../loi_B_kiem_tra/vivado/vivado_build.log), [report](../loi_B_kiem_tra/vivado/reports/)).
+
+| Hạng mục | Lõi B, sau route OOC | Lõi A (X009) |
+|---|---|---|
+| LUT / FF | 261 / 135 | IP OOC 89 / 76 |
+| WNS / WHS ở 10 ns | +3,430 ns / +0,144 ns | top sau route +5,262 ns / +0,174 ns |
+| Fmax ước lượng | ≈ 152 MHz | IP OOC ≈ 215,8 MHz |
+| Đường chậm nhất | `u_bit_ctrl/tmr_q[1]` → `tmr_q[11]`, 5 mức logic | — |
+| Công suất | 0,070 W (tĩnh 0,068 W) | — |
+
+Cách đọc bảng:
+
+- Số OOC có cảnh báo thiếu `HD.CLK_SRC`.
+- Các cổng APB chưa có ràng buộc vào/ra (28 cảnh báo TIMING-18), nên chỉ đường thanh ghi → thanh ghi được phân tích thật.
+- Lõi B dùng khoảng 2,9 lần số LUT của lõi A, chủ yếu cho khối thanh ghi APB, bộ lọc, phần phân xử và bộ đếm 18 bit. Cả hai lõi đều dùng dưới 1,3 % tài nguyên XC7A35T.
+- Lõi B chưa có top board, chưa có bitstream và chưa mô phỏng mức board.
+
+### 7.7 So sánh hai lõi
+
+| Tiêu chí | Lõi A (chính) | Lõi B (mở rộng) |
+|---|---|---|
+| Giao diện | Cổng trực tiếp, một lệnh tương ứng một giao dịch 1–255 byte, có chế độ địa chỉ thanh ghi | APB3 và thanh ghi, một lệnh tương ứng một byte |
+| Tốc độ đạt chuẩn | Standard-mode | Standard-mode và Fast-mode |
+| Nhiều master | Không | Phát hiện mất phân xử A1–A6, không đồng bộ clock |
+| Ngắt, lọc nhiễu | Không; chỉ đồng bộ 2FF | Có; lọc xung ≤ 50 ns |
+| Kiểm chứng nổi bật | Formal 15 thuộc tính, 16 control cài lỗi, 3 seed | Functional/code coverage, monitor 9 thông số, chạy cả netlist |
+| FPGA | Bitstream, timing sau route, top Basys 3, mô phỏng board XSim | Timing sau route OOC |
+
+Hai lõi bổ sung cho nhau:
+
+- Lõi A cho thấy đủ luồng từ RTL tới bitstream, có minh chứng kiểm bằng hash.
+- Lõi B cho thấy các tính năng của một IP dùng trong SoC, cùng một môi trường kiểm chứng có đo độ phủ.
+
+### 7.8 Giới hạn đã biết của lõi B
+
+Các mục dưới được tìm ra trong lần kiểm tra chéo ngày 05/12/2026. R01–R03 đã tái hiện bằng mô phỏng ([testbench thí nghiệm](../loi_B_kiem_tra/thi_nghiem/)). Vì RTL đã đóng băng để nộp, các lỗi này chưa sửa trong bản nộp.
+
+| Mã | Giới hạn | Ảnh hưởng |
+|---|---|---|
+| R01 | Trong chuỗi START, lõi chỉ chờ SCL lên cao một lần rồi không kiểm lại. Nếu BUSY vừa bị xoá (do tắt EN hoặc reset) mà bus thật vẫn bận, lõi có thể kéo SDA khi SCL đang thấp, tự coi là đã sở hữu bus và gửi đè lên giao dịch khác | Chỉ xảy ra khi có nhiều master |
+| R02 | Phần cứng không chặn PRER nhỏ. Với PRER ≤ 2, mọi START đều báo mất phân xử; với PRER = 1–2, BUSY còn kẹt ở 1 sau STOP | Đặc tả đã giới hạn PRER ≥ 9; nên thêm kiểm tra tham số |
+| R03 | Hủy bằng EN = 0 (hoặc AL A5/A6) thả SCL ngay, có thể tạo xung SCL thấp chỉ 30 ns | Vi phạm tLOW; slave có thể đếm thêm một xung clock |
+| R05 | Biên tHIGH ở Sm 0,09–0,10 µs | Rủi ro khi lên bus thật (mục 7.3) |
+| — | Lệnh không hợp lệ bị bỏ qua mà không báo lỗi; PSLVERR luôn bằng 0 | Phần mềm phải tự kiểm tra tổ hợp lệnh |
+| — | Một số assertion chỉ chép lại phương trình RTL; coverage nguyên nhân mất phân xử do test tự khai | Độ phủ phân xử ở mức hệ thống còn mỏng |
+
+## 8. Giới hạn của mô phỏng và hướng phát triển
+
+Bảng giới hạn trùng LIM-01…07 trong [đặc tả §7.3](spec.md#73-giới-hạn), đã được nhóm duyệt cùng danh sách yêu cầu. Bảng này áp dụng cho lõi A; giới hạn của lõi B ở mục 7.8.
 
 | Mã | Giới hạn | Ảnh hưởng tới kết luận |
 |---|---|---|
@@ -462,7 +645,7 @@ Ngoài ra:
 - Mô hình EEPROM không đại diện toàn bộ hành vi của một IC cụ thể.
 - Seed, ma trận T17 và các probe là những cấu hình và kích thích đã chạy, không phải chứng minh vét cạn. Chưa đo branch/statement/toggle coverage.
 
-## 8. Kết luận và hướng phát triển
+## 9. Kết luận và hướng phát triển
 
 Nhóm đã có một lõi IP I2C Master tham số hoá và môi trường kiểm chứng gồm:
 - mô phỏng tự kiểm tra với năm mô hình slave;
@@ -478,11 +661,21 @@ Các thử nghiệm cài lỗi cho thấy bộ kiểm chứng phát hiện đư�
 - Lỗi đổi SDA trễ 5 µs chỉ bị monitor tVD mới phát hiện ở đúng thông số vi phạm.
 - Ở mốc T005, kiểm trực tiếp từ slave bắt được lỗi ACK cuối tại T9, trong khi các kiểm chức năng cũ vẫn qua.
 
-Giới hạn còn lại nằm ở mục 7: chưa có mô phỏng SDF hoàn tất, không đo trên board thật, formal chưa phủ QDIV=250 và liveness. Hướng phát triển gồm mô phỏng SDF đầy đủ, thử trên board thật khi có điều kiện, demo EEPROM nhiều byte, timeout và bus recovery. Mở rộng 400 kHz, APB/AXI hay multi-master cần đặc tả và tiêu chí kiểm chứng riêng; chúng không được thực hiện trong đợt này.
+Giới hạn còn lại của lõi A nằm ở mục 8: chưa có mô phỏng SDF hoàn tất, không đo trên board thật, formal chưa phủ QDIV=250 và liveness. Hướng phát triển gồm mô phỏng SDF đầy đủ, thử trên board thật khi có điều kiện, demo EEPROM nhiều byte, timeout và bus recovery. Với lõi A, các mở rộng 400 kHz, APB/AXI hay multi-master cần đặc tả và tiêu chí kiểm chứng riêng, chưa làm trong đợt này.
 
-## 9. Phụ lục và tái lập
+Lõi B của Trần Đình Khâm (chương 7) hiện thực độc lập các hướng đó:
+- APB3 và tập thanh ghi, ngắt, lọc nhiễu;
+- Fast-mode đạt UM10204 (381,7 kHz);
+- phát hiện mất phân xử A1–A6.
 
-### 9.1 Chạy lại mô phỏng
+Khi nhóm chạy lại, lõi B đạt 19/19 test trên RTL và netlist, và đạt timing 100 MHz sau route OOC (WNS +3,430 ns). Việc còn lại của lõi B:
+- xử lý các giới hạn R01–R03;
+- làm top board và bitstream;
+- đưa log Verilator/coverage vào minh chứng của nhóm.
+
+## 10. Phụ lục và tái lập
+
+### 10.1 Chạy lại mô phỏng
 
 Lệnh tái lập kết quả hiện tại, chạy tại thư mục gốc IP. Runner chép nguồn vào thư mục ASCII mới trên `D:`, không ghi `sim_out` chung, nên không cần khoá `sim_out`. Mỗi lần chạy tạo bộ evidence mới có timestamp, không ghi đè lượt trước.
 
@@ -506,7 +699,7 @@ $LASTEXITCODE
 
 Script này chạy seed mặc định. Đạt khi có `ALL TESTS PASSED` hoặc `BOARD TEST PASSED`, mã 0 và SVA 0.
 
-### 9.2 Tái tạo hình và thử mã thoát (mốc lịch sử T003/T005)
+### 10.2 Tái tạo hình và thử mã thoát (mốc lịch sử T003/T005)
 
 Hai hình T9/T12 và script kiểm mã thoát dưới đây dùng VCD và bản sao lỗi của T005, nguồn trước X007. Giữ lại để tái tạo đúng hình trong báo cáo.
 
@@ -518,7 +711,7 @@ py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T12 --output evidence/fig/T003
 
 Lệnh cuối tạo/chạy bản sao lỗi và ghi vào sim_out, cần giữ khoá khi chạy. Nó không sửa RTL nguồn. Bản lưu trước sửa T005 nằm trong `_backup/20261203-1244/`; diff và hash phục vụ review nằm trong changes.diff và validation.
 
-### 9.3 Tổng hợp và formal
+### 10.3 Tổng hợp và formal
 
 ```powershell
 yowasp-yosys -s fpga/yosys_estimate.ys
@@ -527,7 +720,7 @@ yowasp-yosys -s formal/i2c_formal.ys
 
 Trên máy đã chạy T009, executable nằm ở `$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe`; có thể gọi bằng `& "$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe" -s formal/i2c_formal.ys`. Nếu executable không ở PATH, dùng đường dẫn cài đặt đang có; không xem lỗi gọi công cụ là kết quả FAIL của thiết kế. Formal đạt khi có `Induction step proven: SUCCESS!` và không có lỗi chứng minh. Script mặc định chạy QDIV=2; `verify_x016.py` tự tạo thêm bản QDIV=1. Lượt X009 build Vivado trên RTL hiện tại ([hồ sơ](../evidence/X009-summary.json)); mốc T004 đã chạy Vivado trên bản sao đường dẫn ASCII. Trên máy này dùng Vivado 2023.2 cài ở đường dẫn ASCII, thư mục làm việc `D:/i2c_build`, wrapper T004-run-build.tcl. Bản cài trong APP có đường dẫn Unicode làm synthesis không đọc được thư viện khi dùng junction D:/Xilinx; log lượt lỗi đã giữ. Bản sao công cụ ASCII hoạt động, không thay đổi bản cài gốc. Chỉ chép đúng report/tệp kết quả về thư mục dự án; không đồng bộ gương.
 
-### 9.4 Danh mục minh chứng chính
+### 10.4 Danh mục minh chứng chính
 
 | Nhóm minh chứng | Tệp |
 |---|---|
@@ -543,11 +736,12 @@ Trên máy đã chạy T009, executable nằm ở `$env:APPDATA\Python\Python314
 | Formal | X016: [QDIV1](../evidence/X016-final-20261205-150222-formal-q1.log), [QDIV2](../evidence/X016-final-20261205-150222-formal-q2.log), induction SUCCESS độ dài 23/30. Mốc lịch sử T009 QDIV=2 |
 | Hồi quy sạch, mốc lịch sử | IP T009: 733 phép kiểm; board T009: 10 phép kiểm; nguồn trước X007 |
 | Vivado mốc nguồn trước X007 | Log build, toàn bộ report T004-*, bitstream, netlist/SDF và summary JSON |
+| Lõi B (mở rộng) | Nguồn [`loi_B/`](../loi_B/README.md); minh chứng kiểm tra chéo [`loi_B_kiem_tra/`](../loi_B_kiem_tra/README.md): log mô phỏng chạy lại, report Vivado, SHA256 nguồn |
 | Board thật / XSim sau route (SDF) | Board thật: không nằm trong phạm vi đã chốt. SDF: mới thăm dò, chưa hoàn tất (X010 timing-partial) |
 
 Thư mục nop-bai là gói đối chiếu của T004, nguồn trước X007, chỉ còn giá trị lịch sử. Gói nộp cho RTL hiện tại là X017-goi-nop-20261205-013101: 263 tệp có SHA256 trong MANIFEST, review chéo đạt (C004). Bitstream hiện tại trong gói là `evidence/X009-basys3_top.bit`. Định dạng Word/PDF/slide chờ nhóm chốt. [Hướng dẫn nghiên cứu và chạy thử](huong_dan_nghien_cuu_va_chay_thu.md) trình bày trình tự quan sát và những thử nghiệm còn đề xuất.
 
-### 9.5 Kịch bản trình bày khoảng năm phút
+### 10.5 Kịch bản trình bày khoảng sáu phút
 
 | Thời lượng | Nội dung |
 |---|---|
@@ -556,7 +750,8 @@ Thư mục nop-bai là gói đối chiếu của T004, nguồn trước X007, ch
 | 1 phút | Hình T9: địa chỉ thanh ghi, Sr, tám byte và NACK cuối |
 | 1 phút | Hình T12, T21 và cài lỗi: dừng đúng khi NACK; lỗi NACK byte cuối lọt testbench cũ, bị T21 bắt |
 | 1 phút | Bảng timing bus 11 thông số, Vivado X009, giới hạn formal/SDF/board thật |
+| 1 phút | Lõi B (Khâm): APB3 và thanh ghi, Fast-mode, A1–A6, kết quả chạy lại và Vivado, so sánh với lõi A |
 
-Hai thành viên cần tự mở được log/VCD và giải thích ai điều khiển SDA ở bit thứ chín. [CẦN ĐIỀN: phân công thuyết trình và ảnh/chữ ký theo mẫu nộp].
+Hai thành viên cần tự mở được log/VCD và giải thích ai điều khiển SDA ở bit thứ chín. Hoàng trình bày lõi A (năm phút đầu), Khâm trình bày lõi B (phút cuối).
 
 

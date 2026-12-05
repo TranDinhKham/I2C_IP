@@ -1,0 +1,33 @@
+# Dot bien (mutant) co chu y: rtl/i2c_bit_ctrl.sv dong 245, trang thai S_STA_SETUP, tHD;STA 3u -> 1u
+# diff ic12/rtl/i2c_bit_ctrl.sv mut/rtl/i2c_bit_ctrl.sv:
+#   245c245
+#   <                     tmr_d    = u3m1;
+#   ---
+#   >                     tmr_d    = u1m1; // MUTANT: tHD;STA 3u -> 1u
+# Lenh: (trong mut/) vvp -n out/tb_top_mut.vvp +TEST=t03_write_1byte
+# Ky vong: monitor bao vi pham tHD;STA va TEST FAILED
+# ------------------------------------------------------------
+SIMULATION: RTL
+TEST = t03_write_1byte   SEED = 1
+---- T03 write_1byte ----
+[14455000] MONITOR TIMING ERROR: tHD;STA = 2000.0 ns violates min 4000.0 ns (Sm)
+[300005000] MON TXN(Sm): S [50W+] 10+ 5a+ P  (len=2 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)      24      10120.0      10120.0      min 10000
+    tLOW               28       6020.0       6120.0      min 4700
+    tHIGH              27       4100.0       4100.0      min 4000
+    tHD;STA             1       2000.0       2000.0      min 4000
+    tSU;STO             1       6100.0       6100.0      min 4000
+    tHD;DAT(DUT)       15       2020.0       2120.0      max 3450
+    tSU;DAT            15       4000.0       4000.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  START=1 Sr=0 STOP=1 bytes=3 txn=1  timing_err=1 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t03_write_1byte : 17 scoreboard checks, 0 scoreboard errors, 3 bus bytes compared
+ other checkers: monitor timing errors=1, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=28
+ TEST FAILED
+==================================================================
+tb/i2c_driver_tasks.sv:267: $finish called at 306565000 (1ps)

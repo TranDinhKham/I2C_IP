@@ -1,0 +1,19 @@
+VCD info: dumpfile tb_i2c_byte_ctrl.vcd opened for output.
+---- STA|WR 0xA0 (ACK) ----
+[6765000] INFO : START conditions = 1 (OK)
+[6765000] INFO : SCL pulses (8 data + ACK) = 9 (OK)
+[6765000] INFO : tLOW inside a command (cycles) = 32 (OK)
+---- WR 0x5A (NACK) ----
+[12375000] INFO : SCL pulses = 9 (OK)
+---- Sr: STA|WR 0xA1 ----
+---- RD (ACK) 0xC3 ----
+---- RD|NACK|STO 0x3C ----
+[31206000] INFO : STOP conditions = 1 (OK)
+---- STA|WR|STO ----
+---- STA|WR, then STO only ----
+---- AL during WR data ----
+---- AL on master NACK bit ----
+---- ena=0 abort ----
+tb_i2c_byte_ctrl: 40 checks, 0 errors
+TEST PASSED
+D:/I2C_kiem_loi_B/ic12/tb/unit/tb_i2c_byte_ctrl.sv:316: $finish called at 75005000 (1ps)

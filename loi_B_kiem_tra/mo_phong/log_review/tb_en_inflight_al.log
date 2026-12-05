@@ -1,0 +1,13 @@
+off= 4: TIP@access=1 TIP/IF right after EN-clear edge=1/0 -> final STATUS=0x80 (IF=0) RXR=0x00                                                                   
+off= 5: TIP@access=1 TIP/IF right after EN-clear edge=1/0 -> final STATUS=0x80 (IF=0) RXR=0x00                                                                   
+off= 6: TIP@access=1 TIP/IF right after EN-clear edge=1/0 -> final STATUS=0x80 (IF=0) RXR=0x00                                                                   
+off= 7: TIP@access=1 TIP/IF right after EN-clear edge=1/0 -> final STATUS=0x80 (IF=0) RXR=0x00                                                                   
+off= 8: TIP@access=1 TIP/IF right after EN-clear edge=1/0 -> final STATUS=0x80 (IF=0) RXR=0x00                                                                   
+off= 9: TIP@access=1 TIP/IF right after EN-clear edge=0/1 -> final STATUS=0xa1 (IF=1) RXR=0x00                                                                   
+off=10: TIP@access=0 TIP/IF right after EN-clear edge=0/1 -> final STATUS=0xa1 (IF=1) RXR=0x00                                                                   
+off=11: TIP@access=0 TIP/IF right after EN-clear edge=0/1 -> final STATUS=0xa1 (IF=1) RXR=0x00                                                                   
+off=12: TIP@access=0 TIP/IF right after EN-clear edge=0/1 -> final STATUS=0xa1 (IF=1) RXR=0x00                                                                   
+off=13: TIP@access=0 TIP/IF right after EN-clear edge=0/1 -> final STATUS=0xa1 (IF=1) RXR=0x00                                                                   
+off=14: TIP@access=0 TIP/IF right after EN-clear edge=0/1 -> final STATUS=0xa1 (IF=1) RXR=0x00                                                                   
+violating offsets: 0
+D:/I2C_kiem_loi_B/ic12/tb/unit/review/tb_en_inflight_al.sv:80: $finish called at 138926000 (1ps)

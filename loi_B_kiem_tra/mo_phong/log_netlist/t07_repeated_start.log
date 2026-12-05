@@ -1,0 +1,38 @@
+SIMULATION: post-synthesis netlist (GATE_SIM)
+TEST = t07_repeated_start   SEED = 1
+---- T07 repeated_start ----
+[595595000] MON TXN(Sm): S [50W+] 40+ Sr [50R+] e5+ e4+ e7- P  (len=3 Sr=1 stretch=0)
+[756005000] MON TXN(Fm): S [50W+] 40+ Sr [50R+] e5+ e4+ e7- P  (len=3 Sr=1 stretch=0)
+[940085000] MON TXN(Fm): S [50W+] 11+ Sr [50W+] 42+ Sr [50R+] e7+ e6- P  (len=2 Sr=1 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)      48      10120.0      10120.0      min 10000
+    tLOW               56       6020.0       6110.0      min 4700
+    tHIGH              55       4100.0      12100.0      min 4000
+    tSU;STA             1       6100.0       6100.0      min 4700
+    tHD;STA             2       6000.0       6000.0      min 4000
+    tSU;STO             1       6100.0       6100.0      min 4000
+    tHD;DAT(DUT)       14       2020.0       2110.0      max 3450
+    tSU;DAT            29       4000.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  Mode Fm 400 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     104       2620.0       2620.0      min 2500
+    tLOW              122       1520.0       1610.0      min 1300
+    tHIGH             120       1100.0       3100.0      min 600
+    tSU;STA             3       1600.0       1600.0      min 600
+    tHD;STA             5       1500.0       1500.0      min 600
+    tSU;STO             2       1600.0       1600.0      min 600
+    tBUF                2       4650.0       9270.0      min 1300
+    tHD;DAT(DUT)       37        520.0        610.0      max 900
+    tSU;DAT            65       1000.0       1255.0      min 100
+    f_SCL measured = 381.679 .. 381.679 kHz (limit 400 kHz); DUT period = 262 .. 262 PCLK cycles
+  START=3 Sr=4 STOP=3 bytes=19 txn=3  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t07_repeated_start : 90 scoreboard checks, 0 scoreboard errors, 19 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=178
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 942175000 (1ps)

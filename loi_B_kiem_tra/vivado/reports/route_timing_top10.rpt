@@ -1,0 +1,567 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.2 (win64) Build 4029153 Fri Oct 13 20:14:34 MDT 2023
+| Date         : Sat Dec  5 16:22:12 2026
+| Host         : DESKTOP-PTHT5HK running 64-bit major release  (build 9200)
+| Command      : report_timing -max_paths 10 -sort_by slack -file syn/reports/route_timing_top10.rpt
+| Design       : i2c_master_top
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             3.430ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[11]/D
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.515ns  (logic 1.138ns (17.467%)  route 5.377ns (82.533%))
+  Logic Levels:           5  (LUT4=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 r  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          1.341     4.833    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X3Y69          LUT6 (Prop_lut6_I2_O)        0.124     4.957 f  u_bit_ctrl/scl_oe_i_11/O
+                         net (fo=20, routed)          0.920     5.877    u_bit_ctrl/scl_oe_i_11_n_0
+    SLICE_X8Y71          LUT6 (Prop_lut6_I3_O)        0.124     6.001 r  u_bit_ctrl/tmr_q[15]_i_2/O
+                         net (fo=15, routed)          1.363     7.364    u_bit_ctrl/tmr_q[15]_i_2_n_0
+    SLICE_X13Y73         LUT6 (Prop_lut6_I0_O)        0.124     7.488 r  u_bit_ctrl/tmr_q[11]_i_1/O
+                         net (fo=1, routed)           0.000     7.488    u_bit_ctrl/tmr_d[11]
+    SLICE_X13Y73         FDCE                                         r  u_bit_ctrl/tmr_q_reg[11]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X13Y73         FDCE                                         r  u_bit_ctrl/tmr_q_reg[11]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X13Y73         FDCE (Setup_fdce_C_D)        0.029    10.918    u_bit_ctrl/tmr_q_reg[11]
+  -------------------------------------------------------------------
+                         required time                         10.918    
+                         arrival time                          -7.488    
+  -------------------------------------------------------------------
+                         slack                                  3.430    
+
+Slack (MET) :             3.522ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[14]/D
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.423ns  (logic 1.138ns (17.719%)  route 5.285ns (82.281%))
+  Logic Levels:           5  (LUT4=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 r  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          1.341     4.833    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X3Y69          LUT6 (Prop_lut6_I2_O)        0.124     4.957 f  u_bit_ctrl/scl_oe_i_11/O
+                         net (fo=20, routed)          0.624     5.581    u_bit_ctrl/scl_oe_i_11_n_0
+    SLICE_X7Y69          LUT6 (Prop_lut6_I1_O)        0.124     5.705 r  u_bit_ctrl/tmr_q[15]_i_4/O
+                         net (fo=15, routed)          1.566     7.272    u_bit_ctrl/tmr_q[15]_i_4_n_0
+    SLICE_X15Y73         LUT6 (Prop_lut6_I3_O)        0.124     7.396 r  u_bit_ctrl/tmr_q[14]_i_1/O
+                         net (fo=1, routed)           0.000     7.396    u_bit_ctrl/tmr_d[14]
+    SLICE_X15Y73         FDCE                                         r  u_bit_ctrl/tmr_q_reg[14]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X15Y73         FDCE                                         r  u_bit_ctrl/tmr_q_reg[14]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X15Y73         FDCE (Setup_fdce_C_D)        0.029    10.918    u_bit_ctrl/tmr_q_reg[14]
+  -------------------------------------------------------------------
+                         required time                         10.918    
+                         arrival time                          -7.396    
+  -------------------------------------------------------------------
+                         slack                                  3.522    
+
+Slack (MET) :             3.551ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[12]/D
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.442ns  (logic 1.138ns (17.664%)  route 5.304ns (82.336%))
+  Logic Levels:           5  (LUT4=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 r  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          1.341     4.833    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X3Y69          LUT6 (Prop_lut6_I2_O)        0.124     4.957 f  u_bit_ctrl/scl_oe_i_11/O
+                         net (fo=20, routed)          0.624     5.581    u_bit_ctrl/scl_oe_i_11_n_0
+    SLICE_X7Y69          LUT6 (Prop_lut6_I1_O)        0.124     5.705 r  u_bit_ctrl/tmr_q[15]_i_4/O
+                         net (fo=15, routed)          1.586     7.291    u_bit_ctrl/tmr_q[15]_i_4_n_0
+    SLICE_X14Y72         LUT6 (Prop_lut6_I3_O)        0.124     7.415 r  u_bit_ctrl/tmr_q[12]_i_1/O
+                         net (fo=1, routed)           0.000     7.415    u_bit_ctrl/tmr_d[12]
+    SLICE_X14Y72         FDCE                                         r  u_bit_ctrl/tmr_q_reg[12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X14Y72         FDCE                                         r  u_bit_ctrl/tmr_q_reg[12]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X14Y72         FDCE (Setup_fdce_C_D)        0.077    10.966    u_bit_ctrl/tmr_q_reg[12]
+  -------------------------------------------------------------------
+                         required time                         10.966    
+                         arrival time                          -7.415    
+  -------------------------------------------------------------------
+                         slack                                  3.551    
+
+Slack (MET) :             3.566ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[12]/CE
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.181ns  (logic 1.138ns (18.411%)  route 5.043ns (81.589%))
+  Logic Levels:           5  (LUT4=2 LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 f  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          0.933     4.425    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X4Y69          LUT6 (Prop_lut6_I5_O)        0.124     4.549 r  u_bit_ctrl/al_i_6/O
+                         net (fo=3, routed)           0.576     5.125    u_bit_ctrl/al_i_6_n_0
+    SLICE_X4Y70          LUT6 (Prop_lut6_I1_O)        0.124     5.249 f  u_bit_ctrl/scl_oe_i_5/O
+                         net (fo=11, routed)          0.670     5.918    u_bit_ctrl/scl_oe_i_5_n_0
+    SLICE_X6Y68          LUT5 (Prop_lut5_I2_O)        0.124     6.042 r  u_bit_ctrl/tmr_q[17]_i_1/O
+                         net (fo=18, routed)          1.112     7.154    u_bit_ctrl/tmr_q[17]_i_1_n_0
+    SLICE_X14Y72         FDCE                                         r  u_bit_ctrl/tmr_q_reg[12]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X14Y72         FDCE                                         r  u_bit_ctrl/tmr_q_reg[12]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X14Y72         FDCE (Setup_fdce_C_CE)      -0.169    10.720    u_bit_ctrl/tmr_q_reg[12]
+  -------------------------------------------------------------------
+                         required time                         10.720    
+                         arrival time                          -7.154    
+  -------------------------------------------------------------------
+                         slack                                  3.566    
+
+Slack (MET) :             3.570ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[15]/D
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.375ns  (logic 1.138ns (17.851%)  route 5.237ns (82.149%))
+  Logic Levels:           5  (LUT4=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 r  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          1.341     4.833    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X3Y69          LUT6 (Prop_lut6_I2_O)        0.124     4.957 f  u_bit_ctrl/scl_oe_i_11/O
+                         net (fo=20, routed)          0.920     5.877    u_bit_ctrl/scl_oe_i_11_n_0
+    SLICE_X8Y71          LUT6 (Prop_lut6_I3_O)        0.124     6.001 r  u_bit_ctrl/tmr_q[15]_i_2/O
+                         net (fo=15, routed)          1.223     7.224    u_bit_ctrl/tmr_q[15]_i_2_n_0
+    SLICE_X15Y71         LUT6 (Prop_lut6_I0_O)        0.124     7.348 r  u_bit_ctrl/tmr_q[15]_i_1/O
+                         net (fo=1, routed)           0.000     7.348    u_bit_ctrl/tmr_d[15]
+    SLICE_X15Y71         FDCE                                         r  u_bit_ctrl/tmr_q_reg[15]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X15Y71         FDCE                                         r  u_bit_ctrl/tmr_q_reg[15]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X15Y71         FDCE (Setup_fdce_C_D)        0.029    10.918    u_bit_ctrl/tmr_q_reg[15]
+  -------------------------------------------------------------------
+                         required time                         10.918    
+                         arrival time                          -7.348    
+  -------------------------------------------------------------------
+                         slack                                  3.570    
+
+Slack (MET) :             3.592ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[9]/D
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.355ns  (logic 1.138ns (17.907%)  route 5.217ns (82.093%))
+  Logic Levels:           5  (LUT4=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 r  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          1.341     4.833    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X3Y69          LUT6 (Prop_lut6_I2_O)        0.124     4.957 f  u_bit_ctrl/scl_oe_i_11/O
+                         net (fo=20, routed)          0.920     5.877    u_bit_ctrl/scl_oe_i_11_n_0
+    SLICE_X8Y71          LUT6 (Prop_lut6_I3_O)        0.124     6.001 r  u_bit_ctrl/tmr_q[15]_i_2/O
+                         net (fo=15, routed)          1.203     7.204    u_bit_ctrl/tmr_q[15]_i_2_n_0
+    SLICE_X13Y73         LUT6 (Prop_lut6_I0_O)        0.124     7.328 r  u_bit_ctrl/tmr_q[9]_i_1/O
+                         net (fo=1, routed)           0.000     7.328    u_bit_ctrl/tmr_d[9]
+    SLICE_X13Y73         FDCE                                         r  u_bit_ctrl/tmr_q_reg[9]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X13Y73         FDCE                                         r  u_bit_ctrl/tmr_q_reg[9]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X13Y73         FDCE (Setup_fdce_C_D)        0.031    10.920    u_bit_ctrl/tmr_q_reg[9]
+  -------------------------------------------------------------------
+                         required time                         10.920    
+                         arrival time                          -7.328    
+  -------------------------------------------------------------------
+                         slack                                  3.592    
+
+Slack (MET) :             3.635ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[1]/D
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.358ns  (logic 1.138ns (17.900%)  route 5.220ns (82.100%))
+  Logic Levels:           5  (LUT4=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 r  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 f  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          1.341     4.833    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X3Y69          LUT6 (Prop_lut6_I2_O)        0.124     4.957 f  u_bit_ctrl/scl_oe_i_11/O
+                         net (fo=20, routed)          0.920     5.877    u_bit_ctrl/scl_oe_i_11_n_0
+    SLICE_X8Y71          LUT6 (Prop_lut6_I3_O)        0.124     6.001 r  u_bit_ctrl/tmr_q[15]_i_2/O
+                         net (fo=15, routed)          1.206     7.207    u_bit_ctrl/tmr_q[15]_i_2_n_0
+    SLICE_X12Y69         LUT6 (Prop_lut6_I0_O)        0.124     7.331 r  u_bit_ctrl/tmr_q[1]_i_1/O
+                         net (fo=1, routed)           0.000     7.331    u_bit_ctrl/tmr_d[1]
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X12Y69         FDCE (Setup_fdce_C_D)        0.077    10.966    u_bit_ctrl/tmr_q_reg[1]
+  -------------------------------------------------------------------
+                         required time                         10.966    
+                         arrival time                          -7.331    
+  -------------------------------------------------------------------
+                         slack                                  3.635    
+
+Slack (MET) :             3.643ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[10]/CE
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.068ns  (logic 1.138ns (18.755%)  route 4.930ns (81.245%))
+  Logic Levels:           5  (LUT4=2 LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 f  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          0.933     4.425    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X4Y69          LUT6 (Prop_lut6_I5_O)        0.124     4.549 r  u_bit_ctrl/al_i_6/O
+                         net (fo=3, routed)           0.576     5.125    u_bit_ctrl/al_i_6_n_0
+    SLICE_X4Y70          LUT6 (Prop_lut6_I1_O)        0.124     5.249 f  u_bit_ctrl/scl_oe_i_5/O
+                         net (fo=11, routed)          0.670     5.918    u_bit_ctrl/scl_oe_i_5_n_0
+    SLICE_X6Y68          LUT5 (Prop_lut5_I2_O)        0.124     6.042 r  u_bit_ctrl/tmr_q[17]_i_1/O
+                         net (fo=18, routed)          0.998     7.041    u_bit_ctrl/tmr_q[17]_i_1_n_0
+    SLICE_X13Y72         FDCE                                         r  u_bit_ctrl/tmr_q_reg[10]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X13Y72         FDCE                                         r  u_bit_ctrl/tmr_q_reg[10]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X13Y72         FDCE (Setup_fdce_C_CE)      -0.205    10.684    u_bit_ctrl/tmr_q_reg[10]
+  -------------------------------------------------------------------
+                         required time                         10.684    
+                         arrival time                          -7.041    
+  -------------------------------------------------------------------
+                         slack                                  3.643    
+
+Slack (MET) :             3.646ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[4]/CE
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.065ns  (logic 1.138ns (18.762%)  route 4.927ns (81.238%))
+  Logic Levels:           5  (LUT4=2 LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 f  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          0.933     4.425    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X4Y69          LUT6 (Prop_lut6_I5_O)        0.124     4.549 r  u_bit_ctrl/al_i_6/O
+                         net (fo=3, routed)           0.576     5.125    u_bit_ctrl/al_i_6_n_0
+    SLICE_X4Y70          LUT6 (Prop_lut6_I1_O)        0.124     5.249 f  u_bit_ctrl/scl_oe_i_5/O
+                         net (fo=11, routed)          0.670     5.918    u_bit_ctrl/scl_oe_i_5_n_0
+    SLICE_X6Y68          LUT5 (Prop_lut5_I2_O)        0.124     6.042 r  u_bit_ctrl/tmr_q[17]_i_1/O
+                         net (fo=18, routed)          0.996     7.038    u_bit_ctrl/tmr_q[17]_i_1_n_0
+    SLICE_X13Y71         FDCE                                         r  u_bit_ctrl/tmr_q_reg[4]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X13Y71         FDCE                                         r  u_bit_ctrl/tmr_q_reg[4]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X13Y71         FDCE (Setup_fdce_C_CE)      -0.205    10.684    u_bit_ctrl/tmr_q_reg[4]
+  -------------------------------------------------------------------
+                         required time                         10.684    
+                         arrival time                          -7.038    
+  -------------------------------------------------------------------
+                         slack                                  3.646    
+
+Slack (MET) :             3.646ns  (required time - arrival time)
+  Source:                 u_bit_ctrl/tmr_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_bit_ctrl/tmr_q_reg[8]/CE
+                            (rising edge-triggered cell FDCE clocked by PCLK  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             PCLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (PCLK rise@10.000ns - PCLK rise@0.000ns)
+  Data Path Delay:        6.065ns  (logic 1.138ns (18.762%)  route 4.927ns (81.238%))
+  Logic Levels:           5  (LUT4=2 LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock PCLK rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.973     0.973    u_bit_ctrl/PCLK
+    SLICE_X12Y69         FDCE                                         r  u_bit_ctrl/tmr_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X12Y69         FDCE (Prop_fdce_C_Q)         0.518     1.491 f  u_bit_ctrl/tmr_q_reg[1]/Q
+                         net (fo=3, routed)           0.953     2.444    u_bit_ctrl/tmr_q[1]
+    SLICE_X13Y70         LUT4 (Prop_lut4_I0_O)        0.124     2.568 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_11/O
+                         net (fo=1, routed)           0.799     3.368    u_bit_ctrl/FSM_sequential_state_q[3]_i_11_n_0
+    SLICE_X13Y71         LUT4 (Prop_lut4_I0_O)        0.124     3.492 r  u_bit_ctrl/FSM_sequential_state_q[3]_i_8/O
+                         net (fo=30, routed)          0.933     4.425    u_bit_ctrl/FSM_sequential_state_q[3]_i_8_n_0
+    SLICE_X4Y69          LUT6 (Prop_lut6_I5_O)        0.124     4.549 r  u_bit_ctrl/al_i_6/O
+                         net (fo=3, routed)           0.576     5.125    u_bit_ctrl/al_i_6_n_0
+    SLICE_X4Y70          LUT6 (Prop_lut6_I1_O)        0.124     5.249 f  u_bit_ctrl/scl_oe_i_5/O
+                         net (fo=11, routed)          0.670     5.918    u_bit_ctrl/scl_oe_i_5_n_0
+    SLICE_X6Y68          LUT5 (Prop_lut5_I2_O)        0.124     6.042 r  u_bit_ctrl/tmr_q[17]_i_1/O
+                         net (fo=18, routed)          0.996     7.038    u_bit_ctrl/tmr_q[17]_i_1_n_0
+    SLICE_X13Y71         FDCE                                         r  u_bit_ctrl/tmr_q_reg[8]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock PCLK rise edge)      10.000    10.000 r  
+                                                      0.000    10.000 r  PCLK (IN)
+                         net (fo=134, unset)          0.924    10.924    u_bit_ctrl/PCLK
+    SLICE_X13Y71         FDCE                                         r  u_bit_ctrl/tmr_q_reg[8]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X13Y71         FDCE (Setup_fdce_C_CE)      -0.205    10.684    u_bit_ctrl/tmr_q_reg[8]
+  -------------------------------------------------------------------
+                         required time                         10.684    
+                         arrival time                          -7.038    
+  -------------------------------------------------------------------
+                         slack                                  3.646    
+
+
+
+

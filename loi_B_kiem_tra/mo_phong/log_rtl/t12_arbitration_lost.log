@@ -1,0 +1,37 @@
+SIMULATION: RTL
+TEST = t12_arbitration_lost   SEED = 1
+---- T12 arbitration_lost ----
+  (a) A1 on a data/address bit
+[49126000] MON TXN(Sm): S P  (len=0 Sr=0 stretch=0)
+[358615000] MON TXN(Sm): S [50W+] 05+ 3c+ P  (len=2 Sr=0 stretch=0)
+  (b) A4: bus owned by another master
+[394795000] MON TXN(Sm): S P  (len=0 Sr=0 stretch=0)
+[704275000] MON TXN(Sm): S [50W+] 05+ 3c+ P  (len=2 Sr=0 stretch=0)
+  (c) A1 on the master NACK bit
+[1123195000] MON TXN(Sm): S [50W+] 05+ Sr [50R+] 3c- P  (len=1 Sr=1 stretch=0)
+[1350105000] MON TXN(Sm): S [50R+] P  (len=0 Sr=0 stretch=0)
+[1659585000] MON TXN(Sm): S [50W+] 05+ 3c+ P  (len=2 Sr=0 stretch=0)
+  (d) A6: foreign START during START preparation
+[1699705000] MON TXN(Sm): S P  (len=0 Sr=0 stretch=0)
+[2009185000] MON TXN(Sm): S [50W+] 05+ 3c+ P  (len=2 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     136      10120.0      10120.0      min 10000
+    tLOW              159       6020.0       6110.0      min 4700
+    tHIGH             154       4100.0      12100.0      min 4000
+    tSU;STA             1       6100.0       6100.0      min 4700
+    tHD;STA             7       6000.0       6000.0      min 4000
+    tSU;STO             5       6100.0       6100.0      min 4000
+    tBUF                6      17940.0      18150.0      min 4700
+    tHD;DAT(DUT)       66       2020.0       2110.0      max 3450
+    tSU;DAT            78       4000.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  START=9 Sr=1 STOP=9 bytes=17 txn=9  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t12_arbitration_lost : 99 scoreboard checks, 0 scoreboard errors, 17 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=169
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 2015745000 (1ps)

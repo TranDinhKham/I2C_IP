@@ -1,0 +1,26 @@
+SIMULATION: post-synthesis netlist (GATE_SIM)
+TEST = t17_illegal_cmd   SEED = 1
+---- T17 illegal_cmd ----
+[120275000] MON TXN(Fm): S [50W+] 12+ P  (len=1 Sr=0 stretch=0)
+[156245000] MON TXN(Fm): S [50W+] P  (len=0 Sr=0 stretch=0)
+[239495000] MON TXN(Fm): S [50W+] 44+ 99+ P  (len=2 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Fm 400 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)      48       2620.0       2620.0      min 2500
+    tLOW               57       1520.0      26330.0      min 1300
+    tHIGH              54       1100.0       1100.0      min 600
+    tHD;STA             3       1500.0       1500.0      min 600
+    tSU;STO             3       1600.0       1600.0      min 600
+    tBUF                2       7710.0       7770.0      min 1300
+    tHD;DAT(DUT)       29        520.0      25330.0      max 900
+    tSU;DAT            31       1000.0       1255.0      min 100
+    f_SCL measured = 381.679 .. 381.679 kHz (limit 400 kHz); DUT period = 262 .. 262 PCLK cycles
+  START=3 Sr=0 STOP=3 bytes=6 txn=3  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t17_illegal_cmd : 118 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=57
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 241555000 (1ps)

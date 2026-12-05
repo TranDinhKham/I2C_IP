@@ -1,0 +1,2 @@
+EN cleared right after SCL fall: shortest SCL low pulse on bus = 30 ns, STATUS=00000000
+tb_abort.sv:80: $finish called at 68786000 (1ps)

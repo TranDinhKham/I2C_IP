@@ -1,0 +1,40 @@
+SIMULATION: RTL
+TEST = t06_read_multi   SEED = 1
+---- T06 read_multi ----
+[1671545000] MON TXN(Sm): S [50W+] 40+ bc+ 9d+ fe+ 2d+ 97+ 7a+ cd+ 96+ 9e+ a9+ 16+ 4c+ 73+ 29+ 7e+ 36+ P  (len=17 Sr=0 stretch=0)
+[3458015000] MON TXN(Sm): S [50W+] 40+ Sr [50R+] bc+ 9d+ fe+ 2d+ 97+ 7a+ cd+ 96+ 9e+ a9+ 16+ 4c+ 73+ 29+ 7e+ 36- P  (len=16 Sr=1 stretch=0)
+[3897875000] MON TXN(Fm): S [50W+] 40+ 18+ 43+ b4+ ab+ 00+ e0+ d4+ 83+ ca+ 18+ 82+ 77+ 65+ 0f+ 5c+ 36+ P  (len=17 Sr=0 stretch=0)
+[4361345000] MON TXN(Fm): S [50W+] 40+ Sr [50R+] 18+ 43+ b4+ ab+ 00+ e0+ d4+ 83+ ca+ 18+ 82+ 77+ 65+ 0f+ 5c+ 36- P  (len=16 Sr=1 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     296      10120.0      10120.0      min 10000
+    tLOW              336       6020.0       6110.0      min 4700
+    tHIGH             334       4100.0      12100.0      min 4000
+    tSU;STA             1       6100.0       6100.0      min 4700
+    tHD;STA             3       6000.0       6000.0      min 4000
+    tSU;STO             2       6100.0       6100.0      min 4000
+    tBUF                1      18120.0      18120.0      min 4700
+    tHD;DAT(DUT)      104       2020.0       2110.0      max 3450
+    tSU;DAT           192       4000.0       5755.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  Mode Fm 400 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)     296       2620.0       2620.0      min 2500
+    tLOW              336       1520.0       1610.0      min 1300
+    tHIGH             334       1100.0       3100.0      min 600
+    tSU;STA             1       1600.0       1600.0      min 600
+    tHD;STA             3       1500.0       1500.0      min 600
+    tSU;STO             2       1600.0       1600.0      min 600
+    tBUF                2       4620.0       9270.0      min 1300
+    tHD;DAT(DUT)       95        520.0        610.0      max 900
+    tSU;DAT           170       1000.0       1255.0      min 100
+    f_SCL measured = 381.679 .. 381.679 kHz (limit 400 kHz); DUT period = 262 .. 262 PCLK cycles
+  START=4 Sr=2 STOP=4 bytes=74 txn=4  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t06_read_multi : 368 scoreboard checks, 0 scoreboard errors, 74 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=672
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 4363435000 (1ps)

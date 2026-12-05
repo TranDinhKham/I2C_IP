@@ -1,0 +1,33 @@
+Hoi quy he thong T01..T19, loi B, NETLIST Yosys (synth.ys goc -> netlist mo phong), Icarus Verilog 12.0 (ban ic12/)
+Lenh: (trong ic12/, sau syn/run_syn.sh) bash sim/run_icarus.sh -g   -> log tung test: mo_phong/log_netlist/<test>.log
+Ky vong: bang muc 5 cua loi_B/doc/05_results.md; T16 tren netlist = 147 check (doc ghi "148 (netlist: 147)")
+
+[icarus] compiling (icarus_gate)
+t01_reset_check          PASS     0s  20 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t02_reg_rw               PASS     1s  61 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t03_write_1byte          PASS     4s  17 scoreboard checks, 0 scoreboard errors, 3 bus bytes compared
+t04_write_multi          PASS    77s  538 scoreboard checks, 0 scoreboard errors, 132 bus bytes compared
+t05_read_1byte           PASS    10s  45 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+t06_read_multi           PASS    44s  368 scoreboard checks, 0 scoreboard errors, 74 bus bytes compared
+t07_repeated_start       PASS    10s  90 scoreboard checks, 0 scoreboard errors, 19 bus bytes compared
+t08_addr_nack            PASS     8s  45 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+t09_data_nack            PASS    10s  48 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+t10_clock_stretch        PASS    53s  262 scoreboard checks, 0 scoreboard errors, 52 bus bytes compared
+t11_speed_100k_400k      PASS    75s  242 scoreboard checks, 0 scoreboard errors, 48 bus bytes compared
+t12_arbitration_lost     PASS    19s  99 scoreboard checks, 0 scoreboard errors, 17 bus bytes compared
+t13_reset_mid_transfer   PASS    27s  132 scoreboard checks, 0 scoreboard errors, 26 bus bytes compared
+t14_interrupt            PASS     5s  71 scoreboard checks, 0 scoreboard errors, 14 bus bytes compared
+t15_random_regression    PASS   857s  12147 scoreboard checks, 0 scoreboard errors, 2710 bus bytes compared
+t16_en_abort             PASS    21s  147 scoreboard checks, 0 scoreboard errors, 22 bus bytes compared
+t17_illegal_cmd          PASS     2s  118 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+t18_glitch_filter        PASS    23s  95 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t19_bus_busy_external    PASS    17s  62 scoreboard checks, 0 scoreboard errors, 15 bus bytes compared
+[icarus] 19 / 19 tests passed (icarus_gate)
+
+real	14m34.804s
+user	0m2.921s
+sys	0m4.088s
+
+So test PASS: 19 / 19
+So dong 'TEST PASSED' trong log netlist: 19 / 19
+So log co 'TEST FAILED|ERROR|TIMEOUT': 0

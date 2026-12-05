@@ -1,0 +1,22 @@
+    [6886000] first command ended by AL inside the bit (normal A5)
+off=0: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [25835000] CMD=WR write edge, go next cycle
+off=1: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [44785000] CMD=WR write edge, go next cycle
+off=2: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [63735000] CMD=WR write edge, go next cycle
+off=3: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [82685000] CMD=WR write edge, go next cycle
+off=4: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [101635000] CMD=WR write edge, go next cycle
+off=5: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [120585000] CMD=WR write edge, go next cycle
+off=6: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [139535000] CMD=WR write edge, go next cycle
+off=7: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [158485000] CMD=WR write edge, go next cycle
+off=8: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+    [177435000] CMD=WR write edge, go next cycle
+off=9: STATUS=0x21 owner=0 orphan cycles=0 spurious SCL pulls=0
+offsets with orphan bit_ctrl activity: 0
+D:/I2C_kiem_loi_B/ic12/tb/unit/review/tb_race_go.sv:107: $finish called at 189466000 (1ps)

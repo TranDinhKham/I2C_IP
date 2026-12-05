@@ -1,0 +1,8 @@
+tb_race_orphan       B08  PASS  offsets with orphan/P2 violation: 0
+tb_race_go           B08  PASS  offsets with orphan bit_ctrl activity: 0
+tb_orphan            B08  PASS  12 offsets, 0 with orphan/P1/P2 violations
+tb_en_inflight       B09  PASS  violating offsets: 0
+tb_en_inflight_al    B09  PASS  violating offsets: 0
+tb_missed_start      B10  PASS  41/41 offsets: AL at once, no SDA pull
+tb_missed_start_fm   B10  PASS  41/41 offsets: AL at once, no SDA pull
+tb_busy_enfall       B11  PASS  16/16 offsets: BUSY=0, re-issued command accepted

@@ -1,0 +1,18 @@
+Unit test loi B (tb/unit), Icarus Verilog 12.0, ban ic12/
+Lenh: (trong ic12/) OSS=/d/I2C_kiem_loi_B/tools/oss_shim bash sim/run_unit.sh   -> log: ic12/sim/out/unit/<tb>.log
+Tieu chi PASS: dong 'TEST PASSED' trong log tung bench (khong dua tren ma thoat). Ky vong (doc 05_results.md): 43/148/40/199/25 check
+
+  tb_i2c_sync_filter   TEST PASSED=1  ERROR=0 FAILED=0 TIMEOUT=0  | tb_i2c_sync_filter: 43 checks, 0 errors
+  tb_i2c_bit_ctrl      TEST PASSED=1  ERROR=0 FAILED=0 TIMEOUT=0  | tb_i2c_bit_ctrl: 148 checks, 0 errors
+  tb_i2c_byte_ctrl     TEST PASSED=1  ERROR=0 FAILED=0 TIMEOUT=0  | tb_i2c_byte_ctrl: 40 checks, 0 errors
+  tb_i2c_regs_apb      TEST PASSED=1  ERROR=0 FAILED=0 TIMEOUT=0  | tb_i2c_regs_apb: 199 checks, 0 errors
+  tb_i2c_master_top    TEST PASSED=1  ERROR=0 FAILED=0 TIMEOUT=0  | tb_i2c_master_top: 25 checks, 0 errors
+  Tong so dong 'TEST PASSED': 5 / 5
+  (ERROR=1 neu co la dong tong ket dang 'N checks, 0 errors'? -> dem tren chu 'ERROR' viet hoa, 0 nghia la khong co)
+
+== Dau ra cua sim/run_unit.sh ==
+tb_i2c_sync_filter     PASS  (tb_i2c_sync_filter: 43 checks, 0 errors)
+tb_i2c_bit_ctrl        PASS  (tb_i2c_bit_ctrl: 148 checks, 0 errors)
+tb_i2c_byte_ctrl       PASS  (tb_i2c_byte_ctrl: 40 checks, 0 errors)
+tb_i2c_regs_apb        PASS  (tb_i2c_regs_apb: 199 checks, 0 errors)
+tb_i2c_master_top      PASS  (tb_i2c_master_top: 25 checks, 0 errors)

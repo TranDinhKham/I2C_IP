@@ -1,0 +1,4 @@
+VCD info: dumpfile tb_i2c_master_top.vcd opened for output.
+tb_i2c_master_top: 25 checks, 0 errors
+TEST PASSED
+D:/I2C_kiem_loi_B/ic12/tb/unit/tb_i2c_master_top.sv:131: $finish called at 75505000 (1ps)

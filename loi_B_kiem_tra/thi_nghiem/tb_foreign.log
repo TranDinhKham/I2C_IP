@@ -1,0 +1,6 @@
+17316 ns: busy after foreign START = 1
+17406 ns: busy after EN toggle = 0
+17496 ns: STA|WR written, STATUS=00000010 (TIP=1 AL=0)
+31385 ns: core sda_oe 0->1 (state=5) bus scl=0 scl_f=0  owner=0 busy=0
+47526 ns: STATUS=00000010 owner=1
+tb_foreign.sv:86: $finish called at 47526000 (1ps)

@@ -1,0 +1,702 @@
+diff -ruN src_goc/rtl/i2c_bit_ctrl.sv ic12/rtl/i2c_bit_ctrl.sv
+--- src_goc/rtl/i2c_bit_ctrl.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/rtl/i2c_bit_ctrl.sv	2026-12-05 16:16:56.861150800 +0700
+@@ -62,7 +62,7 @@
+     input  logic              ena,
+     input  logic [15:0]       prescale,
+     input  logic              cmd_valid,
+-    input  i2c_pkg::bit_cmd_e cmd,
++    input  bit_cmd_e cmd,
+     input  logic              cmd_din,
+     input  logic              cmd_chk,
+     output logic              cmd_ready,
+@@ -197,7 +197,7 @@
+                 // too, so accepting it would start an orphan bit sequence.
+                 if (cmd_valid && !al) begin
+                     case (cmd)
+-                        i2c_pkg::BC_START: begin
++                        BC_START: begin
+                             // A4: bus busy, including a foreign START detected
+                             // in this very cycle (busy is updated one cycle later)
+                             if ((busy || sta_det) && !owner) begin
+@@ -207,11 +207,11 @@
+                                 tmr_d   = u1m1;
+                             end
+                         end
+-                        i2c_pkg::BC_STOP: begin
++                        BC_STOP: begin
+                             state_d = S_STO_HOLD;
+                             tmr_d   = u1m1;
+                         end
+-                        i2c_pkg::BC_BIT: begin
++                        BC_BIT: begin
+                             state_d = S_BIT_HOLD;
+                             tmr_d   = u1m1;
+                             din_d   = cmd_din;
+diff -ruN src_goc/rtl/i2c_byte_ctrl.sv ic12/rtl/i2c_byte_ctrl.sv
+--- src_goc/rtl/i2c_byte_ctrl.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/rtl/i2c_byte_ctrl.sv	2026-12-05 16:16:56.907812300 +0700
+@@ -43,7 +43,7 @@
+     output logic [7:0]        rxd,
+     output logic              busy,
+     output logic              bit_valid,
+-    output i2c_pkg::bit_cmd_e bit_cmd,
++    output bit_cmd_e bit_cmd,
+     output logic              bit_din,
+     output logic              bit_chk,
+     input  logic              bit_done,
+@@ -69,7 +69,7 @@
+     logic       sto_d, rd_d, wr_d, ack_d;
+     logic       rxack_d, done_d;
+     logic       bv_d, bdin_d, bchk_d;
+-    i2c_pkg::bit_cmd_e bcmd_d;
++    bit_cmd_e bcmd_d;
+     logic       txd_msb, sr_b7, sr_b6;
+     logic [6:0] sr_low;
+ 
+@@ -103,22 +103,22 @@
+                     sr_d  = txd;
+                     bv_d  = 1'b1;
+                     if (cmd_sta) begin
+-                        bcmd_d  = i2c_pkg::BC_START;
++                        bcmd_d  = BC_START;
+                         state_d = B_START;
+                     end else if (cmd_wr) begin
+-                        bcmd_d  = i2c_pkg::BC_BIT;
++                        bcmd_d  = BC_BIT;
+                         bdin_d  = txd_msb;
+                         bchk_d  = 1'b1;
+                         cnt_d   = 3'd7;
+                         state_d = B_WRITE;
+                     end else if (cmd_rd) begin
+-                        bcmd_d  = i2c_pkg::BC_BIT;
++                        bcmd_d  = BC_BIT;
+                         bdin_d  = 1'b1;
+                         bchk_d  = 1'b0;
+                         cnt_d   = 3'd7;
+                         state_d = B_READ;
+                     end else if (cmd_sto) begin
+-                        bcmd_d  = i2c_pkg::BC_STOP;
++                        bcmd_d  = BC_STOP;
+                         state_d = B_STOP;
+                     end else begin
+                         bv_d   = 1'b0;                 // nothing to do
+@@ -130,19 +130,19 @@
+             B_START: if (bit_done) begin
+                 bv_d = 1'b1;
+                 if (wr_q) begin
+-                    bcmd_d  = i2c_pkg::BC_BIT;
++                    bcmd_d  = BC_BIT;
+                     bdin_d  = sr_b7;
+                     bchk_d  = 1'b1;
+                     cnt_d   = 3'd7;
+                     state_d = B_WRITE;
+                 end else if (rd_q) begin
+-                    bcmd_d  = i2c_pkg::BC_BIT;
++                    bcmd_d  = BC_BIT;
+                     bdin_d  = 1'b1;
+                     bchk_d  = 1'b0;
+                     cnt_d   = 3'd7;
+                     state_d = B_READ;
+                 end else if (sto_q) begin
+-                    bcmd_d  = i2c_pkg::BC_STOP;
++                    bcmd_d  = BC_STOP;
+                     state_d = B_STOP;
+                 end else begin
+                     bv_d    = 1'b0;
+@@ -153,7 +153,7 @@
+ 
+             B_WRITE: if (bit_done) begin
+                 bv_d   = 1'b1;
+-                bcmd_d = i2c_pkg::BC_BIT;
++                bcmd_d = BC_BIT;
+                 if (cnt_q == 3'd0) begin
+                     bdin_d  = 1'b1;                    // release SDA for slave ACK
+                     bchk_d  = 1'b0;
+@@ -168,7 +168,7 @@
+ 
+             B_READ: if (bit_done) begin
+                 bv_d   = 1'b1;
+-                bcmd_d = i2c_pkg::BC_BIT;
++                bcmd_d = BC_BIT;
+                 sr_d   = {sr_low, bit_dout};
+                 if (cnt_q == 3'd0) begin
+                     bdin_d  = ack_q;                   // master ACK/NACK
+@@ -185,7 +185,7 @@
+                 if (wr_q) rxack_d = bit_dout;
+                 if (sto_q) begin
+                     bv_d    = 1'b1;
+-                    bcmd_d  = i2c_pkg::BC_STOP;
++                    bcmd_d  = BC_STOP;
+                     state_d = B_STOP;
+                 end else begin
+                     done_d  = 1'b1;
+@@ -221,7 +221,7 @@
+             rxack     <= 1'b0;
+             done      <= 1'b0;
+             bit_valid <= 1'b0;
+-            bit_cmd   <= i2c_pkg::BC_NOP;
++            bit_cmd   <= BC_NOP;
+             bit_din   <= 1'b1;
+             bit_chk   <= 1'b0;
+         end else begin
+diff -ruN src_goc/rtl/i2c_master_top.sv ic12/rtl/i2c_master_top.sv
+--- src_goc/rtl/i2c_master_top.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/rtl/i2c_master_top.sv	2026-12-05 16:16:56.966126900 +0700
+@@ -55,7 +55,7 @@
+     logic              byte_done, byte_rxack, byte_busy;
+     logic [7:0]        byte_rxd;
+     logic              bit_valid, bit_din, bit_chk, bit_ready, bit_done, bit_dout, bit_al;
+-    i2c_pkg::bit_cmd_e bit_cmd;
++    bit_cmd_e bit_cmd;
+     logic              bus_busy, bus_owner;
+     logic [3:0]        bit_state;
+     logic [2:0]        byte_state;
+diff -ruN src_goc/rtl/i2c_pkg.sv ic12/rtl/i2c_pkg.sv
+--- src_goc/rtl/i2c_pkg.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/rtl/i2c_pkg.sv	2026-12-05 16:16:57.012995400 +0700
+@@ -1,3 +1,4 @@
++timeunit 1ns; timeprecision 1ps; // [IC12-WA] $unit time unit (tb_pkg/i2c_pkg moved to $unit); must be first in the compilation unit
+ // ============================================================================
+ // Package     : i2c_pkg
+ // Description : Shared type definitions for the I2C master core.
+@@ -9,7 +10,7 @@
+ //                            arbitration check for master-transmitted bits)
+ // ============================================================================
+ `timescale 1ns/1ps
+-package i2c_pkg;
++// [IC12-WA] package i2c_pkg;  (typedef moved to $unit scope)
+ 
+     typedef enum logic [1:0] {
+         BC_NOP   = 2'd0,
+@@ -18,4 +19,4 @@
+         BC_BIT   = 2'd3
+     } bit_cmd_e;
+ 
+-endpackage
++// [IC12-WA] endpackage
+diff -ruN src_goc/tb/i2c_assertions.sv ic12/tb/i2c_assertions.sv
+--- src_goc/tb/i2c_assertions.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/i2c_assertions.sv	2026-12-05 16:16:57.061864100 +0700
+@@ -42,7 +42,7 @@
+     input logic       bus_busy,
+     input logic       bus_owner
+ );
+-    import tb_pkg::*;
++    // [IC12-WA] import tb_pkg::*;
+ 
+     localparam logic [3:0] S_STA_SETUP    = 4'd4;
+     localparam logic [3:0] S_STA_HOLD_STA = 4'd5;
+@@ -155,7 +155,7 @@
+     input logic       scl_oe,
+     input logic       sda_oe
+ );
+-    import tb_pkg::*;
++    // [IC12-WA] import tb_pkg::*;
+ 
+     bit enable   = 1'b1;
+     bit exempt   = 1'b0;
+@@ -176,7 +176,7 @@
+             if (since_rst < 1000) since_rst++;
+             if (enable && since_rst > 1) begin
+                 // AS02
+-                if ($isunknown({scl_oe, sda_oe, irq, PREADY, PSLVERR}))
++                if ((^{scl_oe, sda_oe, irq, PREADY, PSLVERR}) === 1'bx) // [IC12-WA] was $isunknown({...}) (IC12 bug: always 1 on concatenation)
+                     ast_failed("AS02", "X/Z on a DUT output");
+                 if (PSEL && !PWRITE && $isunknown(PRDATA))
+                     ast_failed("AS02", "X/Z on PRDATA during a read");
+diff -ruN src_goc/tb/i2c_bus_monitor.sv ic12/tb/i2c_bus_monitor.sv
+--- src_goc/tb/i2c_bus_monitor.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/i2c_bus_monitor.sv	2026-12-05 16:16:57.100310200 +0700
+@@ -62,10 +62,10 @@
+     // index: 0 period min (1/fmax), 1 tLOW, 2 tHIGH, 3 tSU;STA, 4 tHD;STA,
+     //        5 tSU;STO, 6 tBUF, 7 tHD;DAT max (tVD;DAT), 8 tSU;DAT
+     localparam int NP = 9;
+-    real lim_sm [NP] = '{10000.0, 4700.0, 4000.0, 4700.0, 4000.0, 4000.0, 4700.0, 3450.0, 250.0};
+-    real lim_fm [NP] = '{ 2500.0, 1300.0,  600.0,  600.0,  600.0,  600.0, 1300.0,  900.0, 100.0};
+-    string pname [NP] = '{"T_SCL (f_SCL)", "tLOW", "tHIGH", "tSU;STA", "tHD;STA", "tSU;STO", "tBUF",
+-                          "tHD;DAT(DUT)", "tSU;DAT"};
++    // [IC12-WA] array literals replaced by element assignments in the initial block below
++    real lim_sm [NP];
++    real lim_fm [NP];
++    string pname [NP];
+     real st_min [2*NP];
+     real st_max [2*NP];
+     int  st_n   [2*NP];
+@@ -73,8 +73,14 @@
+ 
+     initial begin
+         for (int i = 0; i < 2*NP; i++) begin st_min[i] = 1.0e12; st_max[i] = 0.0; st_n[i] = 0; end
+-        per_cyc_min = '{1000000, 1000000};
+-        per_cyc_max = '{0, 0};
++        per_cyc_min[0] = 1000000; per_cyc_min[1] = 1000000; // [IC12-WA]
++        per_cyc_max[0] = 0;       per_cyc_max[1] = 0;       // [IC12-WA]
++        lim_sm[0]=10000.0; lim_sm[1]=4700.0; lim_sm[2]=4000.0; lim_sm[3]=4700.0; lim_sm[4]=4000.0; // [IC12-WA]
++        lim_sm[5]=4000.0;  lim_sm[6]=4700.0; lim_sm[7]=3450.0; lim_sm[8]=250.0;                    // [IC12-WA]
++        lim_fm[0]=2500.0;  lim_fm[1]=1300.0; lim_fm[2]=600.0;  lim_fm[3]=600.0;  lim_fm[4]=600.0;  // [IC12-WA]
++        lim_fm[5]=600.0;   lim_fm[6]=1300.0; lim_fm[7]=900.0;  lim_fm[8]=100.0;                    // [IC12-WA]
++        pname[0]="T_SCL (f_SCL)"; pname[1]="tLOW"; pname[2]="tHIGH"; pname[3]="tSU;STA"; pname[4]="tHD;STA"; // [IC12-WA]
++        pname[5]="tSU;STO"; pname[6]="tBUF"; pname[7]="tHD;DAT(DUT)"; pname[8]="tSU;DAT";                      // [IC12-WA]
+         byte_stb = 0; txn_stb = 0;
+         byte_val = 0; byte_ack = 0; byte_is_addr = 0; byte_master_tx = 0; byte_dut_clk = 0;
+         txn_len = 0; txn_sr = 0; txn_read = 0; txn_stretch = 0; txn_mode = 0; txn_addr = 0; txn_addr_ack = 0;
+@@ -87,7 +93,7 @@
+     // record a measured value; is_max = 1 means the limit is a maximum
+     task automatic meas(input int p, input real v, input bit is_max, input bit do_check);
+         int k;
+-        if (!timing_en) return;            // paused window (intentional AL / abort / reset)
++        if (timing_en) begin               // [IC12-WA] was: if (!timing_en) return;
+         k = mode * NP + p;
+         st_n[k]++;
+         if (v < st_min[k]) st_min[k] = v;
+@@ -99,6 +105,7 @@
+                          pname[p], v, is_max ? "max" : "min", lim(p), mode ? "Fm" : "Sm");
+             end
+         end
++        end                                // [IC12-WA]
+     endtask
+ 
+     task automatic proto_error(input string msg);
+@@ -283,13 +290,13 @@
+     task automatic report();
+         $display("---------------- I2C bus monitor timing summary ----------------");
+         for (int m = 0; m < 2; m++) begin
+-            if (st_n[m*NP + 1] == 0) continue;
++            if (st_n[m*NP + 1] != 0) begin // [IC12-WA] was: if (==0) continue;
+             $display("  Mode %s (limits UM10204 Rev.7 Table 11)", m ? "Fm 400 kHz" : "Sm 100 kHz");
+             $display("    %-14s %6s %12s %12s %12s", "parameter", "n", "min (ns)", "max (ns)", "limit (ns)");
+             for (int p = 0; p < NP; p++) begin
+                 int k;
+                 k = m*NP + p;
+-                if (st_n[k] == 0) continue;
++                if (st_n[k] != 0) // [IC12-WA] was: if (==0) continue;
+                 $display("    %-14s %6d %12.1f %12.1f %8s %0.0f", pname[p], st_n[k], st_min[k], st_max[k],
+                          (p == 7) ? "max" : "min", (m == 0) ? lim_sm[p] : lim_fm[p]);
+             end
+@@ -297,6 +304,7 @@
+                 $display("    f_SCL measured = %0.3f .. %0.3f kHz (limit %0.0f kHz); DUT period = %0d .. %0d PCLK cycles",
+                          1.0e6 / st_max[m*NP], 1.0e6 / st_min[m*NP], (m == 0) ? 100.0 : 400.0,
+                          per_cyc_min[m], per_cyc_max[m]);
++            end // [IC12-WA]
+         end
+         $display("  START=%0d Sr=%0d STOP=%0d bytes=%0d txn=%0d  timing_err=%0d protocol_err=%0d",
+                  n_start, n_sr, n_stop, n_bytes, n_txn, n_timing_err, n_proto_err);
+diff -ruN src_goc/tb/i2c_coverage.sv ic12/tb/i2c_coverage.sv
+--- src_goc/tb/i2c_coverage.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/i2c_coverage.sv	2026-12-05 16:16:57.141835300 +0700
+@@ -40,7 +40,7 @@
+     input logic       txn_stretch,
+     input int         txn_mode
+ );
+-    import tb_pkg::*;
++    // [IC12-WA] import tb_pkg::*;
+ 
+ `ifndef GATE_SIM
+     covergroup cg_bit_fsm @(posedge clk iff rst_n);
+diff -ruN src_goc/tb/i2c_driver_tasks.sv ic12/tb/i2c_driver_tasks.sv
+--- src_goc/tb/i2c_driver_tasks.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/i2c_driver_tasks.sv	2026-12-05 16:16:57.180672100 +0700
+@@ -101,36 +101,40 @@
+     task automatic i2c_write(input logic [6:0] a, input logic [7:0] ptr, input int len,
+                              output int n_ok, output bit ok);
+         logic [7:0] st;
++        bit stop_wa; // [IC12-WA]
+         n_ok = 0;
+         ok   = 1'b0;
+         u_sb.expect_byte({a, 1'b0});
+         reg_wr(A_DATA, {a, 1'b0});
++        // [IC12-WA] 'return' in task rewritten as if/else + flag (same command sequence)
+         i2c_cmd(CMD_STA | CMD_WR, st);
+         if (st[7]) begin                                   // address NACK
+             i2c_cmd(CMD_STO, st);
+-            return;
+-        end
++        end else begin
+         u_sb.expect_byte(ptr);
+         reg_wr(A_DATA, ptr);
+         i2c_cmd((len == 0) ? (CMD_WR | CMD_STO) : CMD_WR, st);
+         if (st[7]) begin
+             if (len != 0) i2c_cmd(CMD_STO, st);
+-            return;
+-        end
++        end else begin
+         u_sb.ref_ptr = ptr;
+-        for (int i = 0; i < len; i++) begin
++        stop_wa = 1'b0;
++        for (int i = 0; i < len && !stop_wa; i++) begin
+             u_sb.expect_byte(tx_buf[i]);
+             reg_wr(A_DATA, tx_buf[i]);
+             i2c_cmd((i == len - 1) ? (CMD_WR | CMD_STO) : CMD_WR, st);
+             if (st[7]) begin                               // data NACK: byte not stored
+                 if (i != len - 1) i2c_cmd(CMD_STO, st);
+-                return;
+-            end
++                stop_wa = 1'b1;
++            end else begin
+             u_sb.ref_mem[u_sb.ref_ptr] = tx_buf[i];
+             u_sb.ref_ptr++;
+             n_ok++;
++            end
++        end
++        if (!stop_wa) ok = 1'b1;
++        end
+         end
+-        ok = 1'b1;
+     endtask
+ 
+     // ---------------- reads ----------------
+@@ -152,19 +156,21 @@
+         ok = 1'b0;
+         u_sb.expect_byte({a, 1'b0});
+         reg_wr(A_DATA, {a, 1'b0});
++        // [IC12-WA] 'return' in task rewritten as nested if/else
+         i2c_cmd(CMD_STA | CMD_WR, st);
+-        if (st[7]) begin i2c_cmd(CMD_STO, st); return; end
++        if (st[7]) begin i2c_cmd(CMD_STO, st); end else begin
+         u_sb.expect_byte(ptr);
+         reg_wr(A_DATA, ptr);
+         i2c_cmd(CMD_WR, st);
+-        if (st[7]) begin i2c_cmd(CMD_STO, st); return; end
++        if (st[7]) begin i2c_cmd(CMD_STO, st); end else begin
+         u_sb.ref_ptr = ptr;
+         u_sb.expect_byte({a, 1'b1});
+         reg_wr(A_DATA, {a, 1'b1});
+         i2c_cmd(CMD_STA | CMD_WR, st);                     // repeated START
+-        if (st[7]) begin i2c_cmd(CMD_STO, st); return; end
++        if (st[7]) begin i2c_cmd(CMD_STO, st); end else begin
+         read_bytes(len);
+         ok = 1'b1;
++        end end end
+     endtask
+ 
+     // current-address read: S {a,R} data... NACK P
+@@ -174,9 +180,10 @@
+         u_sb.expect_byte({a, 1'b1});
+         reg_wr(A_DATA, {a, 1'b1});
+         i2c_cmd(CMD_STA | CMD_WR, st);
+-        if (st[7]) begin i2c_cmd(CMD_STO, st); return; end
++        if (st[7]) begin i2c_cmd(CMD_STO, st); end else begin // [IC12-WA] was: ...; return; end
+         read_bytes(len);
+         ok = 1'b1;
++        end
+     endtask
+ 
+     // check that the DUT is idle and the bus is free (via APB and pins)
+@@ -244,9 +251,9 @@
+         string desc;
+         repeat (50) @(posedge PCLK);
+         u_mon.report();
+-        other = u_mon.n_timing_err + u_mon.n_proto_err + u_bfm.n_err + tb_pkg::ast_fail;
++        other = u_mon.n_timing_err + u_mon.n_proto_err + u_bfm.n_err + ast_fail;
+         desc  = $sformatf("monitor timing errors=%0d, monitor protocol errors=%0d, APB errors=%0d, assertion failures=%0d, AS11 low phases checked=%0d",
+-                          u_mon.n_timing_err, u_mon.n_proto_err, u_bfm.n_err, tb_pkg::ast_fail, u_chk.n_low_checked);
++                          u_mon.n_timing_err, u_mon.n_proto_err, u_bfm.n_err, ast_fail, u_chk.n_low_checked);
+ `ifdef COVERAGE
+   `ifndef GATE_SIM
+         $display(" coverage: cg_bit_fsm=%0.1f%% cg_byte_fsm=%0.1f%% cg_cmd=%0.1f%%",
+diff -ruN src_goc/tb/i2c_scoreboard.sv ic12/tb/i2c_scoreboard.sv
+--- src_goc/tb/i2c_scoreboard.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/i2c_scoreboard.sv	2026-12-05 16:16:57.228904400 +0700
+@@ -50,7 +50,7 @@
+     endtask
+ 
+     task automatic bus_byte(input logic [7:0] b);
+-        if (!bus_check_en) return;
++        if (bus_check_en) begin // [IC12-WA] was: if (!bus_check_en) return;
+         n_bus_bytes++;
+         n_checks++;
+         if (exp_q.size() == 0) error($sformatf("unexpected byte 0x%02h on the bus", b));
+@@ -59,6 +59,7 @@
+             e = exp_q.pop_front();
+             if (e !== b) error($sformatf("bus byte 0x%02h, expected 0x%02h", b, e));
+         end
++        end // [IC12-WA]
+     endtask
+ 
+     task automatic flush_expected(input string why);
+diff -ruN src_goc/tb/tb_pkg.sv ic12/tb/tb_pkg.sv
+--- src_goc/tb/tb_pkg.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/tb_pkg.sv	2026-12-05 16:16:57.271091900 +0700
+@@ -6,7 +6,7 @@
+ //               (used by the coverage collector).
+ // ============================================================================
+ `timescale 1ns/1ps
+-package tb_pkg;
++// [IC12-WA] package tb_pkg;  (moved to $unit scope)
+     int ast_fail  = 0;      // number of assertion failures (all checkers)
+     int ast_print = 0;      // number of failures printed so far
+ 
+@@ -27,4 +27,4 @@
+             $display("[%0t] ASSERTION FAILED: %s %s", $time, id, msg);
+         end
+     endfunction
+-endpackage
++// [IC12-WA] endpackage
+diff -ruN src_goc/tb/tb_top.sv ic12/tb/tb_top.sv
+--- src_goc/tb/tb_top.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/tb_top.sv	2026-12-05 16:16:57.317788100 +0700
+@@ -15,7 +15,7 @@
+ // ============================================================================
+ `timescale 1ns/1ps
+ module tb_top;
+-    import tb_pkg::*;
++    // [IC12-WA] import tb_pkg::*;
+ 
+     localparam real TCLK = 10.0;          // 100 MHz
+ 
+@@ -211,28 +211,27 @@
+ 
+         do_reset(20);
+ 
+-        case (test_name)
+-            "t01_reset_check":       t01_reset_check();
+-            "t02_reg_rw":            t02_reg_rw();
+-            "t03_write_1byte":       t03_write_1byte();
+-            "t04_write_multi":       t04_write_multi();
+-            "t05_read_1byte":        t05_read_1byte();
+-            "t06_read_multi":        t06_read_multi();
+-            "t07_repeated_start":    t07_repeated_start();
+-            "t08_addr_nack":         t08_addr_nack();
+-            "t09_data_nack":         t09_data_nack();
+-            "t10_clock_stretch":     t10_clock_stretch();
+-            "t11_speed_100k_400k":   t11_speed_100k_400k();
+-            "t12_arbitration_lost":  t12_arbitration_lost();
+-            "t13_reset_mid_transfer": t13_reset_mid_transfer();
+-            "t14_interrupt":         t14_interrupt();
+-            "t15_random_regression": t15_random_regression();
+-            "t16_en_abort":          t16_en_abort();
+-            "t17_illegal_cmd":       t17_illegal_cmd();
+-            "t18_glitch_filter":     t18_glitch_filter();
+-            "t19_bus_busy_external": t19_bus_busy_external();
+-            default: u_sb.error($sformatf("unknown test '%s'", test_name));
+-        endcase
++        // [IC12-WA] case (test_name) on a string crashes vvp 12 -> if/else-if chain
++        if (test_name == "t01_reset_check") t01_reset_check();
++        else if (test_name == "t02_reg_rw") t02_reg_rw();
++        else if (test_name == "t03_write_1byte") t03_write_1byte();
++        else if (test_name == "t04_write_multi") t04_write_multi();
++        else if (test_name == "t05_read_1byte") t05_read_1byte();
++        else if (test_name == "t06_read_multi") t06_read_multi();
++        else if (test_name == "t07_repeated_start") t07_repeated_start();
++        else if (test_name == "t08_addr_nack") t08_addr_nack();
++        else if (test_name == "t09_data_nack") t09_data_nack();
++        else if (test_name == "t10_clock_stretch") t10_clock_stretch();
++        else if (test_name == "t11_speed_100k_400k") t11_speed_100k_400k();
++        else if (test_name == "t12_arbitration_lost") t12_arbitration_lost();
++        else if (test_name == "t13_reset_mid_transfer") t13_reset_mid_transfer();
++        else if (test_name == "t14_interrupt") t14_interrupt();
++        else if (test_name == "t15_random_regression") t15_random_regression();
++        else if (test_name == "t16_en_abort") t16_en_abort();
++        else if (test_name == "t17_illegal_cmd") t17_illegal_cmd();
++        else if (test_name == "t18_glitch_filter") t18_glitch_filter();
++        else if (test_name == "t19_bus_busy_external") t19_bus_busy_external();
++        else u_sb.error($sformatf("unknown test '%s'", test_name));
+ 
+         finish_test();
+     end
+diff -ruN src_goc/tb/tests/t12_arbitration_lost.sv ic12/tb/tests/t12_arbitration_lost.sv
+--- src_goc/tb/tests/t12_arbitration_lost.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/tests/t12_arbitration_lost.sv	2026-12-05 16:16:57.364190100 +0700
+@@ -9,6 +9,7 @@
+ task automatic t12_check_lost(input string what);
+     logic [7:0] st;
+     int rise0;
++    bit stop_wa; // [IC12-WA]
+     do reg_rd(A_CMD, st); while (st[1]);
+     u_sb.check(st[5] == 1'b1 && st[0] == 1'b1 && st[1] == 1'b0,
+                $sformatf("%s: AL=1, IF=1, TIP=0 (STATUS=0x%02h)", what, st));
+@@ -16,11 +17,12 @@
+     u_sb.check(dut_scl_oe === 1'b0 && dut_sda_oe === 1'b0, {what, ": DUT released both lines"});
+     // the DUT must stay silent
+     rise0 = u_mon.n_scl_rise;
+-    repeat (2000) begin
++    stop_wa = 1'b0; // [IC12-WA] break -> flag
++    repeat (2000) if (!stop_wa) begin
+         @(posedge PCLK);
+         if (dut_scl_oe !== 1'b0 || dut_sda_oe !== 1'b0) begin
+             u_sb.error({what, ": DUT drove the bus after losing arbitration"});
+-            break;
++            stop_wa = 1'b1;
+         end
+     end
+ endtask
+@@ -34,7 +36,7 @@
+     reg_rd(A_CMD, st);
+     u_sb.check(st[6] == 1'b0 && st[5] == 1'b1, $sformatf("%s: BUSY=0 after the other master's STOP, AL still 1 (0x%02h)", what, st));
+     u_slv.reset_model();
+-    tb_pkg::set_al_cause(tb_pkg::AL_NONE);
++    set_al_cause(AL_NONE);
+     expect_al = 1'b0;
+     reg_wr(A_CMD, CMD_IACK);
+     checks_resume();
+@@ -55,7 +57,7 @@
+     $display("  (a) A1 on a data/address bit");
+     checks_pause();
+     expect_al = 1'b1;
+-    tb_pkg::set_al_cause(tb_pkg::AL_A1_DATA);
++    set_al_cause(AL_A1_DATA);
+     reg_wr(A_DATA, 8'hA0);
+     reg_wr(A_CMD, CMD_STA | CMD_WR | CMD_IACK);
+     wait (dut_sda_oe === 1'b1 && scl === 1'b1);          // DUT START
+@@ -70,7 +72,7 @@
+     $display("  (b) A4: bus owned by another master");
+     checks_pause();
+     expect_al = 1'b1;
+-    tb_pkg::set_al_cause(tb_pkg::AL_A4);
++    set_al_cause(AL_A4);
+     aux_start();
+     reg_rd(A_CMD, st);
+     u_sb.check(st[6] == 1'b1, "BUSY = 1 after the other master's START");
+@@ -89,7 +91,7 @@
+     i2c_cmd(CMD_STA | CMD_WR, st);                        // current-address read address
+     checks_pause();
+     expect_al = 1'b1;
+-    tb_pkg::set_al_cause(tb_pkg::AL_A1_NACK);
++    set_al_cause(AL_A1_NACK);
+     reg_wr(A_CMD, CMD_RD | CMD_ACK | CMD_IACK);           // RD, master sends NACK
+     repeat (8) @(negedge scl);                            // 8 data bits done
+     #1000 aux_sda_oe = 1'b1;                              // someone else ACKs (0)
+@@ -100,7 +102,7 @@
+     $display("  (d) A6: foreign START during START preparation");
+     checks_pause();
+     expect_al = 1'b1;
+-    tb_pkg::set_al_cause(tb_pkg::AL_A6);
++    set_al_cause(AL_A6);
+     reg_wr(A_DATA, 8'hA0);
+     reg_wr(A_CMD, CMD_STA | CMD_WR | CMD_IACK);
+     t0 = $realtime;
+diff -ruN src_goc/tb/unit/review/tb_missed_start.sv ic12/tb/unit/review/tb_missed_start.sv
+--- src_goc/tb/unit/review/tb_missed_start.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/unit/review/tb_missed_start.sv	2026-12-05 16:16:57.408024200 +0700
+@@ -65,12 +65,12 @@
+     end
+     always @(negedge sda) if (scl === 1'b1) n_bus_start++;
+ 
+-    task automatic init(ref logic dummy);
+-    endtask
++    // [IC12-WA] removed unused task: task automatic init(ref logic dummy); endtask
+ 
+     initial begin
+         logic [7:0] sta, stb;
+         int k;
++        string al_s; // [IC12-WA]
+         for (k = 40; k <= 80; k++) begin
+             first_det = 0; c_a_al = -1; c_a_sda_pull = -1; a_sda_pull_scl_low = 0; n_bus_start = 0;
+             PRESETn = 1'b0;
+@@ -88,9 +88,10 @@
+             repeat (1500) @(posedge PCLK);
+             bfa.apb_read(A_CMD, sta);
+             bfb.apb_read(A_CMD, stb);
++            if (c_a_al < 0) al_s = "none"; else al_s = $sformatf("+%0d cyc after det", c_a_al - c_bstart_det); // [IC12-WA]
+             $display("k=%0d: B-START seen by A at cyc %0d (A bit_state=%0d cmd_valid=%0b) | A al @%0d (%0s) | A pulls SDA @%0d (bus SCL low=%0b) | A: AL=%0b TIP=%0b IF=%0b owner=%0b | B: AL=%0b TIP=%0b IF=%0b | bus START conds=%0d",
+                      k, c_bstart_det, a_state_at_det, a_valid_at_det,
+-                     c_a_al, (c_a_al < 0) ? "none" : $sformatf("+%0d cyc after det", c_a_al - c_bstart_det),
++                     c_a_al, al_s, // [IC12-WA] was ternary string/$sformatf
+                      c_a_sda_pull, a_sda_pull_scl_low, sta[5], sta[1], sta[0], ua.u_bit_ctrl.owner,
+                      stb[5], stb[1], stb[0], n_bus_start);
+         end
+diff -ruN src_goc/tb/unit/review/tb_missed_start_fm.sv ic12/tb/unit/review/tb_missed_start_fm.sv
+--- src_goc/tb/unit/review/tb_missed_start_fm.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/unit/review/tb_missed_start_fm.sv	2026-12-05 16:16:57.450371100 +0700
+@@ -68,12 +68,12 @@
+     always @(posedge scl) begin t_r = $realtime; #50 bits = {bits[14:0], sda}; nb++; end
+     always @(negedge scl) if ($realtime - t_r < min_high && t_r > 0) min_high = $realtime - t_r;
+ 
+-    task automatic init(ref logic dummy);
+-    endtask
++    // [IC12-WA] removed unused task: task automatic init(ref logic dummy); endtask
+ 
+     initial begin
+         logic [7:0] sta, stb;
+         int k;
++        string al_s; // [IC12-WA]
+         for (k = 300; k <= 340; k++) begin
+             min_high = 1e9; nb = 0; bits = 0; t_r = 0; first_det = 0; c_a_al = -1; c_a_sda_pull = -1; a_sda_pull_scl_low = 0; n_bus_start = 0;
+             PRESETn = 1'b0;
+@@ -91,9 +91,10 @@
+             repeat (6000) @(posedge PCLK);
+             bfa.apb_read(A_CMD, sta);
+             bfb.apb_read(A_CMD, stb);
++            if (c_a_al < 0) al_s = "none"; else al_s = $sformatf("+%0d cyc after det", c_a_al - c_bstart_det); // [IC12-WA]
+             $display("k=%0d: B-START seen by A at cyc %0d (A bit_state=%0d cmd_valid=%0b) | A al @%0d (%0s) | A pulls SDA @%0d (bus SCL low=%0b) | A: AL=%0b TIP=%0b IF=%0b owner=%0b | B: AL=%0b TIP=%0b IF=%0b | bus START conds=%0d | bus: min tHIGH=%0.0f ns, SCL pulses=%0d, first 9 bits=%09b",
+                      k, c_bstart_det, a_state_at_det, a_valid_at_det,
+-                     c_a_al, (c_a_al < 0) ? "none" : $sformatf("+%0d cyc after det", c_a_al - c_bstart_det),
++                     c_a_al, al_s, // [IC12-WA] was ternary string/$sformatf
+                      c_a_sda_pull, a_sda_pull_scl_low, sta[5], sta[1], sta[0], ua.u_bit_ctrl.owner,
+                      stb[5], stb[1], stb[0], n_bus_start, min_high, nb, (nb >= 9) ? (bits >> (nb - 9)) : 0);
+         end
+diff -ruN src_goc/tb/unit/tb_i2c_bit_ctrl.sv ic12/tb/unit/tb_i2c_bit_ctrl.sv
+--- src_goc/tb/unit/tb_i2c_bit_ctrl.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/unit/tb_i2c_bit_ctrl.sv	2026-12-05 16:16:57.496334000 +0700
+@@ -15,7 +15,7 @@
+ // ============================================================================
+ `timescale 1ns/1ps
+ module tb_i2c_bit_ctrl;
+-    import i2c_pkg::*;
++    // [IC12-WA] import i2c_pkg::*;
+ 
+     localparam real TCLK       = 10.0;
+     localparam int  FILTER_LEN = 7;
+@@ -89,15 +89,17 @@
+     // ---------------- command driver ----------------
+     // Issues a command and waits for cmd_done or al. lost = 1 if al.
+     task automatic run_cmd(input bit_cmd_e c, input logic din, input logic chk, output bit lost);
++        bit fin_wa; // [IC12-WA]
+         while (!cmd_ready) begin @(posedge clk); #1; end
+         cmd = c; cmd_din = din; cmd_chk = chk; cmd_valid = 1'b1;
+         @(posedge clk); #1;
+         cmd_valid = 1'b0; cmd = BC_NOP;
+         lost = 1'b0;
+-        forever begin
+-            if (cmd_done) break;
+-            if (al) begin lost = 1'b1; break; end
+-            @(posedge clk); #1;
++        fin_wa = 1'b0; // [IC12-WA] forever/break -> while/flag
++        while (!fin_wa) begin
++            if (cmd_done) fin_wa = 1'b1;
++            else if (al) begin lost = 1'b1; fin_wa = 1'b1; end
++            else begin @(posedge clk); #1; end
+         end
+     endtask
+ 
+diff -ruN src_goc/tb/unit/tb_i2c_byte_ctrl.sv ic12/tb/unit/tb_i2c_byte_ctrl.sv
+--- src_goc/tb/unit/tb_i2c_byte_ctrl.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/unit/tb_i2c_byte_ctrl.sv	2026-12-05 16:16:57.537531900 +0700
+@@ -12,7 +12,7 @@
+ // ============================================================================
+ `timescale 1ns/1ps
+ module tb_i2c_byte_ctrl;
+-    import i2c_pkg::*;
++    // [IC12-WA] import i2c_pkg::*;
+ 
+     localparam real TCLK       = 10.0;
+     localparam int  FILTER_LEN = 7;
+@@ -114,11 +114,13 @@
+ 
+     // wait for done or al; lost = 1 on al
+     task automatic wait_end(output bit lost);
++        bit fin_wa; // [IC12-WA] forever/break -> while/flag
+         lost = 0;
+-        forever begin
++        fin_wa = 1'b0;
++        while (!fin_wa) begin
+             @(posedge clk); #1;
+-            if (done) break;
+-            if (bit_al) begin lost = 1; break; end
++            if (done) fin_wa = 1'b1;
++            else if (bit_al) begin lost = 1; fin_wa = 1'b1; end
+         end
+     endtask
+ 
+diff -ruN src_goc/tb/unit/tb_i2c_master_top.sv ic12/tb/unit/tb_i2c_master_top.sv
+--- src_goc/tb/unit/tb_i2c_master_top.sv	2026-12-04 23:02:26.000000000 +0700
++++ ic12/tb/unit/tb_i2c_master_top.sv	2026-12-05 16:16:57.583568500 +0700
+@@ -60,7 +60,7 @@
+     initial begin
+         logic [7:0] st, d;
+         logic [7:0] wdata [3];
+-        wdata = '{8'h11, 8'hC4, 8'h7E};
++        wdata[0] = 8'h11; wdata[1] = 8'hC4; wdata[2] = 8'h7E; // [IC12-WA] was: wdata = '{8'h11, 8'hC4, 8'h7E};
+         $dumpfile("tb_i2c_master_top.vcd");
+         $dumpvars(0, tb_i2c_master_top);
+ 

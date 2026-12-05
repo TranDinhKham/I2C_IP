@@ -1,0 +1,123 @@
+Hoi quy he thong T01..T19, loi B, RTL, Icarus Verilog 12.0 (ban ic12/)
+Log tung test: sim/out/icarus/<test>.log
+So ky vong: bang muc 5 cua src_goc/doc/05_results.md (T16 netlist = 147 check, theo ghi chu cua doc)
+
+test                     ket_qua check/byte (chay)      ky vong        khop   dong ket luan
+t01_reset_check          PASS   20/0 err=0             20/0           co     TEST PASSED
+t02_reg_rw               PASS   61/0 err=0             61/0           co     TEST PASSED
+t03_write_1byte          PASS   17/3 err=0             17/3           co     TEST PASSED
+t04_write_multi          PASS   538/132 err=0          538/132        co     TEST PASSED
+t05_read_1byte           PASS   45/9 err=0             45/9           co     TEST PASSED
+t06_read_multi           PASS   368/74 err=0           368/74         co     TEST PASSED
+t07_repeated_start       PASS   90/19 err=0            90/19          co     TEST PASSED
+t08_addr_nack            PASS   45/6 err=0             45/6           co     TEST PASSED
+t09_data_nack            PASS   48/9 err=0             48/9           co     TEST PASSED
+t10_clock_stretch        PASS   262/52 err=0           262/52         co     TEST PASSED
+t11_speed_100k_400k      PASS   242/48 err=0           242/48         co     TEST PASSED
+t12_arbitration_lost     PASS   99/17 err=0            99/17          co     TEST PASSED
+t13_reset_mid_transfer   PASS   132/26 err=0           132/26         co     TEST PASSED
+t14_interrupt            PASS   71/14 err=0            71/14          co     TEST PASSED
+t15_random_regression    PASS   12147/2710 err=0       12147/2710     co     TEST PASSED
+t16_en_abort             PASS   148/22 err=0           148/22         co     TEST PASSED
+t17_illegal_cmd          PASS   118/6 err=0            118/6          co     TEST PASSED
+t18_glitch_filter        PASS   95/0 err=0             95/0           co     TEST PASSED
+t19_bus_busy_external    PASS   62/15 err=0            62/15          co     TEST PASSED
+
+So dong '^ TEST PASSED' : 19 / 19
+So dong 'TEST FAILED'   : 0
+Test PASS: 19 / 19, FAIL: 0; khop so check/byte voi doc: 19 / 19
+So log co '$finish called' (chay het, khong treo): 19 / 19
+
+Ra tu khoa loi (grep -c, tren tung log): ERROR | FAILED | TIMEOUT
+  t01_reset_check          ERROR=0 FAILED=0 TIMEOUT=0
+  t02_reg_rw               ERROR=0 FAILED=0 TIMEOUT=0
+  t03_write_1byte          ERROR=0 FAILED=0 TIMEOUT=0
+  t04_write_multi          ERROR=0 FAILED=0 TIMEOUT=0
+  t05_read_1byte           ERROR=0 FAILED=0 TIMEOUT=0
+  t06_read_multi           ERROR=0 FAILED=0 TIMEOUT=0
+  t07_repeated_start       ERROR=0 FAILED=0 TIMEOUT=0
+  t08_addr_nack            ERROR=0 FAILED=0 TIMEOUT=0
+  t09_data_nack            ERROR=0 FAILED=0 TIMEOUT=0
+  t10_clock_stretch        ERROR=0 FAILED=0 TIMEOUT=0
+  t11_speed_100k_400k      ERROR=0 FAILED=0 TIMEOUT=0
+  t12_arbitration_lost     ERROR=0 FAILED=0 TIMEOUT=0
+  t13_reset_mid_transfer   ERROR=0 FAILED=0 TIMEOUT=0
+  t14_interrupt            ERROR=0 FAILED=0 TIMEOUT=0
+  t15_random_regression    ERROR=0 FAILED=0 TIMEOUT=0
+  t16_en_abort             ERROR=0 FAILED=0 TIMEOUT=0
+  t17_illegal_cmd          ERROR=0 FAILED=0 TIMEOUT=0
+  t18_glitch_filter        ERROR=0 FAILED=0 TIMEOUT=0
+  t19_bus_busy_external    ERROR=0 FAILED=0 TIMEOUT=0
+
+Dong 'other checkers' cua tung test:
+  t01_reset_check          other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=0
+  t02_reg_rw               other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=0
+  t03_write_1byte          other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=28
+  t04_write_multi          other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=1196
+  t05_read_1byte           other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=85
+  t06_read_multi           other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=672
+  t07_repeated_start       other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=178
+  t08_addr_nack            other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=58
+  t09_data_nack            other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=83
+  t10_clock_stretch        other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=480
+  t11_speed_100k_400k      other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=441
+  t12_arbitration_lost     other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=169
+  t13_reset_mid_transfer   other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=256
+  t14_interrupt            other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=130
+  t15_random_regression    other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=24654
+  t16_en_abort             other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=214
+  t17_illegal_cmd          other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=57
+  t18_glitch_filter        other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=192
+  t19_bus_busy_external    other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=84
+
+Thanh phan T15 (seed 1, N=200):
+    mix: write=98 (with NACK=8) random-read=64 current-read=21 absent=17 stretched=57
+    RNG state at the end = 65e8f6ed (identical on every simulator for the same seed)
+
+== Bang tong ket cua script sim/run_icarus.sh (sim/out/regress_icarus.txt) ==
+t01_reset_check          PASS     0s  20 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t02_reg_rw               PASS     0s  61 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t03_write_1byte          PASS     1s  17 scoreboard checks, 0 scoreboard errors, 3 bus bytes compared
+t04_write_multi          PASS    21s  538 scoreboard checks, 0 scoreboard errors, 132 bus bytes compared
+t05_read_1byte           PASS     3s  45 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+t06_read_multi           PASS    13s  368 scoreboard checks, 0 scoreboard errors, 74 bus bytes compared
+t07_repeated_start       PASS     3s  90 scoreboard checks, 0 scoreboard errors, 19 bus bytes compared
+t08_addr_nack            PASS     2s  45 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+t09_data_nack            PASS     3s  48 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+t10_clock_stretch        PASS    15s  262 scoreboard checks, 0 scoreboard errors, 52 bus bytes compared
+t11_speed_100k_400k      PASS    20s  242 scoreboard checks, 0 scoreboard errors, 48 bus bytes compared
+t12_arbitration_lost     PASS     6s  99 scoreboard checks, 0 scoreboard errors, 17 bus bytes compared
+t13_reset_mid_transfer   PASS     9s  132 scoreboard checks, 0 scoreboard errors, 26 bus bytes compared
+t14_interrupt            PASS     2s  71 scoreboard checks, 0 scoreboard errors, 14 bus bytes compared
+t15_random_regression    PASS   296s  12147 scoreboard checks, 0 scoreboard errors, 2710 bus bytes compared
+t16_en_abort             PASS     5s  148 scoreboard checks, 0 scoreboard errors, 22 bus bytes compared
+t17_illegal_cmd          PASS     1s  118 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+t18_glitch_filter        PASS     6s  95 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t19_bus_busy_external    PASS     4s  62 scoreboard checks, 0 scoreboard errors, 15 bus bytes compared
+
+== Dau ra console cua sim/run_icarus.sh ==
+[icarus] compiling (icarus)
+t01_reset_check          PASS     0s  20 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t02_reg_rw               PASS     0s  61 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t03_write_1byte          PASS     1s  17 scoreboard checks, 0 scoreboard errors, 3 bus bytes compared
+t04_write_multi          PASS    21s  538 scoreboard checks, 0 scoreboard errors, 132 bus bytes compared
+t05_read_1byte           PASS     3s  45 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+t06_read_multi           PASS    13s  368 scoreboard checks, 0 scoreboard errors, 74 bus bytes compared
+t07_repeated_start       PASS     3s  90 scoreboard checks, 0 scoreboard errors, 19 bus bytes compared
+t08_addr_nack            PASS     2s  45 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+t09_data_nack            PASS     3s  48 scoreboard checks, 0 scoreboard errors, 9 bus bytes compared
+t10_clock_stretch        PASS    15s  262 scoreboard checks, 0 scoreboard errors, 52 bus bytes compared
+t11_speed_100k_400k      PASS    20s  242 scoreboard checks, 0 scoreboard errors, 48 bus bytes compared
+t12_arbitration_lost     PASS     6s  99 scoreboard checks, 0 scoreboard errors, 17 bus bytes compared
+t13_reset_mid_transfer   PASS     9s  132 scoreboard checks, 0 scoreboard errors, 26 bus bytes compared
+t14_interrupt            PASS     2s  71 scoreboard checks, 0 scoreboard errors, 14 bus bytes compared
+t15_random_regression    PASS   296s  12147 scoreboard checks, 0 scoreboard errors, 2710 bus bytes compared
+t16_en_abort             PASS     5s  148 scoreboard checks, 0 scoreboard errors, 22 bus bytes compared
+t17_illegal_cmd          PASS     1s  118 scoreboard checks, 0 scoreboard errors, 6 bus bytes compared
+t18_glitch_filter        PASS     6s  95 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+t19_bus_busy_external    PASS     4s  62 scoreboard checks, 0 scoreboard errors, 15 bus bytes compared
+[icarus] 19 / 19 tests passed (icarus)
+
+real	5m4.076s
+user	0m3.129s
+sys	0m3.653s

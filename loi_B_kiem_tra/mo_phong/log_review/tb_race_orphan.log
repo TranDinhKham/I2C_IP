@@ -1,0 +1,56 @@
+    [12488000] BUS STOP
+    [13255000] BUS START
+off= 0: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=1, WR(owner) accepted=1
+    [37317000] BUS STOP
+      t=37386000 bit_st=15 byte_st=4 bit_done=0 bit_al=0 bit_valid=0 bit_cmd=3 owner=1 busy=1 TIP=1 AL=0 IF=0 scl_oe=0 sda_oe=0 sto_det=0
+      t=37396000 bit_st=15 byte_st=4 bit_done=0 bit_al=0 bit_valid=0 bit_cmd=3 owner=1 busy=1 TIP=1 AL=0 IF=0 scl_oe=0 sda_oe=0 sto_det=0
+      t=37406000 bit_st= 0 byte_st=4 bit_done=1 bit_al=0 bit_valid=0 bit_cmd=3 owner=1 busy=1 TIP=1 AL=0 IF=0 scl_oe=1 sda_oe=0 sto_det=1
+      t=37416000 bit_st= 0 byte_st=5 bit_done=0 bit_al=1 bit_valid=1 bit_cmd=2 owner=0 busy=0 TIP=1 AL=0 IF=0 scl_oe=0 sda_oe=0 sto_det=0
+      t=37426000 bit_st= 0 byte_st=0 bit_done=0 bit_al=0 bit_valid=0 bit_cmd=2 owner=0 busy=0 TIP=0 AL=1 IF=1 scl_oe=0 sda_oe=0 sto_det=0
+      t=37436000 bit_st= 0 byte_st=0 bit_done=0 bit_al=0 bit_valid=0 bit_cmd=2 owner=0 busy=0 TIP=0 AL=1 IF=1 scl_oe=0 sda_oe=0 sto_det=0
+      t=37446000 bit_st= 0 byte_st=0 bit_done=0 bit_al=0 bit_valid=0 bit_cmd=2 owner=0 busy=0 TIP=0 AL=1 IF=1 scl_oe=0 sda_oe=0 sto_det=0
+      t=37456000 bit_st= 0 byte_st=0 bit_done=0 bit_al=0 bit_valid=0 bit_cmd=2 owner=0 busy=0 TIP=0 AL=1 IF=1 scl_oe=0 sda_oe=0 sto_det=0
+    [38125000] BUS START
+off= 1: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=1, WR(owner) accepted=1
+    [62197000] BUS STOP
+    [62965000] BUS START
+off= 2: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=1, WR(owner) accepted=1
+    [87047000] BUS STOP
+    [87835000] BUS STOP
+    [88815000] BUS START
+off= 3: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [112907000] BUS STOP
+    [113685000] BUS STOP
+    [114665000] BUS START
+off= 4: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [138767000] BUS STOP
+    [139535000] BUS STOP
+    [140515000] BUS START
+off= 5: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [164627000] BUS STOP
+    [165385000] BUS STOP
+    [166365000] BUS START
+off= 6: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [190487000] BUS STOP
+    [191235000] BUS STOP
+    [192215000] BUS START
+off= 7: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [216347000] BUS STOP
+    [217085000] BUS STOP
+    [218065000] BUS START
+off= 8: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [242207000] BUS STOP
+    [242935000] BUS STOP
+    [243915000] BUS START
+off= 9: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=2, WR(owner) accepted=1
+    [268785000] BUS STOP
+    [269765000] BUS START
+off=10: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=1, WR(owner) accepted=1
+    [294635000] BUS STOP
+    [295615000] BUS START
+off=11: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=1, WR(owner) accepted=1
+    [320485000] BUS STOP
+    [321465000] BUS START
+off=12: after WR|STO+2nd STA|WR: STATUS=0xc1 owner=1, START state visited by 2nd cmd=1, orphan cycles=0, P2 viol=0, bus S=1 P=1, WR(owner) accepted=1
+offsets with orphan/P2 violation: 0
+D:/I2C_kiem_loi_B/ic12/tb/unit/review/tb_race_orphan.sv:145: $finish called at 333026000 (1ps)

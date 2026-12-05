@@ -1,0 +1,102 @@
+Tong hop Yosys tren RTL GOC cua loi B (ban chep yosys_goc/ = src_goc/, khong sua)
+Cong cu: Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Lenh: (trong yosys_goc/) OSS=/d/I2C_kiem_loi_B/tools/oss_shim bash syn/run_syn.sh   (script synth.ys goc: synth_xilinx, xc7)
+
+== Ket qua chinh (syn/reports/utilization.txt, utilization_hier.txt) ==
+FF tong   : 133  (FDCE + FDPE)
+LUT tong  : 313  (LUT2..LUT6)
+Latch     : 0  (select -assert-none cho $dlatch/$_DLATCH_*/LDCE/LDPE qua, latch_check.txt rong: 0 dong)
+check     : Found and reported 0 problems.
+
+Chi tiet o muc tong (design hierarchy):
+        1   BUFG
+       14   CARRY4
+      118   FDCE
+       15   FDPE
+       20   IBUF
+       29   INV
+       48   LUT2
+       69   LUT3
+       59   LUT4
+       82   LUT5
+       55   LUT6
+        2   MUXF7
+        1   MUXF8
+       13   OBUF
+
+== Muc logic (syn/reports/logic_levels.txt, cau truc, khong phai dinh thoi) ==
+Logic levels of synth_xilinx netlist (structural, no timing)
+endpoints by number of levels:
+   0 levels : 134 endpoint inputs
+   1 levels : 27 endpoint inputs
+   2 levels : 47 endpoint inputs
+   3 levels : 48 endpoint inputs
+   4 levels : 10 endpoint inputs
+   5 levels : 1 endpoint inputs
+   6 levels : 26 endpoint inputs
+   7 levels : 6 endpoint inputs
+worst path: 7 levels, ending at $flatten\u_bit_ctrl.$auto$ff.cc:337:slice$7865 (FDCE)
+path (end -> start):
+    LUT6:$flatten\u_bit_ctrl.$abc$40466$lut$aiger$o306
+    LUT3:$flatten\u_bit_ctrl.$abc$40466$lut$aiger40465$928
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[3].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[2].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[1].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[0].genblk1.carry4
+    LUT2:$flatten\u_bit_ctrl.$auto$abc_ops_reintegrate.cc:722:reintegrate$40489
+
+== So voi report da commit trong repo (src_goc/syn/reports) ==
+  utilization.txt        giong het
+  utilization_hier.txt   giong het
+  latch_check.txt        giong het
+  check_rtl.txt          giong het
+  logic_levels.txt       khac 2 dong:
+      <     LUT2:$flatten\u_bit_ctrl.$auto$abc_ops_reintegrate.cc:722:reintegrate$40489
+      >     LUT2:$flatten\u_bit_ctrl.$auto$abc_ops_reintegrate.cc:772:reintegrate$40489
+  tool_version.txt       khac 2 dong:
+      < Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+      > Yosys 0.71+185 (git sha1 0511be530, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+  (logic_levels.txt chi khac so dong trong ten cell tu sinh; tool_version.txt khac ban build Yosys)
+
+== Dau ra console cua syn/run_syn.sh ==
+Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+---- utilization (flattened) ----
+      530 cells
+        4   $scopeinfo
+        1   BUFG
+       14   CARRY4
+      118   FDCE
+       15   FDPE
+       20   IBUF
+       29   INV
+       48   LUT2
+       69   LUT3
+       59   LUT4
+       82   LUT5
+       55   LUT6
+        2   MUXF7
+        1   MUXF8
+       13   OBUF
+
+---- latch check ----
+---- logic levels (structural) ----
+Logic levels of synth_xilinx netlist (structural, no timing)
+endpoints by number of levels:
+   0 levels : 134 endpoint inputs
+   1 levels : 27 endpoint inputs
+   2 levels : 47 endpoint inputs
+   3 levels : 48 endpoint inputs
+   4 levels : 10 endpoint inputs
+   5 levels : 1 endpoint inputs
+   6 levels : 26 endpoint inputs
+   7 levels : 6 endpoint inputs
+worst path: 7 levels, ending at $flatten\u_bit_ctrl.$auto$ff.cc:337:slice$7865 (FDCE)
+path (end -> start):
+    LUT6:$flatten\u_bit_ctrl.$abc$40466$lut$aiger$o306
+    LUT3:$flatten\u_bit_ctrl.$abc$40466$lut$aiger40465$928
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[3].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[2].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[1].genblk1.carry4
+    CARRY4:$flatten\u_bit_ctrl.$auto$maccmap.cc:240:synth$6272.genblk1.slice[0].genblk1.carry4
+    LUT2:$flatten\u_bit_ctrl.$auto$abc_ops_reintegrate.cc:722:reintegrate$40489
+netlist: syn/out/i2c_master_top_netlist.v

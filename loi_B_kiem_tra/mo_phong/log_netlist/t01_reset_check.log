@@ -1,0 +1,12 @@
+SIMULATION: post-synthesis netlist (GATE_SIM)
+TEST = t01_reset_check   SEED = 1
+---- T01 reset_check ----
+---------------- I2C bus monitor timing summary ----------------
+  START=0 Sr=0 STOP=0 bytes=0 txn=0  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t01_reset_check : 20 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=0
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 1365000 (1ps)

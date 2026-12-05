@@ -1,0 +1,13 @@
+SIMULATION: RTL
+TEST = t18_glitch_filter   SEED = 1
+---- T18 glitch_filter ----
+  291 spikes injected during the transfers
+---------------- I2C bus monitor timing summary ----------------
+  START=0 Sr=0 STOP=0 bytes=0 txn=0  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t18_glitch_filter : 95 scoreboard checks, 0 scoreboard errors, 0 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=192
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 2011535000 (1ps)

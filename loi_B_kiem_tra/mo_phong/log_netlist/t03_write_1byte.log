@@ -1,0 +1,23 @@
+SIMULATION: post-synthesis netlist (GATE_SIM)
+TEST = t03_write_1byte   SEED = 1
+---- T03 write_1byte ----
+[303995000] MON TXN(Sm): S [50W+] 10+ 5a+ P  (len=2 Sr=0 stretch=0)
+---------------- I2C bus monitor timing summary ----------------
+  Mode Sm 100 kHz (limits UM10204 Rev.7 Table 11)
+    parameter           n     min (ns)     max (ns)   limit (ns)
+    T_SCL (f_SCL)      24      10120.0      10120.0      min 10000
+    tLOW               28       6020.0       6110.0      min 4700
+    tHIGH              27       4100.0       4100.0      min 4000
+    tHD;STA             1       6000.0       6000.0      min 4000
+    tSU;STO             1       6100.0       6100.0      min 4000
+    tHD;DAT(DUT)       15       2020.0       2110.0      max 3450
+    tSU;DAT            15       4000.0       4000.0      min 250
+    f_SCL measured = 98.814 .. 98.814 kHz (limit 100 kHz); DUT period = 1012 .. 1012 PCLK cycles
+  START=1 Sr=0 STOP=1 bytes=3 txn=1  timing_err=0 protocol_err=0
+-----------------------------------------------------------------
+==================================================================
+ TEST t03_write_1byte : 17 scoreboard checks, 0 scoreboard errors, 3 bus bytes compared
+ other checkers: monitor timing errors=0, monitor protocol errors=0, APB errors=0, assertion failures=0, AS11 low phases checked=28
+ TEST PASSED
+==================================================================
+D:/I2C_kiem_loi_B/ic12/tb/i2c_driver_tasks.sv:267: $finish called at 310555000 (1ps)
