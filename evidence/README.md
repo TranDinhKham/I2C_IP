@@ -7,6 +7,7 @@ Thư mục này chứa log, VCD, report Vivado và bitstream của các lượt 
 | `X016-final-20261205-150222-*` | Hồi quy cuối của lõi A bằng `sim/verify_x016.py`: 3 seed, board, probe, negative control, formal | 05/12/2026 |
 | `X016-xsim-20261205_150223-*` | Mô phỏng top Basys 3 bằng Vivado XSim (`sim/run_board_xsim.py`) | 05/12/2026 |
 | `C003-*` | Cài lỗi vào RTL (mutation) và đo timing độc lập từ VCD | 05/12/2026 |
+| `C011-*` | Testbench top chế độ thanh ghi `basys3_top_reg` (R1–R6) | 05/12/2026 |
 | `X009-*` | Build Vivado 2023.2: tổng hợp, place & route, timing, bitstream | 04/12/2026 |
 
 Mỗi lượt có một tệp `*-summary.json` liệt kê mọi lệnh đã chạy, mã thoát, kết quả và SHA-256 của mã nguồn lúc chạy. `*-runs.json` là bản tách riêng mục `runs` của summary, nội dung giống hệt.
@@ -66,6 +67,10 @@ Mỗi lượt có một tệp `*-summary.json` liệt kê mọi lệnh đã ch�
 | `basys3_top.bit` | Bitstream cho Basys 3 |
 | `basys3_top_routed.dcp`, `basys3_top_timesim.v`, `basys3_top_timesim.sdf` | Checkpoint sau route và netlist + SDF cho mô phỏng có trễ |
 | `summary.json` | Tổng hợp lượt build, có SHA-256 nguồn |
+
+## C011: top chế độ thanh ghi
+
+`C011-board-reg-20261205.log`: testbench `tb/tb_basys3_top_reg.sv` chạy trên Icarus Verilog 12.0 với nguồn của commit `13a7936`, cùng lệnh biên dịch như `sim/run_sim.bat reg` (`iverilog -g2012 -Wall -DI2C_ASSERT`, biên dịch không có cảnh báo). Kết quả `BOARD REG TEST PASSED (36 kiem tra)`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Testbench chỉ in tên từng ca R1–R6 và dòng tổng kết; từng phép kiểm nằm trong mã testbench.
 
 ## fig/
 

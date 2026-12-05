@@ -39,7 +39,7 @@ Mỗi bit SCL chia 4 quarter (QDIV = 100 MHz / 100 kHz / 4 = 250 chu kỳ): th�
 | Timing bus (UM10204 Standard-mode) | 11 thông số đạt: tLOW 5,00 µs, tHIGH 5,01 µs, chu kỳ SCL 10,01 µs, tSU;DAT 2,5 µs, tVD;DAT 2,5 µs… | [log seed 1](evidence/X016-final-20261205-150222-ip-seed-1.log), dòng `M1_TIMING`; đo độc lập từ VCD: [vcd-timing](evidence/C003-vcd-timing-20261205-150222.txt) |
 | Board Icarus (B1–B4) | 10 phép kiểm PASS | [log](evidence/X016-final-20261205-150222-board.log) |
 | Board Vivado XSim (debounce 10 ms) | 17 phép kiểm, 3 giao dịch PASS, SVA 0 | [summary](evidence/X016-xsim-20261205_150223-summary.json) |
-| Board chế độ thanh ghi, Icarus (R1–R6, top thứ hai `basys3_top_reg`) | 36 phép kiểm PASS, SVA 0: ghi 8 byte, đọc 8 byte có đúng 1 repeated START, NACK, phục hồi sau lỗi | `sim\run_sim.bat reg`; có trong `verify_x016.py` (thêm 05/12/2026, chưa có log trong `evidence/`) |
+| Board chế độ thanh ghi, Icarus (R1–R6, top thứ hai `basys3_top_reg`) | 36 phép kiểm PASS, SVA 0: ghi 8 byte, đọc 8 byte có đúng 1 repeated START, NACK, phục hồi sau lỗi | [log](evidence/C011-board-reg-20261205.log); chạy bằng `sim\run_sim.bat reg`, cũng có trong `verify_x016.py` |
 | Formal (Yosys k-induction) | 15 assertion A1–A15 chứng minh ở QDIV 1 và 2 | [q1](evidence/X016-final-20261205-150222-formal-q1.log), [q2](evidence/X016-final-20261205-150222-formal-q2.log) |
 | Negative control | 16 control cài lỗi, tất cả bị bắt đúng mục tiêu | [summary](evidence/X016-final-20261205-150222-summary.json) |
 | RTL cài lỗi (mutation) | 3 mutant một dòng đều bị bắt; lỗi "bỏ NACK byte ghi cuối" lọt testbench cũ, bị T21 bắt | [summary](evidence/C003-mutants-20261205-150321-summary.json) |

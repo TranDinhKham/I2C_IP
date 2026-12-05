@@ -1,0 +1,12 @@
+VCD info: dumpfile reg.vcd opened for output.
+R1: BTNL chot thanh ghi 0x10; BTNR ghi 8 byte A0..A7
+R2: SW15 = 1, BTNC doc 8 byte; SW[2:0] chon byte hien thi
+R3: SW15 = 0, BTNC ghi 1 byte 3C vao thanh ghi 0x10
+R4: dia chi 0x51 (khong co slave) -> LED15 sang
+R5: doc lai 8 byte tu 0x10 sau loi
+R6: nhan BTNU
+SVA: 0 lan vi pham assertion
+--------------------------------------------------
+BOARD REG TEST PASSED (36 kiem tra)
+--------------------------------------------------
+D:/I2C_IP_nop_lai/tb/tb_basys3_top_reg.sv:189: $finish called at 3455175000 (1ps)
