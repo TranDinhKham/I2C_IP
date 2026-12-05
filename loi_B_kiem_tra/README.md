@@ -15,12 +15,18 @@ Thư mục này chứa minh chứng nhóm **chạy lại** lõi B trên máy Ng�
 
 ## 2. Mô phỏng (Icarus 12)
 
-Tiêu chí PASS: log có dòng `TEST PASSED` và không có `TEST FAILED|ERROR|TIMEOUT`. Mã thoát không được dùng làm căn cứ.
+Tiêu chí PASS khác nhau theo loại bench. Mã thoát 0, hay việc không thấy chữ ERROR, đều không được dùng làm căn cứ duy nhất.
+
+- **Unit test, hồi quy T01–T19 (RTL và netlist), T15 thêm seed:** log có dòng `TEST PASSED`, chạy tới `$finish`, bộ đếm lỗi scoreboard bằng 0 và không có `TEST FAILED|ERROR|TIMEOUT`.
+- **8 bench tái hiện lỗi B08–B11 (`log_review/`):** các bench này của tác giả **không in** `TEST PASSED`. Mỗi bench quét nhiều offset thời gian, in trạng thái ở từng offset, rồi in dòng tổng kết số vi phạm. Một bench được tính đạt khi:
+  - chạy tới `$finish`;
+  - dòng tổng kết báo **0 vi phạm**, ví dụ `violating offsets: 0` hoặc `offsets with orphan/P2 violation: 0`. Với `tb_orphan`, mọi dòng `RESULT` đều có `orphan_cycles=0 P1_viol=0 P2_viol=0`;
+  - trạng thái in ra ở mọi offset đúng kỳ vọng ghi trong [mo_phong/review.txt](mo_phong/review.txt). Ví dụ: `tb_missed_start` 41/41 offset báo AL ngay và không kéo SDA; `tb_busy_enfall` 16/16 offset có BUSY = 0 và lệnh phát lại được nhận.
 
 | Hạng mục | Kết quả chạy lại | Tệp |
 |---|---|---|
 | 5 unit test (sync_filter, bit_ctrl, byte_ctrl, regs_apb, top) | 5/5 PASS; 43 / 148 / 40 / 199 / 25 phép kiểm | [mo_phong/unit.txt](mo_phong/unit.txt), [log](mo_phong/log_unit/) |
-| 8 bench tái hiện lỗi B08–B11 | 8/8 PASS | [mo_phong/review.txt](mo_phong/review.txt), [log](mo_phong/log_review/) |
+| 8 bench tái hiện lỗi B08–B11 | 8/8 đạt theo tiêu chí quét offset ở trên (0 vi phạm, trạng thái từng offset đúng kỳ vọng) | [mo_phong/review.txt](mo_phong/review.txt), [log](mo_phong/log_review/) |
 | Hồi quy T01–T19 trên RTL | 19/19 PASS; số phép kiểm và số byte khớp 19/19 với `05_results.md` của tác giả | [mo_phong/tom_tat_rtl.txt](mo_phong/tom_tat_rtl.txt), [log](mo_phong/log_rtl/) |
 | Hồi quy T01–T19 trên netlist Yosys | 19/19 PASS (T16: 147 phép kiểm, đúng ghi chú của tác giả) | [mo_phong/tom_tat_netlist.txt](mo_phong/tom_tat_netlist.txt), [log](mo_phong/log_netlist/) |
 | T15 thêm seed 7 (N = 500) và seed 12345 | xem mục 2.1 | [t15_seed7_N500.log](mo_phong/t15_seed7_N500.log), [t15_seed12345.log](mo_phong/t15_seed12345.log) |

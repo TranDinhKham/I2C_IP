@@ -514,12 +514,14 @@ Ví dụ đọc một byte từ EEPROM địa chỉ 0x50, ô nhớ 0x10:
 
 ### 7.3 Định thời bus
 
-Lõi dùng đơn vị thời gian `u = (PRER + 1)·T_clk`. Mỗi bit gồm:
+Lõi dùng đơn vị thời gian `u = (PRER + 1)·T_clk`. Mỗi bit gồm các pha danh định:
 
 - SCL thấp 3u: 1u giữ dữ liệu, 2u thiết lập dữ liệu;
 - SCL cao 2u, bắt đầu đếm khi bộ lọc đã thấy SCL lên mức cao. Nhờ vậy clock stretching được xử lý tự nhiên.
 
-Chu kỳ SCL đúng bằng `5(PRER + 1) + L + c` chu kỳ PCLK, với L = 10 (trễ đồng bộ và lọc) và c = 2 (trễ nạp lệnh). Bảng dưới lấy từ test T11 của lõi B, nhóm chạy lại ngày 05/12 ([bảng đo](../loi_B_kiem_tra/mo_phong/dinh_thoi_rtl.md)):
+Giá trị thực tế dài hơn danh định vài chu kỳ PCLK: `tLOW = 3u + c` và `tHIGH = 2u + L`.
+
+Giữa các bit liên tiếp trong cùng một lệnh, không có clock stretching, ở cấu hình PCLK 100 MHz và FILTER_LEN = 7, chu kỳ SCL bằng `5(PRER + 1) + L + c` chu kỳ PCLK, với L = 10 (trễ đồng bộ và lọc) và c = 2 (trễ nạp lệnh) ([đặc tả lõi B, mục 8.1](../loi_B/doc/01_spec.md)). T11 đo đúng 1012 chu kỳ ở PRER = 199 và 262 chu kỳ ở PRER = 49 ([log T11](../loi_B_kiem_tra/mo_phong/log_rtl/t11_speed_100k_400k.log)). Đẳng thức này không áp dụng khi slave kéo giãn clock hoặc khi master đang chờ lệnh tiếp theo từ phần mềm. Bảng dưới lấy từ test T11 của lõi B, nhóm chạy lại ngày 05/12 ([bảng đo](../loi_B_kiem_tra/mo_phong/dinh_thoi_rtl.md)):
 
 | Thông số | PRER = 199 (Sm) | Giới hạn UM10204 | PRER = 49 (Fm) | Giới hạn UM10204 |
 |---|---|---|---|---|
@@ -532,7 +534,7 @@ Chu kỳ SCL đúng bằng `5(PRER + 1) + L + c` chu kỳ PCLK, với L = 10 (tr
 | tSU;DAT | 4,00 µs | ≥ 0,25 | 1,00 µs | ≥ 0,1 |
 
 - Lõi B đạt Fast-mode. Lõi A không đạt (LIM-02, mục 8).
-- Biên tHIGH ở Sm chỉ 0,10 µs, còn 0,09 µs khi slave kéo giãn clock (T10/T15). Trên bus thật có thời gian sườn lên, nên tHIGH có thể xuống dưới 4,0 µs. Khi lên board nên dùng PRER = 249.
+- Biên tHIGH ở Sm chỉ 0,10 µs, còn 0,09 µs khi slave kéo giãn clock (T10/T15). Trên bus thật có thời gian sườn lên, nên tHIGH có thể xuống dưới 4,0 µs. Khi lên board, đặc tả và tính toán khuyến nghị PRER = 249. Giá trị này chưa được đo trên board trong đồ án.
 
 ### 7.4 BUSY, quyền sở hữu bus và mất phân xử
 
@@ -586,12 +588,13 @@ Lõi B được build bằng Vivado 2023.2, out-of-context cho xc7a35tcpg236-1, 
 |---|---|---|
 | LUT / FF | 261 / 135 | IP OOC 89 / 76 |
 | WNS / WHS ở 10 ns | +3,430 ns / +0,144 ns | top sau route +5,262 ns / +0,174 ns |
-| Fmax ước lượng | ≈ 152 MHz | IP OOC ≈ 215,8 MHz |
+| Fmax ước lượng | ≈ 152 MHz, sau route OOC | ≈ 215,8 MHz, IP sau synthesis OOC ([X009](../evidence/X009-ip_fmax.txt)) |
 | Đường chậm nhất | `u_bit_ctrl/tmr_q[1]` → `tmr_q[11]`, 5 mức logic | — |
 | Công suất | 0,070 W (tĩnh 0,068 W) | — |
 
 Cách đọc bảng:
 
+- Hai giá trị Fmax là ước lượng `1000/(10 − WNS)` ở hai giai đoạn khác nhau (lõi A sau synthesis, lõi B sau route), không phải tần số đo trên board, nên chỉ so sánh tương đối.
 - Số OOC có cảnh báo thiếu `HD.CLK_SRC`.
 - Các cổng APB chưa có ràng buộc vào/ra (28 cảnh báo TIMING-18), nên chỉ đường thanh ghi → thanh ghi được phân tích thật.
 - Lõi B dùng khoảng 2,9 lần số LUT của lõi A, chủ yếu cho khối thanh ghi APB, bộ lọc, phần phân xử và bộ đếm 18 bit. Cả hai lõi đều dùng dưới 1,3 % tài nguyên XC7A35T.
@@ -621,7 +624,7 @@ Các mục dưới được tìm ra trong lần kiểm tra chéo ngày 05/12/202
 |---|---|---|
 | R01 | Trong chuỗi START, lõi chỉ chờ SCL lên cao một lần rồi không kiểm lại. Nếu BUSY vừa bị xoá (do tắt EN hoặc reset) mà bus thật vẫn bận, lõi có thể kéo SDA khi SCL đang thấp, tự coi là đã sở hữu bus và gửi đè lên giao dịch khác | Chỉ xảy ra khi có nhiều master |
 | R02 | Phần cứng không chặn PRER nhỏ. Với PRER ≤ 2, mọi START đều báo mất phân xử; với PRER = 1–2, BUSY còn kẹt ở 1 sau STOP | Đặc tả đã giới hạn PRER ≥ 9; nên thêm kiểm tra tham số |
-| R03 | Hủy bằng EN = 0 (hoặc AL A5/A6) thả SCL ngay, có thể tạo xung SCL thấp chỉ 30 ns | Vi phạm tLOW; slave có thể đếm thêm một xung clock |
+| R03 | Hủy bằng EN = 0 (hoặc AL A5/A6) thả SCL ngay, có thể tạo xung SCL thấp chỉ 30 ns. Xung 30 ns có log cho trường hợp EN = 0; AL A5/A6 đi chung nhánh RTL thả SCL nhưng chưa đo riêng | Vi phạm tLOW; slave có thể đếm thêm một xung clock |
 | R05 | Biên tHIGH ở Sm 0,09–0,10 µs | Rủi ro khi lên bus thật (mục 7.3) |
 | — | Lệnh không hợp lệ bị bỏ qua mà không báo lỗi; PSLVERR luôn bằng 0 | Phần mềm phải tự kiểm tra tổ hợp lệnh |
 | — | Một số assertion chỉ chép lại phương trình RTL; coverage nguyên nhân mất phân xử do test tự khai | Độ phủ phân xử ở mức hệ thống còn mỏng |
