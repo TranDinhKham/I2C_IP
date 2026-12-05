@@ -8,7 +8,7 @@
 
 ## Tóm tắt
 
-Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place & route với WNS +5,262 ns và tạo được bitstream. Nhóm không có board nên chưa đo trên phần cứng thật. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
+Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place & route với WNS +5,262 ns và tạo được bitstream. Một top demo thứ hai dùng chế độ thanh ghi để ghi và đọc 8 byte, đã đạt mô phỏng mức board. Nhóm không có board nên chưa đo trên phần cứng thật. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
 
 **Từ khóa:** I2C, FPGA, Verilog, SystemVerilog, kiểm chứng, Basys 3
 
@@ -43,7 +43,7 @@ Nhóm **không có board Basys 3** để đo thực tế. Vì vậy mọi kết 
 
 | Công cụ | Dùng để |
 |---|---|
-| Icarus Verilog 12 | Chạy testbench lõi, testbench board và các probe |
+| Icarus Verilog 12 và 14 | Chạy testbench lõi, testbench board và các probe (lượt chạy lại cuối dùng bản 14.0) |
 | Yosys (YoWASP) | Ước lượng tổng hợp; chứng minh hình thức (k-induction) |
 | Vivado 2023.2 | Tổng hợp, place & route, timing, bitstream; mô phỏng mức board bằng XSim |
 | GTKWave, Python | Xem dạng sóng; vẽ hình và giải mã byte từ file VCD |
@@ -242,7 +242,21 @@ Quyết định ACK/NACK khi đọc nằm ở một dòng: `sda_oe_r <= ~last_by
 | LED13 / LED14 / LED15 | Busy / đã xong / lỗi NACK |
 | Pmod JA1 (chân J1) / JA2 (chân L2) | SCL / SDA, open-drain, bật pull-up nội của FPGA |
 
-Đọc nhiều byte và repeated START không có trong top demo; các chức năng đó được kiểm ở mức lõi (chương 4).
+Đọc nhiều byte và repeated START không có trong top này; các chức năng đó được kiểm ở mức lõi (chương 4) và được đưa lên board bằng top thứ hai ở mục 3.9.
+
+### 3.9 Top demo chế độ thanh ghi
+
+Với EEPROM thật, lệnh "ghi một byte" ở chế độ trực tiếp chỉ đặt con trỏ địa chỉ chứ không lưu dữ liệu, nên top một byte không demo được cảnh ghi rồi đọc lại. Top thứ hai `basys3_top_reg` luôn bật `use_reg` và dùng thêm hai nút. Top một byte giữ nguyên để làm mốc hồi quy và là top của bitstream ở chương 5.
+
+| Tín hiệu board | Vai trò |
+|---|---|
+| BTNL | Chốt địa chỉ thanh ghi = SW[7:0] |
+| BTNC | SW15 = 0: ghi 1 byte SW[7:0]. SW15 = 1: đọc 8 byte liên tiếp, có repeated START |
+| BTNR | Ghi 8 byte mẫu SW[7:0], SW[7:0]+1, …, +7 |
+| SW[2:0] | Chọn byte hiện trên LED[7:0] trong bộ đệm 8 byte đọc về |
+| LED12 | Bộ đệm hợp lệ (lần đọc gần nhất nhận đủ 8 byte, không NACK) |
+
+Khi ghi nhiều byte, top tạo byte thứ k bằng SW[7:0] + k và tăng k sau mỗi xung `wdata_taken` của lõi. Đây là cách dùng cơ chế bắt tay ở mục 3.1. Khi đọc, mỗi xung `rdata_valid` cất một byte vào bộ đệm.
 
 ## 4. Kiểm chứng
 
@@ -299,6 +313,7 @@ Bảng đầy đủ T1–T21 ở Phụ lục C. Bảng dưới gom theo chức n
 | Lõi, seed 1 / 42 / 2026 | **ALL TESTS PASSED**: 2067 / 2060 / 2054 phép kiểm | Mỗi seed: 21 nhóm test, 148 giao dịch |
 | Board, Icarus | BOARD TEST PASSED, 10 phép kiểm | Kịch bản B1–B4 |
 | Board, Vivado XSim | BOARD_XSIM_PASSED, 17 phép kiểm | 3 giao dịch, chống dội đúng 10 ms như bitstream |
+| Board chế độ thanh ghi, Icarus | BOARD REG TEST PASSED, 36 phép kiểm | Kịch bản R1–R6 |
 | Probe tham số | Đạt, 45 phép kiểm ở mỗi QDIV 250 / 2 / 1 | 9 giao dịch mỗi QDIV |
 | Probe clock stretching | Đạt, 240 phép kiểm | 24 ca: 8 vị trí giữ SCL × 3 QDIV |
 | Probe reset | Đạt, 10 phép kiểm | Reset ở các thời điểm chọn trước |
@@ -377,6 +392,19 @@ Bản Icarus rút ngắn bộ chống dội để chạy nhanh (10 phép kiểm)
 
 Hình 4.2 là sóng XSim mở lại từ kết quả mô phỏng đã lưu, không chạy lại. Mỗi lần nhấn btnC (có rung phím, chống dội 10 ms) tạo đúng một giao dịch, thấy được ở cụm xung SCL/SDA ngay sau đó. Giá trị `led` đọc như sau: bit 14 là cờ đã xong (0x4000); sau B2, LED[7:0] = 0x5A là byte đọc lại; sau B3, bit 15 bật (0xC05A) vì địa chỉ 0x51 bị NACK. Lần nhấn btnU (B4) nằm sát cuối thời gian mô phỏng nên không đọc rõ trong ảnh toàn cảnh này.
 
+Top chế độ thanh ghi (mục 3.9) có testbench Icarus riêng, nối EEPROM giả lập 0x54 và đếm START/STOP trên dây:
+
+| Ca | Thao tác | Kết quả quan sát |
+|---|---|---|
+| R1 | BTNL chốt thanh ghi 0x10, BTNR ghi 8 byte A0..A7 | EEPROM 0x10..0x17 = A0..A7, ô lân cận không đổi, 1 START / 1 STOP |
+| R2 | SW15 = 1, BTNC đọc 8 byte, gạt SW[2:0] từ 0 tới 7 | Đúng 1 repeated START (2 START / 1 STOP), master NACK byte cuối, LED hiện lần lượt A0..A7 |
+| R3 | SW15 = 0, BTNC ghi 1 byte 3C | Chỉ ô 0x10 đổi thành 3C |
+| R4 | Đọc từ địa chỉ 0x51 (không có slave) | LED15 sáng, bộ đệm bị đánh dấu không hợp lệ, bus về rảnh |
+| R5 | Đọc lại sau lỗi | Đọc đúng, byte 0 = 3C, byte 7 = A7 |
+| R6 | Nhấn BTNU | Mọi LED về 0 |
+
+Kết quả 36/36 phép kiểm đạt, SVA 0 vi phạm. Để chắc testbench này không đạt giả, nhóm thử cài hai lỗi vào top: bỏ phần tăng byte khi ghi nhiều byte, và cất mọi byte đọc vào cùng một ô. Testbench báo lỗi ở cả hai trường hợp (16 và 10 phép kiểm sai).
+
 ### 4.8 Dạng sóng tiêu biểu
 
 Các hình 4.3 đến 4.7 đều là ảnh chụp GTKWave mở trực tiếp file VCD của lượt hồi quy cuối (`evidence/X016-final-20261205-150222-ip-seed-1.vcd`), không vẽ lại. Mã trạng thái FSM: 0 IDLE, 1 START, 2 ADDR, 3 ADDR_ACK, 4 WRITE, 5 WRITE_ACK, 6 READ, 7 READ_ACK, 8 STOP, 9 RESTART.
@@ -414,6 +442,8 @@ Vivado 2023.2, chip xc7a35tcpg236-1 (Basys 3), clock 100 MHz:
 
 Lõi rất nhỏ: dưới 0,5 % tài nguyên XC7A35T. Bảng hierarchy trong Vivado (hình 5.1) cho thấy bên trong top, lõi `u_i2c` chỉ còn 73 LUT / 58 FF và bộ chống dội `u_db_start` chiếm 20 LUT / 24 FF. Lõi trong top nhỏ hơn lõi đứng riêng (89 / 76) vì top cố định `nbytes = 1`, `use_reg = 0`, nên công cụ lược bỏ phần đếm nhiều byte, byte thanh ghi và repeated START. Yosys (công cụ mã nguồn mở) cho 131 LUT / 76 FF với lõi, khác Vivado do thuật toán ánh xạ khác nhau; báo cáo lấy số Vivado làm chính.
 
+Top chế độ thanh ghi (mục 3.9) mới được ước lượng bằng Yosys: **269 LUT / 231 FF**, so với 118 LUT / 85 FF của top một byte cũng theo Yosys. Phần tăng chủ yếu do hai bộ chống dội mới (mỗi bộ có bộ đếm 20 bit) và bộ đệm 8 byte; ngoài ra lõi trong top này giữ lại phần đếm nhiều byte, byte thanh ghi và repeated START, là những phần công cụ lược bỏ ở top một byte. Top này chưa được build bằng Vivado.
+
 ![Hình 5.1. Utilization của top sau place & route (Vivado, theo hierarchy): 93 LUT, 85 FF, 37 IOB, 1 BUFGCTRL](hinh/vivado_util.png)
 
 ### 5.2 Timing
@@ -433,7 +463,7 @@ WNS dương nghĩa là đường chậm nhất vẫn còn dư 5,262 ns trong chu
 
 ### 5.3 Bitstream
 
-Vivado hoàn tất place & route và tạo được bitstream `basys3_top.bit` cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7.
+Vivado hoàn tất place & route và tạo được bitstream `basys3_top.bit` cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7. Top chế độ thanh ghi chưa có bitstream; lệnh build là `vivado -mode batch -source fpga/build.tcl -tclargs reg`.
 
 ![Hình 5.3. Checkpoint đã route mở trong Vivado: cây netlist (basys3_top gồm u_db_start và u_i2c) và Device view của XC7A35T; phần logic dùng chỉ chiếm vài ô nhỏ](hinh/vivado_device.png)
 
@@ -486,7 +516,7 @@ Nhóm đã thiết kế lõi IP I2C Master bằng Verilog, hỗ trợ START/STOP
 - 11 thông số thời gian Standard-mode đo trên dây, tất cả đạt;
 - 15 assertion, 0 vi phạm, và được chứng minh hình thức ở QDIV nhỏ;
 - thử cài lỗi, trong đó một lỗi lọt testbench cũ đã dẫn tới việc bổ sung T21;
-- mô phỏng mức board bằng Icarus và Vivado XSim.
+- mô phỏng mức board bằng Icarus và Vivado XSim, gồm cả top chế độ thanh ghi ghi/đọc 8 byte.
 
 Trên FPGA, lõi chỉ dùng 89 LUT / 76 FF; top Basys 3 đạt timing 100 MHz sau place & route (WNS +5,262 ns) và tạo được bitstream. Lõi B của Trần Đình Khâm bổ sung hướng APB3, Fast-mode và phát hiện mất phân xử.
 
@@ -497,26 +527,26 @@ Trên FPGA, lõi chỉ dùng 89 LUT / 76 FF; top Basys 3 đạt timing 100 MHz s
 - Lõi A không đạt Fast-mode, không hỗ trợ nhiều master, địa chỉ 10 bit hay giao tiếp bus hệ thống (APB/AXI).
 - Formal chỉ ở QDIV 1 và 2, chỉ thuộc tính an toàn. Mô phỏng chỉ chạy các tham số QDIV 250/2/1.
 - Thời gian bus được đo với dây lý tưởng, chưa tính thời gian sườn lên và điện dung.
-- Top demo chỉ giao dịch một byte.
+- Top một byte đã có bitstream; top chế độ thanh ghi mới qua mô phỏng và ước lượng Yosys, chưa build Vivado.
 
 ### 7.3 Hướng phát triển
 
 - Nạp bitstream và đo bằng logic analyzer khi có board; chạy mô phỏng SDF sau route.
 - Thêm timeout cho SCL và chuỗi khôi phục bus (9 xung clock).
 - Cho tỉ lệ SCL thấp/cao lệch (ví dụ 60/40) để đạt Fast-mode, rồi gắn thêm giao tiếp APB như lõi B.
-- Demo đọc/ghi EEPROM nhiều byte trên board.
+- Build Vivado cho top chế độ thanh ghi, rồi demo đọc/ghi EEPROM nhiều byte trên board.
 
 ## 8. Phụ lục
 
 ### Phụ lục A. Vị trí mã nguồn và minh chứng
 
-Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án.
+Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án; bảng giải thích từng mã nằm trong `README.md`.
 
 | Nội dung | Đường dẫn trong gói nộp |
 |---|---|
 | RTL lõi A | `rtl/i2c_master.v`; assertion `rtl/i2c_master_sva.sv` |
-| Testbench lõi, board | `tb/tb_i2c_master.sv`, `tb/i2c_slave_model.sv`, `tb/tb_basys3_top.sv` |
-| Top FPGA, ràng buộc | `fpga/basys3_top.v`, `fpga/debounce.v`, `fpga/basys3.xdc`, `fpga/build.tcl` |
+| Testbench lõi, board | `tb/tb_i2c_master.sv`, `tb/i2c_slave_model.sv`, `tb/tb_basys3_top.sv`, `tb/tb_basys3_top_reg.sv` |
+| Top FPGA, ràng buộc | `fpga/basys3_top.v`, `fpga/basys3_top_reg.v`, `fpga/debounce.v`, `fpga/basys3.xdc`, `fpga/basys3_reg.xdc`, `fpga/build.tcl` |
 | Formal | `formal/i2c_formal.ys` |
 | Đặc tả, tài liệu chi tiết | `doc/spec.md`, `doc/sva.md`, `doc/hinh_dang_song_va_anh_xa_test.md` |
 | Log hồi quy cuối (3 seed, board, probe, formal) | `evidence/X016-final-20261205-150222-*` |
@@ -534,12 +564,14 @@ Chạy tại thư mục gốc gói:
 py -I sim/verify_x016.py                     # hồi quy đầy đủ: 3 seed, board, probe, cài lỗi, formal (10–15 phút tuỳ máy)
 py -I sim/run_board_xsim.py --task-id X016   # mô phỏng board bằng Vivado XSim
 .\sim\run_sim.bat ip                         # chạy nhanh testbench lõi, seed mặc định
+.\sim\run_sim.bat reg                        # chạy testbench top chế độ thanh ghi
 yowasp-yosys -s formal/i2c_formal.ys         # chứng minh hình thức
+vivado -mode batch -source fpga/build.tcl -tclargs reg   # build top chế độ thanh ghi
 py doc/ve_hinh_bao_cao.py                    # vẽ lại hình của báo cáo
 py doc/xuat_latex.py                         # xuất PDF báo cáo bằng XeLaTeX
 ```
 
-Lượt chạy đạt khi log có `ALL TESTS PASSED` / `BOARD TEST PASSED` / `BOARD_XSIM_PASSED`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/FAILED là kết quả chủ ý.
+Lượt chạy đạt khi log có `ALL TESTS PASSED` / `BOARD TEST PASSED` / `BOARD REG TEST PASSED` / `BOARD_XSIM_PASSED`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/FAILED là kết quả chủ ý.
 
 ### Phụ lục C. Danh sách test T1–T21
 

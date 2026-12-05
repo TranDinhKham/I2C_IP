@@ -72,7 +72,7 @@
 {\noindent\Large\bfseries Tóm tắt\par}
 \vspace{18pt}
 \addcontentsline{toc}{section}{Tóm tắt}
-Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/\allowbreak{}NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place \& route với WNS +5,262 ns và tạo được bitstream. Nhóm không có board nên chưa đo trên phần cứng thật. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
+Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/\allowbreak{}NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place \& route với WNS +5,262 ns và tạo được bitstream. Một top demo thứ hai dùng chế độ thanh ghi để ghi và đọc 8 byte, đã đạt mô phỏng mức board. Nhóm không có board nên chưa đo trên phần cứng thật. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
 
 \vspace{12pt}
 \noindent\textit{Từ khóa: I2C, FPGA, Verilog, SystemVerilog, kiểm chứng, Basys 3}
@@ -118,14 +118,14 @@ Như vậy lõi A tự nó đã phủ đủ phạm vi đề tài. Lõi B là ph�
 Nhóm \textbf{không có board Basys 3} để đo thực tế. Vì vậy mọi kết quả trong báo cáo đến từ mô phỏng, chứng minh hình thức và báo cáo của công cụ tổng hợp. Vivado được dùng cho hai việc: (1) tổng hợp, place \& route, kiểm tra timing và tạo bitstream; (2) mô phỏng top Basys 3 ở mức chân bằng XSim, thay cho việc bấm nút và nhìn LED trên board thật. Báo cáo không khẳng định thiết kế đã chạy trên phần cứng.
 
 {\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.308\linewidth}|>{\raggedright\arraybackslash}p{0.628\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.318\linewidth}|>{\raggedright\arraybackslash}p{0.618\linewidth}|}
 \hline
 \textbf{Công cụ} & \textbf{Dùng để} \\ \hline
 \endfirsthead
 \hline
 \textbf{Công cụ} & \textbf{Dùng để} \\ \hline
 \endhead
-Icarus Verilog 12 & Chạy testbench lõi, testbench board và các probe \\ \hline
+Icarus Verilog 12 và 14 & Chạy testbench lõi, testbench board và các probe (lượt chạy lại cuối dùng bản 14.0) \\ \hline
 Yosys (YoWASP) & Ước lượng tổng hợp; chứng minh hình thức (k-induction) \\ \hline
 Vivado 2023.2 & Tổng hợp, place \& route, timing, bitstream; mô phỏng mức board bằng XSim \\ \hline
 GTKWave, Python & Xem dạng sóng; vẽ hình và giải mã byte từ file VCD \\ \hline
@@ -408,7 +408,28 @@ LED13 /\allowbreak{} LED14 /\allowbreak{} LED15 & Busy /\allowbreak{} đã xong 
 Pmod JA1 (chân J1) /\allowbreak{} JA2 (chân L2) & SCL /\allowbreak{} SDA, open-drain, bật pull-up nội của FPGA \\ \hline
 \end{longtable}}
 
-Đọc nhiều byte và repeated START không có trong top demo; các chức năng đó được kiểm ở mức lõi (chương 4).
+Đọc nhiều byte và repeated START không có trong top này; các chức năng đó được kiểm ở mức lõi (chương 4) và được đưa lên board bằng top thứ hai ở mục 3.9.
+
+\subsection{Top demo chế độ thanh ghi}
+
+Với EEPROM thật, lệnh "ghi một byte" ở chế độ trực tiếp chỉ đặt con trỏ địa chỉ chứ không lưu dữ liệu, nên top một byte không demo được cảnh ghi rồi đọc lại. Top thứ hai \texttt{basys3\_\allowbreak{}top\_\allowbreak{}reg} luôn bật \texttt{use\_\allowbreak{}reg} và dùng thêm hai nút. Top một byte giữ nguyên để làm mốc hồi quy và là top của bitstream ở chương 5.
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.266\linewidth}|>{\raggedright\arraybackslash}p{0.670\linewidth}|}
+\hline
+\textbf{Tín hiệu board} & \textbf{Vai trò} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tín hiệu board} & \textbf{Vai trò} \\ \hline
+\endhead
+BTNL & Chốt địa chỉ thanh ghi = SW[7:0] \\ \hline
+BTNC & SW15 = 0: ghi 1 byte SW[7:0]. SW15 = 1: đọc 8 byte liên tiếp, có repeated START \\ \hline
+BTNR & Ghi 8 byte mẫu SW[7:0], SW[7:0]+1, …, +7 \\ \hline
+SW[2:0] & Chọn byte hiện trên LED[7:0] trong bộ đệm 8 byte đọc về \\ \hline
+LED12 & Bộ đệm hợp lệ (lần đọc gần nhất nhận đủ 8 byte, không NACK) \\ \hline
+\end{longtable}}
+
+Khi ghi nhiều byte, top tạo byte thứ k bằng SW[7:0] + k và tăng k sau mỗi xung \texttt{wdata\_\allowbreak{}taken} của lõi. Đây là cách dùng cơ chế bắt tay ở mục 3.1. Khi đọc, mỗi xung \texttt{rdata\_\allowbreak{}valid} cất một byte vào bộ đệm.
 
 \section{Kiểm chứng}
 
@@ -481,7 +502,7 @@ Reset giữa giao dịch & T7 \\ \hline
 \subsection{Kết quả mô phỏng}
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.238\linewidth}|>{\raggedright\arraybackslash}p{0.349\linewidth}|>{\raggedright\arraybackslash}p{0.337\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.259\linewidth}|>{\raggedright\arraybackslash}p{0.340\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}
 \hline
 \textbf{Lượt chạy} & \textbf{Kết quả} & \textbf{Đơn vị đếm} \\ \hline
 \endfirsthead
@@ -491,6 +512,7 @@ Reset giữa giao dịch & T7 \\ \hline
 Lõi, seed 1 /\allowbreak{} 42 /\allowbreak{} 2026 & \textbf{ALL TESTS PASSED}: 2067 /\allowbreak{} 2060 /\allowbreak{} 2054 phép kiểm & Mỗi seed: 21 nhóm test, 148 giao dịch \\ \hline
 Board, Icarus & BOARD TEST PASSED, 10 phép kiểm & Kịch bản B1–B4 \\ \hline
 Board, Vivado XSim & BOARD\_XSIM\_PASSED, 17 phép kiểm & 3 giao dịch, chống dội đúng 10 ms như bitstream \\ \hline
+Board chế độ thanh ghi, Icarus & BOARD REG TEST PASSED, 36 phép kiểm & Kịch bản R1–R6 \\ \hline
 Probe tham số & Đạt, 45 phép kiểm ở mỗi QDIV 250 /\allowbreak{} 2 /\allowbreak{} 1 & 9 giao dịch mỗi QDIV \\ \hline
 Probe clock stretching & Đạt, 240 phép kiểm & 24 ca: 8 vị trí giữ SCL × 3 QDIV \\ \hline
 Probe reset & Đạt, 10 phép kiểm & Reset ở các thời điểm chọn trước \\ \hline
@@ -578,6 +600,26 @@ Bản Icarus rút ngắn bộ chống dội để chạy nhanh (10 phép kiểm)
 
 Hình 4.2 là sóng XSim mở lại từ kết quả mô phỏng đã lưu, không chạy lại. Mỗi lần nhấn btnC (có rung phím, chống dội 10 ms) tạo đúng một giao dịch, thấy được ở cụm xung SCL/\allowbreak{}SDA ngay sau đó. Giá trị \texttt{led} đọc như sau: bit 14 là cờ đã xong (0x4000); sau B2, LED[7:0] = 0x5A là byte đọc lại; sau B3, bit 15 bật (0xC05A) vì địa chỉ 0x51 bị NACK. Lần nhấn btnU (B4) nằm sát cuối thời gian mô phỏng nên không đọc rõ trong ảnh toàn cảnh này.
 
+Top chế độ thanh ghi (mục 3.9) có testbench Icarus riêng, nối EEPROM giả lập 0x54 và đếm START/\allowbreak{}STOP trên dây:
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.089\linewidth}|>{\raggedright\arraybackslash}p{0.359\linewidth}|>{\raggedright\arraybackslash}p{0.476\linewidth}|}
+\hline
+\textbf{Ca} & \textbf{Thao tác} & \textbf{Kết quả quan sát} \\ \hline
+\endfirsthead
+\hline
+\textbf{Ca} & \textbf{Thao tác} & \textbf{Kết quả quan sát} \\ \hline
+\endhead
+R1 & BTNL chốt thanh ghi 0x10, BTNR ghi 8 byte A0..A7 & EEPROM 0x10..0x17 = A0..A7, ô lân cận không đổi, 1 START /\allowbreak{} 1 STOP \\ \hline
+R2 & SW15 = 1, BTNC đọc 8 byte, gạt SW[2:0] từ 0 tới 7 & Đúng 1 repeated START (2 START /\allowbreak{} 1 STOP), master NACK byte cuối, LED hiện lần lượt A0..A7 \\ \hline
+R3 & SW15 = 0, BTNC ghi 1 byte 3C & Chỉ ô 0x10 đổi thành 3C \\ \hline
+R4 & Đọc từ địa chỉ 0x51 (không có slave) & LED15 sáng, bộ đệm bị đánh dấu không hợp lệ, bus về rảnh \\ \hline
+R5 & Đọc lại sau lỗi & Đọc đúng, byte 0 = 3C, byte 7 = A7 \\ \hline
+R6 & Nhấn BTNU & Mọi LED về 0 \\ \hline
+\end{longtable}}
+
+Kết quả 36/\allowbreak{}36 phép kiểm đạt, SVA 0 vi phạm. Để chắc testbench này không đạt giả, nhóm thử cài hai lỗi vào top: bỏ phần tăng byte khi ghi nhiều byte, và cất mọi byte đọc vào cùng một ô. Testbench báo lỗi ở cả hai trường hợp (16 và 10 phép kiểm sai).
+
 \subsection{Dạng sóng tiêu biểu}
 
 Các hình 4.3 đến 4.7 đều là ảnh chụp GTKWave mở trực tiếp file VCD của lượt hồi quy cuối (\texttt{evidence/\allowbreak{}X016-final-20261205-150222-ip-seed-1.\allowbreak{}vcd}), không vẽ lại. Mã trạng thái FSM: 0 IDLE, 1 START, 2 ADDR, 3 ADDR\_ACK, 4 WRITE, 5 WRITE\_ACK, 6 READ, 7 READ\_ACK, 8 STOP, 9 RESTART.
@@ -642,6 +684,8 @@ Top \texttt{basys3\_\allowbreak{}top} (sau place \& route) & \textbf{93} & \text
 
 Lõi rất nhỏ: dưới 0,5 \% tài nguyên XC7A35T. Bảng hierarchy trong Vivado (hình 5.1) cho thấy bên trong top, lõi \texttt{u\_\allowbreak{}i2c} chỉ còn 73 LUT /\allowbreak{} 58 FF và bộ chống dội \texttt{u\_\allowbreak{}db\_\allowbreak{}start} chiếm 20 LUT /\allowbreak{} 24 FF. Lõi trong top nhỏ hơn lõi đứng riêng (89 /\allowbreak{} 76) vì top cố định \texttt{nbytes =\allowbreak{} 1}, \texttt{use\_\allowbreak{}reg =\allowbreak{} 0}, nên công cụ lược bỏ phần đếm nhiều byte, byte thanh ghi và repeated START. Yosys (công cụ mã nguồn mở) cho 131 LUT /\allowbreak{} 76 FF với lõi, khác Vivado do thuật toán ánh xạ khác nhau; báo cáo lấy số Vivado làm chính.
 
+Top chế độ thanh ghi (mục 3.9) mới được ước lượng bằng Yosys: \textbf{269 LUT /\allowbreak{} 231 FF}, so với 118 LUT /\allowbreak{} 85 FF của top một byte cũng theo Yosys. Phần tăng chủ yếu do hai bộ chống dội mới (mỗi bộ có bộ đếm 20 bit) và bộ đệm 8 byte; ngoài ra lõi trong top này giữ lại phần đếm nhiều byte, byte thanh ghi và repeated START, là những phần công cụ lược bỏ ở top một byte. Top này chưa được build bằng Vivado.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../hinh/vivado_util.png}
@@ -676,7 +720,7 @@ WNS dương nghĩa là đường chậm nhất vẫn còn dư 5,262 ns trong chu
 
 \subsection{Bitstream}
 
-Vivado hoàn tất place \& route và tạo được bitstream \texttt{basys3\_\allowbreak{}top.\allowbreak{}bit} cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7.
+Vivado hoàn tất place \& route và tạo được bitstream \texttt{basys3\_\allowbreak{}top.\allowbreak{}bit} cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7. Top chế độ thanh ghi chưa có bitstream; lệnh build là \texttt{vivado -mode batch -source fpga/\allowbreak{}build.\allowbreak{}tcl -tclargs reg}.
 
 \begin{figure}[H]
 \centering
@@ -750,7 +794,7 @@ Nhóm đã thiết kế lõi IP I2C Master bằng Verilog, hỗ trợ START/\all
 \item 11 thông số thời gian Standard-mode đo trên dây, tất cả đạt;
 \item 15 assertion, 0 vi phạm, và được chứng minh hình thức ở QDIV nhỏ;
 \item thử cài lỗi, trong đó một lỗi lọt testbench cũ đã dẫn tới việc bổ sung T21;
-\item mô phỏng mức board bằng Icarus và Vivado XSim.
+\item mô phỏng mức board bằng Icarus và Vivado XSim, gồm cả top chế độ thanh ghi ghi/\allowbreak{}đọc 8 byte.
 \end{itemize}
 
 Trên FPGA, lõi chỉ dùng 89 LUT /\allowbreak{} 76 FF; top Basys 3 đạt timing 100 MHz sau place \& route (WNS +5,262 ns) và tạo được bitstream. Lõi B của Trần Đình Khâm bổ sung hướng APB3, Fast-mode và phát hiện mất phân xử.
@@ -763,7 +807,7 @@ Trên FPGA, lõi chỉ dùng 89 LUT /\allowbreak{} 76 FF; top Basys 3 đạt tim
 \item Lõi A không đạt Fast-mode, không hỗ trợ nhiều master, địa chỉ 10 bit hay giao tiếp bus hệ thống (APB/\allowbreak{}AXI).
 \item Formal chỉ ở QDIV 1 và 2, chỉ thuộc tính an toàn. Mô phỏng chỉ chạy các tham số QDIV 250/\allowbreak{}2/\allowbreak{}1.
 \item Thời gian bus được đo với dây lý tưởng, chưa tính thời gian sườn lên và điện dung.
-\item Top demo chỉ giao dịch một byte.
+\item Top một byte đã có bitstream; top chế độ thanh ghi mới qua mô phỏng và ước lượng Yosys, chưa build Vivado.
 \end{itemize}
 
 \subsection{Hướng phát triển}
@@ -772,7 +816,7 @@ Trên FPGA, lõi chỉ dùng 89 LUT /\allowbreak{} 76 FF; top Basys 3 đạt tim
 \item Nạp bitstream và đo bằng logic analyzer khi có board; chạy mô phỏng SDF sau route.
 \item Thêm timeout cho SCL và chuỗi khôi phục bus (9 xung clock).
 \item Cho tỉ lệ SCL thấp/\allowbreak{}cao lệch (ví dụ 60/\allowbreak{}40) để đạt Fast-mode, rồi gắn thêm giao tiếp APB như lõi B.
-\item Demo đọc/\allowbreak{}ghi EEPROM nhiều byte trên board.
+\item Build Vivado cho top chế độ thanh ghi, rồi demo đọc/\allowbreak{}ghi EEPROM nhiều byte trên board.
 \end{itemize}
 
 \section{Phụ lục}
@@ -780,10 +824,10 @@ Trên FPGA, lõi chỉ dùng 89 LUT /\allowbreak{} 76 FF; top Basys 3 đạt tim
 \subsection*{Phụ lục A. Vị trí mã nguồn và minh chứng}
 \addcontentsline{toc}{subsection}{Phụ lục A. Vị trí mã nguồn và minh chứng}
 
-Các tiền tố như \texttt{X016}, \texttt{X009}, \texttt{C003} trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án.
+Các tiền tố như \texttt{X016}, \texttt{X009}, \texttt{C003} trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án; bảng giải thích từng mã nằm trong \texttt{README.\allowbreak{}md}.
 
 {\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.424\linewidth}|>{\raggedright\arraybackslash}p{0.512\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.377\linewidth}|>{\raggedright\arraybackslash}p{0.559\linewidth}|}
 \hline
 \textbf{Nội dung} & \textbf{Đường dẫn trong gói nộp} \\ \hline
 \endfirsthead
@@ -791,8 +835,8 @@ Các tiền tố như \texttt{X016}, \texttt{X009}, \texttt{C003} trong tên t�
 \textbf{Nội dung} & \textbf{Đường dẫn trong gói nộp} \\ \hline
 \endhead
 RTL lõi A & \texttt{rtl/\allowbreak{}i2c\_\allowbreak{}master.\allowbreak{}v}; assertion \texttt{rtl/\allowbreak{}i2c\_\allowbreak{}master\_\allowbreak{}sva.\allowbreak{}sv} \\ \hline
-Testbench lõi, board & \texttt{tb/\allowbreak{}tb\_\allowbreak{}i2c\_\allowbreak{}master.\allowbreak{}sv}, \texttt{tb/\allowbreak{}i2c\_\allowbreak{}slave\_\allowbreak{}model.\allowbreak{}sv}, \texttt{tb/\allowbreak{}tb\_\allowbreak{}basys3\_\allowbreak{}top.\allowbreak{}sv} \\ \hline
-Top FPGA, ràng buộc & \texttt{fpga/\allowbreak{}basys3\_\allowbreak{}top.\allowbreak{}v}, \texttt{fpga/\allowbreak{}debounce.\allowbreak{}v}, \texttt{fpga/\allowbreak{}basys3.\allowbreak{}xdc}, \texttt{fpga/\allowbreak{}build.\allowbreak{}tcl} \\ \hline
+Testbench lõi, board & \texttt{tb/\allowbreak{}tb\_\allowbreak{}i2c\_\allowbreak{}master.\allowbreak{}sv}, \texttt{tb/\allowbreak{}i2c\_\allowbreak{}slave\_\allowbreak{}model.\allowbreak{}sv}, \texttt{tb/\allowbreak{}tb\_\allowbreak{}basys3\_\allowbreak{}top.\allowbreak{}sv}, \texttt{tb/\allowbreak{}tb\_\allowbreak{}basys3\_\allowbreak{}top\_\allowbreak{}reg.\allowbreak{}sv} \\ \hline
+Top FPGA, ràng buộc & \texttt{fpga/\allowbreak{}basys3\_\allowbreak{}top.\allowbreak{}v}, \texttt{fpga/\allowbreak{}basys3\_\allowbreak{}top\_\allowbreak{}reg.\allowbreak{}v}, \texttt{fpga/\allowbreak{}debounce.\allowbreak{}v}, \texttt{fpga/\allowbreak{}basys3.\allowbreak{}xdc}, \texttt{fpga/\allowbreak{}basys3\_\allowbreak{}reg.\allowbreak{}xdc}, \texttt{fpga/\allowbreak{}build.\allowbreak{}tcl} \\ \hline
 Formal & \texttt{formal/\allowbreak{}i2c\_\allowbreak{}formal.\allowbreak{}ys} \\ \hline
 Đặc tả, tài liệu chi tiết & \texttt{doc/\allowbreak{}spec.\allowbreak{}md}, \texttt{doc/\allowbreak{}sva.\allowbreak{}md}, \texttt{doc/\allowbreak{}hinh\_\allowbreak{}dang\_\allowbreak{}song\_\allowbreak{}va\_\allowbreak{}anh\_\allowbreak{}xa\_\allowbreak{}test.\allowbreak{}md} \\ \hline
 Log hồi quy cuối (3 seed, board, probe, formal) & \texttt{evidence/\allowbreak{}X016-final-20261205-150222-*} \\ \hline
@@ -808,9 +852,9 @@ Lõi B và minh chứng chạy lại & \texttt{loi\_\allowbreak{}B/\allowbreak{}
 
 Chạy tại thư mục gốc gói:
 
-\begin{khungcode}py\ -I\ sim/verify\_x016.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ hồi\ quy\ đầy\ đủ:\ 3\ seed,\ board,\ probe,\ cài\ lỗi,\ formal\ (10–15\ phút\ tuỳ\ máy)\par py\ -I\ sim/run\_board\_xsim.py\ --task-id\ X016\ \ \ \#\ mô\ phỏng\ board\ bằng\ Vivado\ XSim\par .\textbackslash{}sim\textbackslash{}run\_sim.bat\ ip\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ chạy\ nhanh\ testbench\ lõi,\ seed\ mặc\ định\par yowasp-yosys\ -s\ formal/i2c\_formal.ys\ \ \ \ \ \ \ \ \ \#\ chứng\ minh\ hình\ thức\par py\ doc/ve\_hinh\_bao\_cao.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ vẽ\ lại\ hình\ của\ báo\ cáo\par py\ doc/xuat\_latex.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ xuất\ PDF\ báo\ cáo\ bằng\ XeLaTeX\end{khungcode}
+\begin{khungcode}py\ -I\ sim/verify\_x016.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ hồi\ quy\ đầy\ đủ:\ 3\ seed,\ board,\ probe,\ cài\ lỗi,\ formal\ (10–15\ phút\ tuỳ\ máy)\par py\ -I\ sim/run\_board\_xsim.py\ --task-id\ X016\ \ \ \#\ mô\ phỏng\ board\ bằng\ Vivado\ XSim\par .\textbackslash{}sim\textbackslash{}run\_sim.bat\ ip\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ chạy\ nhanh\ testbench\ lõi,\ seed\ mặc\ định\par .\textbackslash{}sim\textbackslash{}run\_sim.bat\ reg\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ chạy\ testbench\ top\ chế\ độ\ thanh\ ghi\par yowasp-yosys\ -s\ formal/i2c\_formal.ys\ \ \ \ \ \ \ \ \ \#\ chứng\ minh\ hình\ thức\par vivado\ -mode\ batch\ -source\ fpga/build.tcl\ -tclargs\ reg\ \ \ \#\ build\ top\ chế\ độ\ thanh\ ghi\par py\ doc/ve\_hinh\_bao\_cao.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ vẽ\ lại\ hình\ của\ báo\ cáo\par py\ doc/xuat\_latex.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ xuất\ PDF\ báo\ cáo\ bằng\ XeLaTeX\end{khungcode}
 
-Lượt chạy đạt khi log có \texttt{ALL TESTS PASSED} /\allowbreak{} \texttt{BOARD TEST PASSED} /\allowbreak{} \texttt{BOARD\_\allowbreak{}XSIM\_\allowbreak{}PASSED}, SVA 0 vi phạm, không có dòng ERROR/\allowbreak{}FAILED/\allowbreak{}TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/\allowbreak{}FAILED là kết quả chủ ý.
+Lượt chạy đạt khi log có \texttt{ALL TESTS PASSED} /\allowbreak{} \texttt{BOARD TEST PASSED} /\allowbreak{} \texttt{BOARD REG TEST PASSED} /\allowbreak{} \texttt{BOARD\_\allowbreak{}XSIM\_\allowbreak{}PASSED}, SVA 0 vi phạm, không có dòng ERROR/\allowbreak{}FAILED/\allowbreak{}TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/\allowbreak{}FAILED là kết quả chủ ý.
 
 \subsection*{Phụ lục C. Danh sách test T1–T21}
 \addcontentsline{toc}{subsection}{Phụ lục C. Danh sách test T1–T21}
