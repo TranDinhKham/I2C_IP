@@ -1,1 +1,0 @@
-Yosys 0.71+185 (git sha1 0511be530, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)

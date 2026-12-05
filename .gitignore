@@ -1,6 +1,5 @@
-﻿sim/out/
-sim/review_scratch/
-syn/out/*.json
+# Simulation / synthesis outputs (regenerate with sim/run.sh, syn/run_syn.sh)
+sim/out/
+syn/out/
 *.vcd
-*.fst
-*.log
+*.vvp

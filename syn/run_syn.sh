@@ -1,25 +1,13 @@
 #!/usr/bin/env bash
-# ============================================================================
-# Logic synthesis with Yosys (synth_xilinx, 7-series) - Vivado not available.
-#   syn/run_syn.sh
-# Outputs: syn/reports/*.txt, syn/out/i2c_master_top_netlist.v, syn/out/yosys.log
-# Fmax: Yosys has no timing analysis for 7-series devices; the number of
-# logic levels of the mapped netlist is reported instead (syn/logic_levels.py).
-# ============================================================================
-set -eu
+# Synthesize i2c_master with Yosys for Xilinx 7-series and print resource usage.
+#   syn/run_syn.sh            -> syn/out/stat.txt
+set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 OSS="${OSS:-$ROOT/../tools/oss-cad-suite}"
-export PATH="$OSS/bin:$OSS/lib:$PATH"
-cd "$ROOT"
-mkdir -p syn/reports syn/out
-yosys -V | tee syn/reports/tool_version.txt
-yosys -l syn/out/yosys.log -s syn/synth.ys > /dev/null
-echo "---- utilization (flattened) ----"
-sed -n '/Number of cells\|cells$/,$p' syn/reports/utilization.txt | head -40
-echo "---- latch check ----"
-cat syn/reports/latch_check.txt
-echo "---- logic levels (structural) ----"
-python syn/logic_levels.py syn/out/i2c_master_top.json > syn/reports/logic_levels.txt
-head -20 syn/reports/logic_levels.txt
-echo "netlist: syn/out/i2c_master_top_netlist.v"
+[ -d "$OSS/bin" ] && export PATH="$OSS/bin:$OSS/lib:$PATH"
+WROOT="$(cd "$ROOT" && (pwd -W 2>/dev/null || pwd))"   # Windows-style path for yosys -p
+mkdir -p "$HERE/out"
+yosys -q -l "$WROOT/syn/out/yosys.log" \
+      -p "read_verilog $WROOT/rtl/i2c_master.v; synth_xilinx -top i2c_master -flatten; tee -q -o $WROOT/syn/out/stat.txt stat"
+grep -E "FDCE|FDPE|LUT[1-6]|CARRY4|IOBUF" "$HERE/out/stat.txt"
