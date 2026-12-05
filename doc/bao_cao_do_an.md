@@ -8,6 +8,12 @@
 **Ngày cập nhật:** 05/12/2026  
 **Trạng thái:** bản nộp.
 
+## Tóm tắt
+
+Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place & route với WNS +5,262 ns và tạo được bitstream. Nhóm không có board nên chưa đo trên phần cứng thật. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
+
+**Từ khóa:** I2C, FPGA, Verilog, SystemVerilog, kiểm chứng, Basys 3
+
 ## 1. Giới thiệu
 
 ### 1.1 Bài toán
@@ -441,7 +447,7 @@ Vivado hoàn tất place & route và tạo được bitstream `basys3_top.bit` c
 
 ![Hình 5.3. Checkpoint đã route mở trong Vivado: cây netlist (basys3_top gồm u_db_start và u_i2c) và Device view của XC7A35T; phần logic dùng chỉ chiếm vài ô nhỏ](hinh/vivado_device.png)
 
-## 6. Lõi mở rộng APB3 (Trần Đình Khâm)
+## 6. Lõi mở rộng APB3
 
 ### 6.1 Mục tiêu và kiến trúc
 
@@ -539,6 +545,7 @@ py -I sim/run_board_xsim.py --task-id X016   # mô phỏng board bằng Vivado X
 .\sim\run_sim.bat ip                         # chạy nhanh testbench lõi, seed mặc định
 yowasp-yosys -s formal/i2c_formal.ys         # chứng minh hình thức
 py doc/ve_hinh_bao_cao.py                    # vẽ lại hình của báo cáo
+py doc/xuat_latex.py                         # xuất PDF báo cáo bằng XeLaTeX
 ```
 
 Lượt chạy đạt khi log có `ALL TESTS PASSED` / `BOARD TEST PASSED` / `BOARD_XSIM_PASSED`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/FAILED là kết quả chủ ý.

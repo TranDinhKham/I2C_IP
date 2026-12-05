@@ -67,7 +67,9 @@ sim/      verify_x016.py          hồi quy đầy đủ (IP, board, probe, cont
           run_sim.bat, plot_vcd.py, plot_board_vcd.py
 doc/      spec.md                 đặc tả, FSM, thông số thời gian, yêu cầu
           bao_cao_do_an.md        báo cáo đồ án (cả hai lõi)
-          xuat_pdf.py, ve_so_do.py  xuất báo cáo ra PDF (Chrome/Edge headless), vẽ hai sơ đồ
+          xuat_latex.py           sinh doc/latex/bao_cao.tex từ báo cáo markdown và biên dịch XeLaTeX ra PDF nộp
+          latex/                  mã LaTeX của báo cáo (sinh tự động, biên dịch được trong thư mục này)
+          xuat_pdf.py, ve_so_do.py  cách xuất PDF cũ qua Chrome/Edge headless, vẽ hai sơ đồ
           ve_hinh_bao_cao.py      vẽ các hình minh hoạ vào doc/hinh/
           fig/, hinh/             hình của báo cáo (hinh/ gồm cả ảnh chụp GTKWave, Vivado)
           sva.md, hinh_dang_song_va_anh_xa_test.md, ra_soat_timing_xdc.md, ...
