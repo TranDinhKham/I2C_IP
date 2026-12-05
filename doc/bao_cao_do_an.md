@@ -2,8 +2,6 @@
 
 **Môn:** Thiết kế vi mạch số và lõi IP  
 **Nhóm 11:** Ngô Việt Hoàng – 23200086; Trần Đình Khâm – 23200044  
-**Giảng viên hướng dẫn:** Bùi An Đông  
-**Học kỳ:** HK1, năm học 2025–2026  
 **Trường:** Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
 **Ngày cập nhật:** 05/12/2026  
 **Trạng thái:** bản nộp.
@@ -49,14 +47,6 @@ Nhóm **không có board Basys 3** để đo thực tế. Vì vậy mọi kết 
 | Yosys (YoWASP) | Ước lượng tổng hợp; chứng minh hình thức (k-induction) |
 | Vivado 2023.2 | Tổng hợp, place & route, timing, bitstream; mô phỏng mức board bằng XSim |
 | GTKWave, Python | Xem dạng sóng; vẽ hình và giải mã byte từ file VCD |
-
-### 1.4 Phân công
-
-| Thành viên | Phần việc |
-|---|---|
-| Ngô Việt Hoàng – 23200086 | Lõi A: đặc tả, RTL, testbench, assertion, formal, tổng hợp Vivado, top Basys 3, mô phỏng mức board (chương 2–5). Chạy lại kiểm tra chéo lõi B |
-| Trần Đình Khâm – 23200044 | Lõi B: đặc tả, RTL SystemVerilog giao tiếp APB3, môi trường kiểm chứng có coverage, nhật ký lỗi (chương 6) |
-| Cả nhóm | So sánh hai lõi, viết báo cáo |
 
 ## 2. Cơ sở về giao thức I2C
 
@@ -533,7 +523,7 @@ Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từ
 | Log mô phỏng board Vivado XSim | `evidence/X016-xsim-20261205_150223-*` |
 | Log cài lỗi RTL (trước / sau T21) | `evidence/C003-mutants-20261205-150321-*` |
 | Report Vivado, bitstream | `evidence/X009-*` (utilization, timing, DRC, power, `X009-basys3_top.bit`) |
-| Lõi B và minh chứng chạy lại | `loi_B/`, `loi_B_kiem_tra/` |
+| Lõi B và minh chứng chạy lại | `loi_B/`, `loi_B/kiem_tra/` |
 
 ### Phụ lục B. Lệnh chạy lại
 

@@ -307,11 +307,6 @@ def tex_doc(title, meta, abstract, keywords, body):
              r"{\large\textbf{Nhóm 11}\par}\vspace{6pt}",
              r"{\large " + r"\\[3pt] ".join(ten) + r"\par}",
              r"\vfill",
-             r"{\large Giảng viên hướng dẫn: " + inline(meta.get("Giảng viên hướng dẫn", "")) + r"\par}",
-             r"\vspace{8pt}",
-             r"{\large " + inline(meta.get("Học kỳ", "")) + r"\par}",
-             r"\vspace{8pt}",
-             r"{\large TP. Hồ Chí Minh, tháng 12/2026\par}",
              r"\end{titlepage}", ""]
     front = [r"\pagenumbering{roman}", r"\setcounter{page}{2}",
              r"\vachngang", r"{\noindent\Large\bfseries Tóm tắt\par}", r"\vspace{18pt}",

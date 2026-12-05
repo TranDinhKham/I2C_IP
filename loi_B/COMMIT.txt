@@ -4,5 +4,5 @@ Tac gia: Tran Dinh Kham
 Tai lieu (README.md, doc/02..05): nhom chinh sua ngay 05/12/2026 khi dong goi
   - them so lieu Vivado chay bo sung, sua lech so (so covergroup, so chuyen trang thai, phien ban spec, duong dan)
   - them gioi han R01-R03 tim duoc khi kiem tra cheo
-  - khong doi rtl/, tb/, sim/, syn/ (SHA-256 RTL trung loi_B_kiem_tra/SHA256_nguon_loi_B.txt)
+  - khong doi rtl/, tb/, sim/, syn/ (SHA-256 RTL trung loi_B/kiem_tra/SHA256_nguon_loi_B.txt)
 Snapshot bang git archive, khong co .git

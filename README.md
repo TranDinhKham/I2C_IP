@@ -1,6 +1,6 @@
 # Thiết kế và kiểm chứng lõi IP I2C Master trên FPGA sử dụng Verilog/SystemVerilog
 
-**Môn:** Thiết kế vi mạch số và lõi IP · **GVHD:** Bùi An Đông · **HK1, năm học 2025–2026**
+**Môn:** Thiết kế vi mạch số và lõi IP
 **Nhóm 11:** Ngô Việt Hoàng (23200086), Trần Đình Khâm (23200044)
 
 ## Đọc gói nộp này
@@ -8,9 +8,9 @@
 | Mục | Ở đâu |
 |---|---|
 | Báo cáo (bản in) | `Nhom11_BaoCao_I2C_Master_IP.pdf`; nguồn Markdown [doc/bao_cao_do_an.md](doc/bao_cao_do_an.md) |
-| **Lõi A**: lõi chính, Verilog, giao diện lệnh trực tiếp, có luồng FPGA đến bitstream (Ngô Việt Hoàng) | thư mục gốc: `rtl/ tb/ sim/ formal/ fpga/ doc/ evidence/`; báo cáo chương 3–6 |
-| **Lõi B**: lõi mở rộng, SystemVerilog, giao tiếp APB3, Fast-mode, phát hiện mất phân xử (Trần Đình Khâm) | [loi_B/](loi_B/README.md) (snapshot repo của tác giả, commit ở [loi_B/COMMIT.txt](loi_B/COMMIT.txt)); báo cáo chương 7 |
-| Minh chứng nhóm chạy lại lõi B (mô phỏng, netlist, Vivado, thí nghiệm giới hạn) | [loi_B_kiem_tra/](loi_B_kiem_tra/README.md) |
+| **Lõi A**: lõi chính, Verilog, giao diện lệnh trực tiếp, có luồng FPGA đến bitstream (Ngô Việt Hoàng) | thư mục gốc: `rtl/ tb/ sim/ formal/ fpga/ doc/ evidence/`; báo cáo chương 3–5 |
+| **Lõi B**: lõi mở rộng, SystemVerilog, giao tiếp APB3, Fast-mode, phát hiện mất phân xử (Trần Đình Khâm) | [loi_B/](loi_B/README.md) (snapshot repo của tác giả, commit ở [loi_B/COMMIT.txt](loi_B/COMMIT.txt)); báo cáo chương 6 |
+| Minh chứng nhóm chạy lại lõi B (mô phỏng, netlist, Vivado, thí nghiệm giới hạn) | [loi_B/kiem_tra/](loi_B/kiem_tra/README.md) |
 
 Phần còn lại của README này mô tả lõi A. Lõi B có README riêng trong `loi_B/`.
 
@@ -101,13 +101,13 @@ doc/      spec.md                 đặc tả, FSM, thông số thời gian, yê
           bao_cao_do_an.md        báo cáo đồ án (cả hai lõi)
           xuat_latex.py           sinh doc/latex/bao_cao.tex từ báo cáo markdown và biên dịch XeLaTeX ra PDF nộp
           latex/                  mã LaTeX của báo cáo (sinh tự động, biên dịch được trong thư mục này)
-          xuat_pdf.py, ve_so_do.py  cách xuất PDF cũ qua Chrome/Edge headless, vẽ hai sơ đồ
+          ve_so_do.py             vẽ hai sơ đồ kiến trúc, FSM vào doc/fig/
           ve_hinh_bao_cao.py      vẽ các hình minh hoạ vào doc/hinh/
           fig/, hinh/             hình của báo cáo (hinh/ gồm cả ảnh chụp GTKWave, Vivado)
           sva.md, hinh_dang_song_va_anh_xa_test.md, ra_soat_timing_xdc.md, ...
 evidence/ log, VCD, report Vivado, bitstream của các lượt chạy hiện tại; fig/ hình dạng sóng
 loi_B/    lõi B nguyên trạng theo commit của tác giả (rtl/ tb/ sim/ syn/ doc/)
-loi_B_kiem_tra/  minh chứng nhóm chạy lại lõi B
+          kiem_tra/               minh chứng nhóm chạy lại lõi B
 ```
 
 ## Chạy lại

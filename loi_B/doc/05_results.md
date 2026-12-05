@@ -206,7 +206,7 @@ trên board thực: xem spec 8.5.
 ### 8.1 Vivado 2023.2 (out-of-context, chạy bổ sung)
 
 Nhóm chạy nguyên `syn/run_syn.tcl` + `syn/i2c_master.xdc` (clock 100 MHz), rồi thêm opt, place, phys_opt, route ở chế độ
-out-of-context trên xc7a35tcpg236-1. Log và report nằm trong thư mục `loi_B_kiem_tra/vivado/` của gói nộp nhóm.
+out-of-context trên xc7a35tcpg236-1. Log và report nằm trong thư mục `loi_B/kiem_tra/vivado/` của gói nộp nhóm.
 
 | Chỉ số | Sau tổng hợp | Sau route |
 |---|---|---|
@@ -273,7 +273,7 @@ tuần tự; `i2c_byte_ctrl`, `i2c_regs_apb`, `i2c_master_top` được viết c
 3. Mô phỏng netlist là zero-delay (không SDF); bus là mô hình lý tưởng (không rise/fall time). Biên tHIGH ở Sm trên board thực xem spec 8.5.
 4. Các điều kiện A3, A5, A6 (owner = 1) chỉ được kiểm ở mức unit test (Icarus), chưa có trong coverage Verilator của hệ thống.
 5. Hệ nhiều master: chỉ hỗ trợ phát hiện mất phân xử, không có đồng bộ clock đầy đủ (spec 15).
-6. Giới hạn tìm thêm khi nhóm kiểm tra chéo (testbench nhỏ trong `loi_B_kiem_tra/thi_nghiem/` của gói nộp):
+6. Giới hạn tìm thêm khi nhóm kiểm tra chéo (testbench nhỏ trong `loi_B/kiem_tra/thi_nghiem/` của gói nộp):
    - **R01:** khi một master khác đang giữ bus, phần mềm tắt rồi bật EN sẽ xóa BUSY; lệnh START sau đó được nhận và lõi kéo SDA
      lúc SCL đang thấp. Phần mềm không nên tắt/bật EN khi bus đang bận.
    - **R02:** với PRER ≤ 2, mọi START đều báo mất phân xử; với PRER = 1–2, BUSY còn kẹt ở 1 sau STOP. Giới hạn của spec

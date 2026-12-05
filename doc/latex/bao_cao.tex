@@ -64,11 +64,6 @@
 {\large\textbf{Nhóm 11}\par}\vspace{6pt}
 {\large Ngô Việt Hoàng – 23200086\\[3pt] Trần Đình Khâm – 23200044\par}
 \vfill
-{\large Giảng viên hướng dẫn: Bùi An Đông\par}
-\vspace{8pt}
-{\large HK1, năm học 2025–2026\par}
-\vspace{8pt}
-{\large TP. Hồ Chí Minh, tháng 12/2026\par}
 \end{titlepage}
 
 \pagenumbering{roman}
@@ -134,21 +129,6 @@ Icarus Verilog 12 & Chạy testbench lõi, testbench board và các probe \\ \hl
 Yosys (YoWASP) & Ước lượng tổng hợp; chứng minh hình thức (k-induction) \\ \hline
 Vivado 2023.2 & Tổng hợp, place \& route, timing, bitstream; mô phỏng mức board bằng XSim \\ \hline
 GTKWave, Python & Xem dạng sóng; vẽ hình và giải mã byte từ file VCD \\ \hline
-\end{longtable}}
-
-\subsection{Phân công}
-
-{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.280\linewidth}|>{\raggedright\arraybackslash}p{0.656\linewidth}|}
-\hline
-\textbf{Thành viên} & \textbf{Phần việc} \\ \hline
-\endfirsthead
-\hline
-\textbf{Thành viên} & \textbf{Phần việc} \\ \hline
-\endhead
-Ngô Việt Hoàng – 23200086 & Lõi A: đặc tả, RTL, testbench, assertion, formal, tổng hợp Vivado, top Basys 3, mô phỏng mức board (chương 2–5). Chạy lại kiểm tra chéo lõi B \\ \hline
-Trần Đình Khâm – 23200044 & Lõi B: đặc tả, RTL SystemVerilog giao tiếp APB3, môi trường kiểm chứng có coverage, nhật ký lỗi (chương 6) \\ \hline
-Cả nhóm & So sánh hai lõi, viết báo cáo \\ \hline
 \end{longtable}}
 
 \section{Cơ sở về giao thức I2C}
@@ -819,7 +799,7 @@ Log hồi quy cuối (3 seed, board, probe, formal) & \texttt{evidence/\allowbre
 Log mô phỏng board Vivado XSim & \texttt{evidence/\allowbreak{}X016-xsim-20261205\_\allowbreak{}150223-*} \\ \hline
 Log cài lỗi RTL (trước /\allowbreak{} sau T21) & \texttt{evidence/\allowbreak{}C003-mutants-20261205-150321-*} \\ \hline
 Report Vivado, bitstream & \texttt{evidence/\allowbreak{}X009-*} (utilization, timing, DRC, power, \texttt{X009-basys3\_\allowbreak{}top.\allowbreak{}bit}) \\ \hline
-Lõi B và minh chứng chạy lại & \texttt{loi\_\allowbreak{}B/\allowbreak{}}, \texttt{loi\_\allowbreak{}B\_\allowbreak{}kiem\_\allowbreak{}tra/\allowbreak{}} \\ \hline
+Lõi B và minh chứng chạy lại & \texttt{loi\_\allowbreak{}B/\allowbreak{}}, \texttt{loi\_\allowbreak{}B/\allowbreak{}kiem\_\allowbreak{}tra/\allowbreak{}} \\ \hline
 \end{longtable}}
 
 \subsection*{Phụ lục B. Lệnh chạy lại}
