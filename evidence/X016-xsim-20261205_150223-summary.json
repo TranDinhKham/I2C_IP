@@ -1,0 +1,92 @@
+{
+  "result": "X016_XSIM_PASSED",
+  "prefix": "X016-xsim-20261205_150223",
+  "modes": [
+    "rtl"
+  ],
+  "work": "D:\\i2c_xsim_X016_20261205_150223",
+  "sources": {
+    "sim/run_board_xsim.py": "58938928e739d692431836a26a51deaf3ef090159058edd27bc7a41da77163c7",
+    "tb/tb_board_xsim.sv": "63ef2e75d52502f0eb19162e60fc2aca64b8f0af2bca6cbc41a8c4d5afe45489",
+    "tb/i2c_slave_model.sv": "379f10856df0d7d616db2aeb49e3a043aff3b267dea6573912cf00c2d5bacb41",
+    "rtl/i2c_master.v": "f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74",
+    "rtl/i2c_master_sva.sv": "1a6c4595a7e352cbf7642bf1eb36fbf68a5504192101916df4a19e10ec22f64c",
+    "fpga/basys3_top.v": "74166bc82a8ea246f1ef3a8b63224fc5e49e8397ab147c0dca3ec977eca0eddf",
+    "fpga/debounce.v": "9023be2759811ead45c0ad3d1b3e37fd0f4f8e8da0a7aad5dc1264d41c4d16a7"
+  },
+  "runs": [
+    {
+      "mode": "rtl",
+      "stage": "xvlog",
+      "command": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "D:\\Xilinx_Vivado_2023_2\\bin\\xvlog.bat",
+        "--sv",
+        "-d",
+        "I2C_ASSERT",
+        "tb_board_xsim.sv",
+        "i2c_slave_model.sv",
+        "i2c_master.v",
+        "i2c_master_sva.sv",
+        "basys3_top.v",
+        "debounce.v"
+      ],
+      "cwd": "D:\\i2c_xsim_X016_20261205_150223\\rtl",
+      "exit": 0,
+      "seconds": 3.168,
+      "log": "X016-xsim-20261205_150223-rtl-xvlog.log",
+      "accepted": true,
+      "diagnostic_lines": []
+    },
+    {
+      "mode": "rtl",
+      "stage": "xelab",
+      "command": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "D:\\Xilinx_Vivado_2023_2\\bin\\xelab.bat",
+        "--debug",
+        "typical",
+        "--relax",
+        "--mt",
+        "2",
+        "-s",
+        "board_rtl",
+        "work.tb_board_xsim"
+      ],
+      "cwd": "D:\\i2c_xsim_X016_20261205_150223\\rtl",
+      "exit": 0,
+      "seconds": 10.296,
+      "log": "X016-xsim-20261205_150223-rtl-xelab.log",
+      "accepted": true,
+      "diagnostic_lines": []
+    },
+    {
+      "mode": "rtl",
+      "stage": "xsim",
+      "command": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "D:\\Xilinx_Vivado_2023_2\\bin\\xsim.bat",
+        "board_rtl",
+        "--tclbatch",
+        "run.tcl",
+        "--wdb",
+        "board.wdb"
+      ],
+      "cwd": "D:\\i2c_xsim_X016_20261205_150223\\rtl",
+      "exit": 0,
+      "seconds": 15.215,
+      "log": "X016-xsim-20261205_150223-rtl-xsim.log",
+      "accepted": true,
+      "diagnostic_lines": []
+    }
+  ],
+  "rtl_sha256": "f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74",
+  "debounce_cycles": 1000000,
+  "clock_ns": 10
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "mode": "rtl",
+    "stage": "xvlog",
+    "command": [
+      "cmd.exe",
+      "/d",
+      "/c",
+      "D:\\Xilinx_Vivado_2023_2\\bin\\xvlog.bat",
+      "--sv",
+      "-d",
+      "I2C_ASSERT",
+      "tb_board_xsim.sv",
+      "i2c_slave_model.sv",
+      "i2c_master.v",
+      "i2c_master_sva.sv",
+      "basys3_top.v",
+      "debounce.v"
+    ],
+    "cwd": "D:\\i2c_xsim_X016_20261205_150223\\rtl",
+    "exit": 0,
+    "seconds": 3.168,
+    "log": "X016-xsim-20261205_150223-rtl-xvlog.log",
+    "accepted": true,
+    "diagnostic_lines": []
+  },
+  {
+    "mode": "rtl",
+    "stage": "xelab",
+    "command": [
+      "cmd.exe",
+      "/d",
+      "/c",
+      "D:\\Xilinx_Vivado_2023_2\\bin\\xelab.bat",
+      "--debug",
+      "typical",
+      "--relax",
+      "--mt",
+      "2",
+      "-s",
+      "board_rtl",
+      "work.tb_board_xsim"
+    ],
+    "cwd": "D:\\i2c_xsim_X016_20261205_150223\\rtl",
+    "exit": 0,
+    "seconds": 10.296,
+    "log": "X016-xsim-20261205_150223-rtl-xelab.log",
+    "accepted": true,
+    "diagnostic_lines": []
+  },
+  {
+    "mode": "rtl",
+    "stage": "xsim",
+    "command": [
+      "cmd.exe",
+      "/d",
+      "/c",
+      "D:\\Xilinx_Vivado_2023_2\\bin\\xsim.bat",
+      "board_rtl",
+      "--tclbatch",
+      "run.tcl",
+      "--wdb",
+      "board.wdb"
+    ],
+    "cwd": "D:\\i2c_xsim_X016_20261205_150223\\rtl",
+    "exit": 0,
+    "seconds": 15.215,
+    "log": "X016-xsim-20261205_150223-rtl-xsim.log",
+    "accepted": true,
+    "diagnostic_lines": []
+  }
+]

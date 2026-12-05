@@ -1,0 +1,70 @@
+# ==============================================================================
+# build.tcl - Tong hop va trien khai tren Vivado (non-project mode)
+# Cach chay (mo "Vivado Tcl Shell" hoac cmd co Vivado trong PATH):
+#     cd <thu_muc_do_an>\i2c_master_ip
+#     vivado -mode batch -source fpga/build.tcl
+# Ket qua nam trong fpga/build/ (bao cao .rpt va file bitstream .bit)
+#
+# LUU Y: Vivado tren Windows hay loi voi duong dan co dau tieng Viet / dau cach.
+#        Nen copy thu muc i2c_master_ip ra vi tri nhu D:\i2c_master_ip roi chay.
+# ==============================================================================
+
+set part   xc7a35tcpg236-1          ;# Artix-7 tren Basys 3
+set root   [file normalize [file join [file dirname [info script]] ..]]
+set outdir [file join $root fpga build]
+file mkdir $outdir
+
+# ------------------------------------------------------------------------------
+# PHAN 1: Tong hop rieng loi IP (out-of-context) de danh gia tai nguyen va Fmax
+#         cua IP, khong tinh logic cua board (nut nhan, LED, ...)
+# ------------------------------------------------------------------------------
+puts "===== PHAN 1: tong hop rieng loi IP i2c_master ====="
+read_verilog [file join $root rtl i2c_master.v]
+synth_design -top i2c_master -part $part -mode out_of_context
+create_clock -name clk -period 10.000 [get_ports clk]
+report_utilization    -file [file join $outdir ip_utilization.rpt]
+report_timing_summary -max_paths 20 -file [file join $outdir ip_timing.rpt]
+
+# Tinh Fmax uoc luong tu WNS: Fmax = 1 / (T - WNS)
+set wns  [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
+set fmax [expr {1000.0 / (10.0 - $wns)}]
+set fp [open [file join $outdir ip_fmax.txt] w]
+puts $fp [format "WNS = %.3f ns  ->  Fmax uoc luong = %.1f MHz (sau tong hop)" $wns $fmax]
+close $fp
+puts [format "IP: WNS = %.3f ns, Fmax ~ %.1f MHz" $wns $fmax]
+close_design
+
+# ------------------------------------------------------------------------------
+# PHAN 2: Trien khai day du top-level Basys 3 den bitstream
+# ------------------------------------------------------------------------------
+puts "===== PHAN 2: trien khai basys3_top ====="
+read_verilog [list \
+    [file join $root rtl  i2c_master.v] \
+    [file join $root fpga debounce.v]   \
+    [file join $root fpga basys3_top.v] ]
+read_xdc [file join $root fpga basys3.xdc]
+
+synth_design -top basys3_top -part $part
+report_utilization    -file [file join $outdir post_synth_utilization.rpt]
+report_timing_summary -file [file join $outdir post_synth_timing.rpt]
+
+opt_design
+place_design
+phys_opt_design
+route_design
+
+report_utilization -hierarchical -file [file join $outdir post_route_util_hier.rpt]
+report_utilization               -file [file join $outdir post_route_utilization.rpt]
+report_timing_summary -max_paths 20 -file [file join $outdir post_route_timing.rpt]
+report_power                     -file [file join $outdir post_route_power.rpt]
+report_drc                       -file [file join $outdir post_route_drc.rpt]
+report_io                        -file [file join $outdir post_route_io.rpt]
+report_clock_interaction         -file [file join $outdir post_route_clock_interaction.rpt]
+report_methodology               -file [file join $outdir post_route_methodology.rpt]
+
+# Netlist sau route + file SDF de mo phong co timing (post-implementation sim)
+write_verilog -force -mode timesim -sdf_anno true [file join $outdir basys3_top_timesim.v]
+write_sdf     -force [file join $outdir basys3_top_timesim.sdf]
+
+write_bitstream -force [file join $outdir basys3_top.bit]
+puts "===== XONG. Xem bao cao trong $outdir ====="

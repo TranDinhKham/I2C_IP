@@ -1,0 +1,183 @@
+{
+  "result": "X009_VIVADO_VALIDATION_PASSED",
+  "rtl_sha256": "f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74",
+  "tool": "Vivado 2023.2 Build 4029153",
+  "part": "xc7a35tcpg236-1",
+  "clock_period_ns": 10.0,
+  "build_root": "D:\\i2c_build_X009_20261204_135911",
+  "command": [
+    "cmd.exe",
+    "/d",
+    "/c",
+    "<VIVADO_DIR>\\bin\\vivado.bat",
+    "-mode",
+    "batch",
+    "-source",
+    "run-build.tcl",
+    "-log",
+    "vivado.log",
+    "-journal",
+    "vivado.jou"
+  ],
+  "exit": 0,
+  "sources": {
+    "rtl/i2c_master.v": "f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74",
+    "rtl/i2c_master_sva.sv": "1a6c4595a7e352cbf7642bf1eb36fbf68a5504192101916df4a19e10ec22f64c",
+    "fpga/basys3_top.v": "74166bc82a8ea246f1ef3a8b63224fc5e49e8397ab147c0dca3ec977eca0eddf",
+    "fpga/debounce.v": "9023be2759811ead45c0ad3d1b3e37fd0f4f8e8da0a7aad5dc1264d41c4d16a7",
+    "fpga/basys3.xdc": "7ea4625e3c3b081abd9462af330cb88b0bf1679215dfae3c191bc52208a7a64d",
+    "fpga/build.tcl": "5211c25fc52d5526c787887295c331b5505c2ebdd7d92e0c509ebe4f0e814f4e"
+  },
+  "ip_ooc": {
+    "utilization": {
+      "lut": 89,
+      "ff": 76,
+      "iob": 0,
+      "bufg": 0
+    },
+    "timing": {
+      "wns_ns": 5.367,
+      "tns_ns": 0.0,
+      "setup_failing": 0,
+      "setup_total": 110,
+      "whs_ns": 0.274,
+      "ths_ns": 0.0,
+      "hold_failing": 0,
+      "hold_total": 110,
+      "wpws_ns": 4.5,
+      "tpws_ns": 0.0,
+      "pulse_failing": 0,
+      "pulse_total": 76
+    },
+    "fmax_estimate_after_synthesis_mhz": 215.8
+  },
+  "post_route": {
+    "utilization": {
+      "lut": 93,
+      "ff": 85,
+      "iob": 37,
+      "bufg": 1
+    },
+    "timing": {
+      "wns_ns": 5.262,
+      "tns_ns": 0.0,
+      "setup_failing": 0,
+      "setup_total": 201,
+      "whs_ns": 0.174,
+      "ths_ns": 0.0,
+      "hold_failing": 0,
+      "hold_total": 201,
+      "wpws_ns": 4.5,
+      "tpws_ns": 0.0,
+      "pulse_failing": 0,
+      "pulse_total": 86
+    },
+    "drc_violations": 0,
+    "methodology_violations": 0,
+    "check_timing": {
+      "no_clock": 0,
+      "constant_clock": 0,
+      "pulse_width_clock": 0,
+      "unconstrained_internal_endpoints": 0,
+      "no_input_delay": 20,
+      "no_output_delay": 13,
+      "multiple_clock": 0,
+      "generated_clocks": 0,
+      "loops": 0,
+      "partial_input_delay": 0,
+      "partial_output_delay": 0,
+      "latch_loops": 0
+    }
+  },
+  "warnings": {
+    "Default location for XILINX_VIVADO_HLS not found:": 1,
+    "Default location for XILINX_HLS not found:": 1,
+    "Synth 8-7080": 2,
+    "Timing 38-242": 1,
+    "filemgmt 56-12": 1,
+    "Synth 8-3917": 10
+  },
+  "errors": [],
+  "shell_path_diagnostic": {
+    "count": 3,
+    "also_present_in_T004_console": true,
+    "root_cause": "not established; nonfatal console diagnostics retained, synthesis/route/bitgen validation is separate"
+  },
+  "artifacts": {
+    "X009-basys3_top.bit": {
+      "bytes": 2192118,
+      "sha256": "161f22711085c3cdd322e78c7c70cd2fde80b1f08357f782ada4026164e0ffdc"
+    },
+    "X009-basys3_top_routed.dcp": {
+      "bytes": 248012,
+      "sha256": "106da160367f14c46fe26844c89841e4f4adadc990f1dd0c69fb2cbade0be506"
+    },
+    "X009-basys3_top_timesim.sdf": {
+      "bytes": 222336,
+      "sha256": "0eb25a64051b202df50cc351bd8ee5fae0f4fdf514d3a944f32fe4bf1e5e1127"
+    },
+    "X009-basys3_top_timesim.v": {
+      "bytes": 56773,
+      "sha256": "f5c605d0c7d116a45ee21c9727187e658caa7c74d62e8f3a564fc2778c3452d0"
+    },
+    "X009-ip_fmax.txt": {
+      "bytes": 63,
+      "sha256": "4286f50a965f9afc6deb41b40ad8fd1aa9adab30d257e12da3dd4aa41dd5350b"
+    },
+    "X009-ip_timing.rpt": {
+      "bytes": 148650,
+      "sha256": "07586c5e492a506d38ff42aaa722a09ad30ed1a29fed207098cbd2d3c09ab6ca"
+    },
+    "X009-ip_utilization.rpt": {
+      "bytes": 8114,
+      "sha256": "c2c9b445cb177d72365f945a5968ea9f1ca44f638e6850738d5290f6d5593ccf"
+    },
+    "X009-post_route_clock_interaction.rpt": {
+      "bytes": 1515,
+      "sha256": "908a7943cbd80b5212a970dba90595c961fc5989ead8b0028882516113f6c5e6"
+    },
+    "X009-post_route_drc.rpt": {
+      "bytes": 1380,
+      "sha256": "0280d92f9aa8ffbafe1b2d16b745ce2b0a8007134afd37e9cbcc4e23a99634b1"
+    },
+    "X009-post_route_io.rpt": {
+      "bytes": 74057,
+      "sha256": "412d19e54ec250320e3b416a69c4178d4da12a23ae2139b6fdef7c5480ddd91b"
+    },
+    "X009-post_route_methodology.rpt": {
+      "bytes": 1375,
+      "sha256": "c5538149b0c183008068f59808b8410aecca59254379a73967ecdeb53ae08b60"
+    },
+    "X009-post_route_power.rpt": {
+      "bytes": 8409,
+      "sha256": "d5125f497959efdea611eccd592b6cefeed4d92e2f219de978b5c229ba786839"
+    },
+    "X009-post_route_timing.rpt": {
+      "bytes": 345215,
+      "sha256": "4563d992efb90c0f781e3eb5b089acd25a73e047c6de80359310ccba94d49536"
+    },
+    "X009-post_route_util_hier.rpt": {
+      "bytes": 2013,
+      "sha256": "59840c77294b65a2d1161df79359deb1e9022a612a0f28cb8c14cb0a0ae0038f"
+    },
+    "X009-post_route_utilization.rpt": {
+      "bytes": 10421,
+      "sha256": "bc17f25beb7cf95b365fadcaa01493e3eb0a3283d06eec9ab2df6ea5cce492e7"
+    },
+    "X009-post_synth_timing.rpt": {
+      "bytes": 27245,
+      "sha256": "d646906bc0a41df373bfd36bcf06c28db7815e7e904c3b3c94a6e73b7cc602a9"
+    },
+    "X009-post_synth_utilization.rpt": {
+      "bytes": 8492,
+      "sha256": "8fcdbd469a373ecdf5d75e3063b97b293d77e6b11a46ee0ff50c9db5da4e13ee"
+    }
+  },
+  "limitations": [
+    "No physical board measurements",
+    "No post-route XSim",
+    "OOC Fmax estimate lacks physical HD.CLK_SRC delay/skew",
+    "Explicit I/O false paths remain; internal timing pass does not qualify asynchronous I/O"
+  ],
+  "note": "Copy of the X009 build summary. Artifact keys renamed to the X009-<name> files in this folder; local Vivado install path replaced by <VIVADO_DIR>. Report/bitstream contents unchanged."
+}

@@ -1,0 +1,14 @@
+ECHO is off.
+ECHO is off.
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/i2c_xsim_X016_20261205_150223/rtl/tb_board_xsim.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_board_xsim
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/i2c_xsim_X016_20261205_150223/rtl/i2c_slave_model.sv" into library work
+INFO: [VRFC 10-311] analyzing module i2c_slave_model
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/i2c_xsim_X016_20261205_150223/rtl/i2c_master.v" into library work
+INFO: [VRFC 10-311] analyzing module i2c_master
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/i2c_xsim_X016_20261205_150223/rtl/i2c_master_sva.sv" into library work
+INFO: [VRFC 10-311] analyzing module i2c_master_sva
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/i2c_xsim_X016_20261205_150223/rtl/basys3_top.v" into library work
+INFO: [VRFC 10-311] analyzing module basys3_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/i2c_xsim_X016_20261205_150223/rtl/debounce.v" into library work
+INFO: [VRFC 10-311] analyzing module debounce

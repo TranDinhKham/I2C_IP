@@ -1,0 +1,20 @@
+# ==============================================================================
+# yosys_estimate.ys - Uoc luong tai nguyen bang Yosys cho Artix-7 (xc7)
+# Dung khi chua co Vivado. So lieu chinh thuc van lay tu Vivado (build.tcl).
+#
+# Cai dat:  python -m pip install --user yowasp-yosys
+# Chay (tu thu muc i2c_master_ip):
+#     yowasp-yosys -s fpga/yosys_estimate.ys
+# ==============================================================================
+
+# ---- 1) Loi IP rieng, khong tinh bo dem I/O va BUFG ----
+read_verilog rtl/i2c_master.v
+synth_xilinx -family xc7 -top i2c_master -flatten -noiopad -noclkbuf
+tee -o fpga/yosys_ip_stat.rpt stat
+
+design -reset
+
+# ---- 2) Top-level Basys 3 day du (IP + chong doi + LED + I/O) ----
+read_verilog rtl/i2c_master.v fpga/debounce.v fpga/basys3_top.v
+synth_xilinx -family xc7 -top basys3_top -flatten
+tee -o fpga/yosys_top_stat.rpt stat

@@ -1,0 +1,28 @@
+# ==============================================================================
+# i2c_formal.ys - Kiem chung hinh thuc (formal verification) 15 assertion SVA
+#                 cua i2c_master bang Yosys (SAT, k-induction)
+#
+# Chay (tu thu muc i2c_master_ip):
+#     yowasp-yosys -s formal/i2c_formal.ys
+# Ket qua: dong cuoi "Induction step proven: SUCCESS!" la chung minh xong.
+#
+# Y nghia: cac ngo vao (start, rw, dia chi, nbytes, wdata, rst_n, va ca SCL/SDA
+# tu phia slave) deu de TU DO -> Yosys xet MOI kha nang, khong chi cac truong
+# hop co trong testbench.
+#
+# Giam QDIV xuong 2 (SYS_CLK_HZ = 8, I2C_HZ = 1) de bai toan nho lai. Logic FSM
+# khong phu thuoc QDIV, chi bo chia tan dai/ngan hon.
+# ==============================================================================
+
+read_verilog -sv -formal -DI2C_ASSERT rtl/i2c_master.v rtl/i2c_master_sva.sv
+chparam -set SYS_CLK_HZ 8 -set I2C_HZ 1 i2c_master
+prep -top i2c_master -flatten
+async2sync
+dffunmap
+
+# Dam bao du 15 assertion da duoc doc vao
+select -assert-count 15 t:$assert
+
+# Chu ky dau tien dang reset; sau do rst_n tu do (co the reset bat ky luc nao)
+# -verify: bao loi (dung script) neu khong chung minh duoc
+sat -tempinduct -prove-asserts -verify -set-at 1 rst_n 0 -maxsteps 40

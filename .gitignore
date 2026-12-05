@@ -1,0 +1,9 @@
+# Simulation / build outputs
+sim/sim_out/
+*.vvp
+fpga/build/
+__pycache__/
+*.pyc
+*.jou
+*.backup.log
+evidence/xsim-last-gui.json
