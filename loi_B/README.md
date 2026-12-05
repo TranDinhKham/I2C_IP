@@ -42,12 +42,12 @@ i2c_master/
 │   ├── Makefile                 lint, unit, sim, regress, cov, syn, gate, clean
 │   ├── run_lint.sh, run_unit.sh, run_verilator.sh, run_icarus.sh, run_review_regress.sh
 │   ├── cov_report.py            báo cáo coverage từ coverage.dat của Verilator
-│   ├── run_xsim.sh, run_questa.do   script cho XSim / Questa (CHƯA CHẠY — xem dưới)
+│   ├── run_xsim.sh, run_questa.do   script cho XSim / Questa (chưa chạy)
 │   └── out/                     log, waveform, coverage (sinh ra khi chạy)
 └── syn/
     ├── synth.ys, run_syn.sh     tổng hợp Yosys synth_xilinx (xc7)
     ├── logic_levels.py          đếm mức logic trên netlist
-    ├── run_syn.tcl, i2c_master.xdc  script Vivado + constraint 100 MHz (CHƯA CHẠY)
+    ├── run_syn.tcl, i2c_master.xdc  script Vivado + constraint 100 MHz
     ├── reports/                 utilization, latch check, logic levels
     └── out/                     netlist cho mô phỏng post-synthesis
 ```
@@ -110,7 +110,7 @@ Xem waveform bằng `gtkwave` có trong OSS CAD Suite.
 | T01–T19 (không SVA/covergroup — Icarus không hỗ trợ; dùng checker thủ tục) | Icarus 14.0 | Đã chạy |
 | Tổng hợp xc7 (LUT/FF, kiểm latch, mức logic) | Yosys 0.71 `synth_xilinx` | Đã chạy |
 | T01–T19 trên netlist sau tổng hợp (zero-delay) | Icarus 14.0 + `cells_sim.v` của Yosys | Đã chạy |
-| Fmax / phân tích định thời Artix-7 | Vivado | **CHƯA CHẠY** — không có Vivado; chỉ báo số mức logic |
-| `sim/run_xsim.sh`, `sim/run_questa.do`, `syn/run_syn.tcl` | XSim, Questa, Vivado | **CHƯA CHẠY** — không có công cụ |
+| Tổng hợp + place & route OOC, STA Artix-7 (`syn/run_syn.tcl`) | Vivado 2023.2 | Đã chạy bổ sung 05/12/2026: 261 LUT / 135 FF, WNS +3,430 ns ở 100 MHz (≈ 152 MHz), xem `doc/05_results.md` mục 8.1 |
+| `sim/run_xsim.sh`, `sim/run_questa.do` | XSim, Questa | **CHƯA CHẠY** |
 
 Kết quả chi tiết: [doc/05_results.md](doc/05_results.md).

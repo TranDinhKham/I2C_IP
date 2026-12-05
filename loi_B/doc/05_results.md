@@ -2,21 +2,21 @@
 
 Mọi con số trong tài liệu này lấy từ log thực tế của lần chạy chốt ngày 04/12/2026 trên RTL cuối cùng (spec v1.2):
 `sim/out/final_*.txt`, `sim/out/<sim>/<test>.log`, `sim/out/coverage_report.txt`, `syn/reports/*`. Những gì chưa chạy được
-ghi rõ **CHƯA CHẠY** kèm lý do.
+ghi rõ **CHƯA CHẠY** kèm lý do. Phần Vivado được nhóm chạy bổ sung ngày 05/12/2026 trên máy Ngô Việt Hoàng (mục 8.1).
 
 ---
 
-## 1. Tóm tắt theo tiêu chí hoàn thành (đề bài mục 5.3)
+## 1. Tóm tắt theo tiêu chí hoàn thành
 
 | Tiêu chí | Kết quả | Trạng thái |
 |---|---|---|
 | 100% test case PASS, không vi phạm assertion | T01–T19: **19/19 PASS** trên Verilator, **19/19** trên Icarus, **19/19** trên netlist; 0 lỗi assertion, 0 lỗi định thời/khung của monitor, 0 lỗi APB | Đạt |
-| Functional coverage 100% | **110/110 bin (100%)** — 8 covergroup | Đạt |
+| Functional coverage 100% | **110/110 bin (100%)** — 7 covergroup | Đạt |
 | Code coverage ≥ 90% | line **94,3%**, toggle **98,5%**, expression **96,3%** trên `rtl/` (Verilator) | Đạt (các điểm chưa phủ được giải thích ở mục 6.3) |
 | Thông số định thời trong giới hạn UM10204 (100 kHz và 400 kHz) | Mọi thông số đạt, có bảng so sánh ở mục 7 | Đạt |
 | Chạy lại testbench trên netlist post-synthesis vẫn PASS | **19/19 PASS** (Yosys `synth_xilinx` + Icarus, zero-delay) | Đạt (netlist Yosys, không phải Vivado) |
 | Lint sạch | Verilator `-Wall`: **0 cảnh báo** | Đạt |
-| Báo cáo tài nguyên | 133 FF, 313 LUT, 0 latch (Yosys); Fmax **CHƯA CHẠY** | Đạt một phần (không có Vivado) |
+| Báo cáo tài nguyên | 133 FF, 313 LUT, 0 latch (Yosys); Vivado 2023.2 (OOC, xc7a35tcpg236-1, PCLK 100 MHz) sau route: **261 LUT / 135 FF**, WNS **+3,430 ns**, WHS +0,144 ns, Fmax ước lượng ≈ 152 MHz | Đạt |
 
 ---
 
@@ -28,7 +28,8 @@ ghi rõ **CHƯA CHẠY** kèm lý do.
 | Icarus Verilog | 14.0 devel (OSS CAD Suite) | unit test, mô phỏng RTL thứ hai, mô phỏng netlist |
 | Yosys | 0.71+185 | tổng hợp `synth_xilinx -family xc7` |
 | g++ / make | MSYS2 ucrt64 g++ 14.1, make 4.4 | biên dịch mô phỏng Verilator |
-| Vivado / XSim, Questa | — | **CHƯA CHẠY**: không có trên máy (bản Intel FPGA Lite có sẵn cài dở, không có ModelSim) |
+| Vivado | 2023.2 | Tổng hợp + place & route OOC bằng `syn/run_syn.tcl` (chạy bổ sung ngày 05/12/2026, mục 8.1) |
+| XSim, Questa | — | **CHƯA CHẠY** |
 
 ---
 
@@ -197,8 +198,26 @@ trên board thực: xem spec 8.5.
 - Tỷ lệ trên xc7a35t (20 800 LUT, 41 600 FF): khoảng **1,5% LUT**, **0,3% FF**. Ngoài ra Yosys giữ 29 cell INV (Vivado thường gộp vào LUT), 20 IBUF, 13 OBUF, 1 BUFG.
 - **Latch: 0** — `select -assert-none` trên `$dlatch/$_DLATCH*` (trước ánh xạ) và `LDCE/LDPE` (sau ánh xạ) đều qua (`syn/reports/latch_check.txt`).
 - **Mức logic** (đếm cấu trúc trên netlist, `syn/logic_levels.py`): đường dài nhất **7 mức** — LUT2 → 4 × CARRY4 (bộ định thời 18 bit) → LUT3 → LUT6 → FDCE trong `i2c_bit_ctrl`. Phân bố: 134 đầu vào FF có 0 mức, 122 có 1–3 mức, 43 có 4–7 mức.
-- **Fmax: CHƯA CHẠY** — Yosys không có phân tích định thời cho 7-series và máy không có Vivado. Script `syn/run_syn.tcl` + `syn/i2c_master.xdc` (clock 100 MHz) đã chuẩn bị cho Vivado nhưng chưa chạy. Số mức logic chỉ là chỉ báo cấu trúc, không thay thế STA.
+- **Fmax:** Yosys không có phân tích định thời cho 7-series nên số mức logic chỉ là chỉ báo cấu trúc. Phân tích định thời thật bằng Vivado ở mục 8.1.
 - Netlist (`syn/out/i2c_master_top_netlist.v`) chạy lại T01–T19: **19/19 PASS** (mục 5).
+
+---
+
+### 8.1 Vivado 2023.2 (out-of-context, chạy bổ sung)
+
+Nhóm chạy nguyên `syn/run_syn.tcl` + `syn/i2c_master.xdc` (clock 100 MHz), rồi thêm opt, place, phys_opt, route ở chế độ
+out-of-context trên xc7a35tcpg236-1. Log và report nằm trong thư mục `loi_B_kiem_tra/vivado/` của gói nộp nhóm.
+
+| Chỉ số | Sau tổng hợp | Sau route |
+|---|---|---|
+| Slice LUT | 264 | 261 |
+| Flip-flop | 135 | 135 |
+| WNS / WHS | +3,981 ns / – | +3,430 ns / +0,144 ns |
+| Fmax ước lượng `1000/(10 − WNS)` | – | ≈ 152 MHz |
+| Công suất (vector-less) | 0,070 W | 0,070 W |
+
+Log có 0 ERROR, 0 CRITICAL WARNING. 28 cảnh báo methodology TIMING-18 do build OOC chưa có input/output delay cho cổng APB
+và I2C. Đây không phải build bitstream: lõi B chưa có top gắn chân board.
 
 ---
 
@@ -233,26 +252,31 @@ File VCD sinh bằng Icarus (`PLUSARGS="+VCD" sim/run_icarus.sh <test>`), đã c
 
 | Giai đoạn | Đã làm | File tạo/sửa | Kết quả chạy thực tế | Tồn đọng |
 |---|---|---|---|---|
-| 1 Spec | Đặc tả + review đối kháng 4 góc nhìn (54 phát hiện → 25 được chấp nhận) | `doc/01_spec.md` (v1.0 → v1.2) | — | — |
+| 1 Spec | Đặc tả + rà soát chéo 4 góc nhìn (54 phát hiện → 25 được chấp nhận) | `doc/01_spec.md` (v1.0 → v1.2) | — | — |
 | 2 Kiến trúc | Sơ đồ khối, FSM, độ trễ, WaveDrom | `doc/02_architecture.md` | Các hằng số L = 10, c = 2 được unit test đo xác nhận | — |
-| 3 RTL | 7 file RTL, 5 unit test, lint sau mỗi module; review RTL đối kháng có tái hiện (4 lỗi thật B08–B11) | `rtl/*`, `tb/unit/*` | Unit 5/5 PASS, lint 0 cảnh báo | Lỗi tìm sau khi viết xong cả 4 module (xem ghi chú dưới) |
-| 4 Kế hoạch kiểm chứng | 19 test, 12 assertion, 8 covergroup, ánh xạ tính năng | `doc/03_verification_plan.md` | — | — |
+| 3 RTL | 7 file RTL, 5 unit test, lint sau mỗi module; rà soát RTL có tái hiện (4 lỗi thật B08–B11) | `rtl/*`, `tb/unit/*` | Unit 5/5 PASS, lint 0 cảnh báo | Lỗi tìm sau khi viết xong cả 4 module (xem ghi chú dưới) |
+| 4 Kế hoạch kiểm chứng | 19 test, 12 assertion, 7 covergroup, ánh xạ tính năng | `doc/03_verification_plan.md` | — | — |
 | 5 Testbench | BFM, slave, monitor, driver, scoreboard, SVA, coverage, 19 test | `tb/*` | — | — |
 | 6 Chạy kiểm chứng | Hồi quy 2 simulator, sửa lỗi, nhật ký lỗi | `doc/04_bug_log.md`, `sim/*` | 19/19 PASS × 2; coverage 100% / 94–98% | — |
-| 7 Tổng hợp + post-synth | Yosys xc7, kiểm latch, mức logic, mô phỏng netlist | `syn/*` | 133 FF / 313 LUT / 0 latch; netlist 19/19 PASS | Fmax CHƯA CHẠY (không có Vivado) |
+| 7 Tổng hợp + post-synth | Yosys xc7, kiểm latch, mức logic, mô phỏng netlist | `syn/*` | 133 FF / 313 LUT / 0 latch; netlist 19/19 PASS; Vivado sau route 261 LUT / 135 FF, WNS +3,430 ns | — |
 | 8 Tổng hợp kết quả | Tài liệu này, README | `doc/05_results.md`, `README.md` | — | — |
 
-Ghi chú về quy trình: đề bài yêu cầu dừng sau mỗi giai đoạn và viết từng module rồi mới viết module tiếp theo. Theo yêu cầu của
-người dùng, các giai đoạn được chạy liên tục không dừng chờ xác nhận. `i2c_sync_filter` và `i2c_bit_ctrl` được viết và PASS unit test
+Ghi chú về quy trình: `i2c_sync_filter` và `i2c_bit_ctrl` được viết và PASS unit test
 tuần tự; `i2c_byte_ctrl`, `i2c_regs_apb`, `i2c_master_top` được viết cùng lúc rồi kiểm tra unit test theo đúng thứ tự.
 
 ---
 
 ## 11. Hạn chế và việc còn lại
 
-1. **Fmax / STA Artix-7 chưa chạy** — cần Vivado (`vivado -mode batch -source syn/run_syn.tcl`). Netlist dùng cho mô phỏng post-synthesis là của Yosys, không phải Vivado.
+1. STA Vivado mới chạy ở chế độ out-of-context (mục 8.1), chưa có top gắn chân board và bitstream. Netlist dùng cho mô phỏng post-synthesis là của Yosys, không phải Vivado.
 2. **XSim, Questa chưa chạy** — script đã có (`sim/run_xsim.sh`, `sim/run_questa.do`) nhưng chưa được thử, có thể cần chỉnh nhỏ.
 3. Mô phỏng netlist là zero-delay (không SDF); bus là mô hình lý tưởng (không rise/fall time). Biên tHIGH ở Sm trên board thực xem spec 8.5.
 4. Các điều kiện A3, A5, A6 (owner = 1) chỉ được kiểm ở mức unit test (Icarus), chưa có trong coverage Verilator của hệ thống.
 5. Hệ nhiều master: chỉ hỗ trợ phát hiện mất phân xử, không có đồng bộ clock đầy đủ (spec 15).
-6. Testbench phải tránh một hành vi của Verilator 5.055 (biểu thức đối số task bị đánh giá lại nhiều lần — `04_bug_log.md` E14).
+6. Giới hạn tìm thêm khi nhóm kiểm tra chéo (testbench nhỏ trong `loi_B_kiem_tra/thi_nghiem/` của gói nộp):
+   - **R01:** khi một master khác đang giữ bus, phần mềm tắt rồi bật EN sẽ xóa BUSY; lệnh START sau đó được nhận và lõi kéo SDA
+     lúc SCL đang thấp. Phần mềm không nên tắt/bật EN khi bus đang bận.
+   - **R02:** với PRER ≤ 2, mọi START đều báo mất phân xử; với PRER = 1–2, BUSY còn kẹt ở 1 sau STOP. Giới hạn của spec
+     (PRER ≥ FILTER_LEN + 2) đã loại các giá trị này, nhưng RTL không chặn.
+   - **R03:** ghi EN = 0 ngay sau cạnh xuống của SCL có thể tạo xung SCL thấp ngắn nhất 30 ns trên bus.
+7. Testbench phải tránh một hành vi của Verilator 5.055 (biểu thức đối số task bị đánh giá lại nhiều lần — `04_bug_log.md` E14).

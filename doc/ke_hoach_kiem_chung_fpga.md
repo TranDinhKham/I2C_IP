@@ -99,7 +99,7 @@ Mô hình gồm người dùng giả lập → chân công tắc/nút nhấn →
 
 ## 6. Buổi 4 · Tổng hợp và triển khai trong Vivado
 
-**Đã thực hiện T004 ngày 03/12/2026.** Log có BUILD_SUCCESS, Bitgen thành công và mã thoát 0. Lõi OOC: 98 LUT/76 FF; top sau route: 89 LUT/85 FF. WNS +5,271 ns, WHS +0,139 ns, TNS/THS 0; DRC/methodology 0. Check_timing không có clock hoặc endpoint nội bộ chưa ràng buộc; 20 input/13 output được loại timing bằng false path, nên kết luận chỉ áp dụng phạm vi nội bộ đã phân tích. Fmax lõi 252,8 MHz là ước lượng OOC sau synthesis, có cảnh báo thiếu HD.CLK_SRC; không gọi là Fmax sau route. Chi tiết và link report nằm trong [báo cáo chương 6](bao_cao_do_an.md#6-tổng-hợp-và-timing).
+**Đã thực hiện T004 ngày 03/12/2026.** Log có BUILD_SUCCESS, Bitgen thành công và mã thoát 0. Lõi OOC: 98 LUT/76 FF; top sau route: 89 LUT/85 FF. WNS +5,271 ns, WHS +0,139 ns, TNS/THS 0; DRC/methodology 0. Check_timing không có clock hoặc endpoint nội bộ chưa ràng buộc; 20 input/13 output được loại timing bằng false path, nên kết luận chỉ áp dụng phạm vi nội bộ đã phân tích. Fmax lõi 252,8 MHz là ước lượng OOC sau synthesis, có cảnh báo thiếu HD.CLK_SRC; không gọi là Fmax sau route. Chi tiết và link report nằm trong [báo cáo chương 6](bao_cao_do_an.md#5-tổng-hợp-và-triển-khai-trên-fpga).
 
 Công cụ chạy thành công từ một bản sao Vivado 2023.2 ở đường dẫn ASCII, dự án từ `D:/i2c_build`. Bản cài trong APP có Unicode dù đi qua junction D:/Xilinx vẫn lỗi đọc thư viện synthesis; đã giữ log lỗi đầu và tạo bản sao ASCII riêng. Bản cài gốc không thay đổi; wrapper và hash nguồn trong validation phục vụ chạy lại. Các bước dưới là hướng dẫn tái lập.
 

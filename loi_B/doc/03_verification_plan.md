@@ -1,12 +1,12 @@
 # 03 — Kế hoạch kiểm chứng (Verification Plan)
 
-Tài liệu này mô tả cách kiểm chứng lõi `i2c_master_top` theo đặc tả `01_spec.md` v1.1 và kiến trúc `02_architecture.md`:
+Tài liệu này mô tả cách kiểm chứng lõi `i2c_master_top` theo đặc tả `01_spec.md` v1.2 và kiến trúc `02_architecture.md`:
 môi trường testbench, danh sách test case, assertion, coverage, ánh xạ tính năng → kiểm chứng, và tiêu chí hoàn thành.
 
 ---
 
 ## 1. Mục tiêu và tiêu chí hoàn thành
-Theo mục 5.3 của đề bài:
+Tiêu chí hoàn thành:
 1. 100% test case PASS, không có assertion nào bị vi phạm.
 2. Functional coverage 100% (hoặc giải thích rõ các bin không đạt / bị loại trừ).
 3. Code coverage (line/branch/toggle; FSM qua covergroup) ≥ 90% trên `rtl/` (đo bằng Verilator).
@@ -25,7 +25,7 @@ Theo mục 5.3 của đề bài:
 | Unit test | Icarus 14.0 | `tb/unit/*` |
 | Tổng hợp | Yosys 0.71 `synth_xilinx -family xc7` | Thay cho Vivado (không có trên máy) |
 | Mô phỏng netlist | Icarus 14.0 + thư viện mô phỏng Xilinx của Yosys (`cells_sim.v`) | Zero-delay, cấu hình tham số mặc định |
-| XSim / Questa | **CHƯA CHẠY** — không có công cụ trên máy | Vẫn cung cấp `sim/run_xsim.sh`, `sim/run_questa.do` (chưa thử) |
+| XSim / Questa | **CHƯA CHẠY** | Vẫn cung cấp `sim/run_xsim.sh`, `sim/run_questa.do` (chưa thử) |
 
 Lý do chọn Verilator làm simulator chính: Icarus không hỗ trợ concurrent assertion và covergroup (đã thử, mục 2 của `05_results.md`);
 Verilator 5.055 hỗ trợ cả hai và đã chạy được trên máy này với g++ 14 của MSYS2.
@@ -93,7 +93,7 @@ từ bus monitor, không có lỗi APB.
 | T07 | repeated_start | Repeated START (F06) | Ghi con trỏ rồi Sr đọc; chuỗi Sr liên tiếp | Monitor thấy Sr, không có P giữa; tSU;STA, tHD;STA, tLOW trước Sr đạt UM10204 |
 | T08 | addr_nack | Phát hiện NACK địa chỉ (F09) | Địa chỉ không tồn tại; slave `nack_addr=1` | RxACK=1 sau STA\|WR; STO giải phóng bus; BUSY=0 |
 | T09 | data_nack | NACK giữa chừng (F09) | `nack_after=3`, ghi 5 byte | RxACK=0,0 rồi 1 ở byte dữ liệu thứ 3; phần mềm STO; mem chỉ có 2 byte |
-| T10 | clock_stretch | Clock stretching (F10) | `stretch_mode` byte (50 µs) và bit (3 µs), ghi + đọc, 2 tốc độ | Dữ liệu đúng; monitor ghi nhận pha thấp bị kéo dài; tHIGH sau stretching vẫn ≥ min |
+| T10 | clock_stretch | Clock stretching (F10) | `stretch_mode` byte (50 µs) và bit (10 µs), ghi + đọc, 2 tốc độ | Dữ liệu đúng; monitor ghi nhận pha thấp bị kéo dài; tHIGH sau stretching vẫn ≥ min |
 | T11 | speed_100k_400k | Prescaler và định thời (F03, mục 8) | PRER=199 rồi 49 (đổi khi EN=0), ghi + đọc + Sr | Chu kỳ SCL trong lệnh = 5(PRER+1)+L+c ±1 chu kỳ; f ≤ f_nom; mọi thông số bảng 8.5 thỏa UM10204 |
 | T12 | arbitration_lost | Mất phân xử (F11) | (a) A1: master phụ kéo SDA ở bit 7 (=1) của 0xA0; (b) A4: master phụ tạo START rồi DUT STA\|WR; (c) A1 ở bit NACK của lệnh RD; (d) A6: START lạ khi DUT đang chuẩn bị START | STATUS = 0x61 (a), AL=1, IF=1, TIP=0; DUT không còn tạo cạnh SCL; sau STOP của master phụ BUSY=0; thử lại thành công, AL bị xóa |
 | T13 | reset_mid_transfer | Reset giữa giao dịch (mục 12) | (a) reset khi DUT đang phát byte dữ liệu; (b) reset khi slave đang kéo SDA thấp (đang đọc) | Ngay khi PRESETn=0: `scl_oe=sda_oe=irq=0`; sau reset mọi thanh ghi = reset, BUSY=0; (b) STA\|WR → AL (A2); sau khi reset slave, giao dịch đầy đủ PASS |
@@ -137,7 +137,7 @@ Mỗi vi phạm in `ASSERTION FAILED: <ID> ...` và tăng bộ đếm lỗi củ
 | Covergroup / coverpoint | Bin | Nguồn mẫu |
 |---|---|---|
 | `cg_bit_fsm.cp_state` | 16 trạng thái của `i2c_bit_ctrl` | Trạng thái FSM, mỗi PCLK (RTL) |
-| `cg_bit_fsm.cp_trans` | 21 chuyển trạng thái bình thường + 15 chuyển "hủy về IDLE" (một cho mỗi trạng thái ≠ IDLE) | như trên |
+| `cg_bit_fsm.cp_trans` | 15 chuyển trạng thái bình thường + 15 chuyển "hủy về IDLE" (một cho mỗi trạng thái ≠ IDLE) | như trên |
 | `cg_byte_fsm.cp_state` | 6 trạng thái của `i2c_byte_ctrl` | Trạng thái FSM (RTL) |
 | `cg_byte_fsm.cp_trans` | 10 chuyển bình thường + 4 chuyển hủy (START, WRITE, READ, ACK → IDLE do AL/EN) | như trên |
 | `cg_txn.cp_rxack` | ACK, NACK (bit 9 của byte DUT ghi) | Monitor, mỗi byte |

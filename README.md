@@ -68,6 +68,8 @@ sim/      verify_x016.py          hồi quy đầy đủ (IP, board, probe, cont
 doc/      spec.md                 đặc tả, FSM, thông số thời gian, yêu cầu
           bao_cao_do_an.md        báo cáo đồ án (cả hai lõi)
           xuat_pdf.py, ve_so_do.py  xuất báo cáo ra PDF (Chrome/Edge headless), vẽ hai sơ đồ
+          ve_hinh_bao_cao.py      vẽ các hình minh hoạ và hai dạng sóng T9/T12 vào doc/hinh/
+          fig/, hinh/             hình của báo cáo (hinh/ gồm cả ảnh chụp GTKWave, Vivado)
           sva.md, hinh_dang_song_va_anh_xa_test.md, ra_soat_timing_xdc.md, ...
 evidence/ log, VCD, report Vivado, bitstream của các lượt chạy hiện tại; fig/ hình dạng sóng
 loi_B/    lõi B nguyên trạng theo commit của tác giả (rtl/ tb/ sim/ syn/ doc/)

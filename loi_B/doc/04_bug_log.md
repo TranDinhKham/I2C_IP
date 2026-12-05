@@ -2,8 +2,8 @@
 
 Ghi lại mọi lỗi tìm được trong quá trình thiết kế và kiểm chứng: mô tả, nguyên nhân, cách sửa, và test/công cụ đã phát hiện.
 Lỗi được chia thành hai nhóm: **lỗi thiết kế** (đặc tả hoặc RTL) và **lỗi môi trường kiểm chứng** (testbench, script, công cụ).
-Nguồn phát hiện: tự rà soát khi thiết kế; review đối kháng nhiều góc nhìn (đặc tả: 4 reviewer + 1 phán xử; RTL: 3 reviewer bắt buộc
-tái hiện lỗi bằng mô phỏng + 1 phán xử); unit test; hồi quy hệ thống T01–T19.
+Nguồn phát hiện: tự rà soát khi thiết kế; rà soát chéo đặc tả theo nhiều góc nhìn (UM10204, nhất quán, kiểm chứng, hiện thực);
+rà soát RTL có yêu cầu tái hiện lỗi bằng mô phỏng; unit test; hồi quy hệ thống T01–T19.
 
 ## 1. Lỗi thiết kế (đặc tả / RTL)
 
@@ -15,17 +15,17 @@ tái hiện lỗi bằng mô phỏng + 1 phán xử); unit test; hồi quy hệ 
 | B04 | Lớn | 1–3 | A3 báo mất phân xử sai khi master khác START hợp lệ ngay sau tBUF min; A5 không có định nghĩa quan sát được (STOP của chính lõi bị coi là STOP lạ) | A3 lấy mẫu lại SDA ở cuối tBUF; owner chỉ xóa sau tBUF | owner xóa ngay khi bộ phát hiện thấy STOP của chính lõi; A3 = "không thấy STOP trong tBUF"; A5 loại trừ chuỗi STOP của lõi | Review đặc tả (UM10204 + nhất quán) | `tb_i2c_bit_ctrl` A3, A5 |
 | B05 | Lớn | 1 | Có thể tạo void message (S–P) hoặc đọc ngay sau START bằng cách tách thành 2 lệnh (STA rồi STO / RD) | Kiểm tra tổ hợp chỉ trong một lệnh; lệnh chỉ-STA hợp lệ | Lệnh chỉ-STA không hợp lệ (spec 7.2, C3) | Review đặc tả | `tb_i2c_regs_apb` (ma trận 60 tổ hợp), T17 |
 | B06 | Lớn | 1 | Bộ lọc glitch FILTER_LEN = 6 chỉ đảm bảo loại xung ≤ 50 ns đúng tại biên, không có biên cho pha lấy mẫu/metastability | Xung bất đồng bộ W được lấy ⌈W/T⌉ mẫu; điều kiện loại đúng là W ≤ (FILTER_LEN − 2)·T | FILTER_LEN mặc định ⌈50 ns·f_clk⌉ + 2 = 7 | Review đặc tả (UM10204 + hiện thực + kiểm chứng) | `tb_i2c_sync_filter` (50/55 ns loại, 80 ns qua), T18 |
-| B07 | Lớn | 1–3 | A4 (START khi bus bận) được xét ở bit_ctrl, 2 chu kỳ sau khi chấp nhận lệnh: TIP lên 1 vài chu kỳ; AL có thể bị xóa/đặt cùng cạnh | A4 ở cuối đường ống lệnh | `i2c_regs_apb`: `a4_lost` tại chu kỳ chấp nhận → AL = IF = 1, không phát `go`, TIP không lên; bit_ctrl giữ A4 dự phòng | Phán xử review đặc tả | `tb_i2c_regs_apb` (A4: TIP = 0), T12 (b) |
+| B07 | Lớn | 1–3 | A4 (START khi bus bận) được xét ở bit_ctrl, 2 chu kỳ sau khi chấp nhận lệnh: TIP lên 1 vài chu kỳ; AL có thể bị xóa/đặt cùng cạnh | A4 ở cuối đường ống lệnh | `i2c_regs_apb`: `a4_lost` tại chu kỳ chấp nhận → AL = IF = 1, không phát `go`, TIP không lên; bit_ctrl giữ A4 dự phòng | Review đặc tả | `tb_i2c_regs_apb` (A4: TIP = 0), T12 (b) |
 | B08 | Lớn | 3 | **Lệnh cấp bit "mồ côi"**: nếu xung `al` (A5/A6) rơi đúng chu kỳ `byte_ctrl` vừa phát `bit_valid`, byte_ctrl hủy nhưng bit_ctrl vẫn nhận lệnh → lõi tiếp tục lái bus sau khi mất phân xử (vi phạm P1/P2), lệnh kế tiếp bị hỏng (START bị bỏ, byte gửi khi owner = 0) | `S_IDLE` của bit_ctrl nhận `cmd_valid` mà không xét xung `al` đã đăng ký cùng chu kỳ | `i2c_bit_ctrl`: `if (cmd_valid && !al)` | Review RTL — **2 reviewer độc lập** cùng tái hiện bằng mô phỏng quét offset (chỉ 1 offset/13 lỗi) | Chạy lại kịch bản tái hiện: 0/13 và 0/12 offset vi phạm; T12, T16 PASS |
 | B10 | Lớn | 3 | **START lạ bị bỏ sót**: nếu bộ phát hiện thấy START của master khác đúng chu kỳ bit_ctrl đang ở IDLE nhận lệnh START (owner = 0), cả A4 lẫn A6 đều không kích hoạt → lõi vẫn tạo "START" ~6u sau, kéo SDA khi master kia giữ SCL thấp, rồi cắt ngắn pha cao SCL của master kia (480 ns < tHIGH min 600 ns ở Fm) | A4 ở bit_ctrl dùng `busy` (cập nhật trễ 1 chu kỳ); A6 chỉ xét từ STA_HOLD | A4 trong `S_IDLE`: `(busy \|\| sta_det) && !owner` | Review RTL (2 core trên một bus, quét độ lệch k: chỉ k = 71 @PRER=9 và k = 311 @PRER=49 lỗi) | Quét lại 41 + 41 điểm: 0 vi phạm, master B giữ tHIGH = 1100 ns |
-| B11 | Nhỏ | 3 | Tắt EN trong vòng L chu kỳ sau khi lõi kéo SDA (bước 4 START) → START của chính lõi còn trong bộ lọc đặt lại BUSY = 1; lệnh khôi phục EN=0/EN=1/STA thất bại do A4 trong ~11 chu kỳ | `sta_det` ưu tiên hơn `ena_fall`; START trễ L chu kỳ qua bộ lọc | `ena_fall` ưu tiên; bộ phát hiện bị khóa `DET_MUTE = FILTER_LEN + 5` chu kỳ sau EN 1→0 nếu lõi đang sở hữu bus/bận (spec 7.6). Ghi chú: agent phán xử xếp lỗi này là "khoảng trống đặc tả" và đề xuất chỉ ghi vào spec; nhóm chọn sửa RTL để giữ đảm bảo mạnh hơn của spec 7.6 | Review RTL (quét offset 63–75: 4 offset lỗi) | Quét lại: 0/16 offset lỗi |
+| B11 | Nhỏ | 3 | Tắt EN trong vòng L chu kỳ sau khi lõi kéo SDA (bước 4 START) → START của chính lõi còn trong bộ lọc đặt lại BUSY = 1; lệnh khôi phục EN=0/EN=1/STA thất bại do A4 trong ~11 chu kỳ | `sta_det` ưu tiên hơn `ena_fall`; START trễ L chu kỳ qua bộ lọc | `ena_fall` ưu tiên; bộ phát hiện bị khóa `DET_MUTE = FILTER_LEN + 5` chu kỳ sau EN 1→0 nếu lõi đang sở hữu bus/bận (spec 7.6). Ghi chú: lỗi này cũng có thể xem là khoảng trống đặc tả và chỉ cần ghi vào spec; nhóm chọn sửa RTL để giữ đảm bảo mạnh hơn của spec 7.6 | Review RTL (quét offset 63–75: 4 offset lỗi) | Quét lại: 0/16 offset lỗi |
 | B12 | Nhỏ | 6 | Bản sửa đầu tiên của B11 khóa bộ phát hiện sau **mọi** lần EN 1→0, kể cả khi lõi đang rảnh → START của master khác xảy ra trong 12 chu kỳ sau khi tắt EN bị bỏ sót, BUSY không lên | Cửa sổ khóa quá rộng | Chỉ khóa khi lúc EN rơi lõi sở hữu bus hoặc FSM ≠ IDLE | **T19** (phần 1: master phụ START ngay sau khi tắt EN) — hồi quy hệ thống bắt được lỗi do chính bản sửa tạo ra | T19 PASS, kịch bản B11 vẫn 0/16 lỗi |
 | B09 | Nhỏ | 3 | Sự kiện `done`/`al` đã nằm trong đường ống vẫn cập nhật IF/AL/RXR **một chu kỳ sau** cạnh xóa EN, trái spec 7.4 | regs ghi nhận `done`/`al_evt` không xét EN | `done_c = done & ctrl_en`, `al_c = al_evt & ctrl_en` | Review RTL (tái hiện: offset 9 cập nhật sai) | Kịch bản tái hiện: offset 9 → IF = 0 (hủy), offset 10 (trùng cạnh) → IF = 1 đúng spec |
 
 Ghi chú: B01–B07 được phát hiện và sửa **trước** khi chạy hồi quy hệ thống (ở mức đặc tả/kiến trúc và unit test), nên T01–T19 không
-"thấy" chúng. B08–B11 được tìm bởi review RTL đối kháng có tái hiện bằng mô phỏng, sau khi mọi unit test đã PASS — các unit test
+"thấy" chúng. B08–B11 được tìm khi rà soát RTL có tái hiện bằng mô phỏng, sau khi mọi unit test đã PASS — các unit test
 ban đầu không bắt được vì cửa sổ lỗi chỉ rộng 1–4 chu kỳ PCLK và cần một master thứ hai chạy lệch pha đúng thời điểm. Các kịch bản
-tái hiện được giữ lại làm hồi quy (`tb/unit/regress_review/`, xem `05_results.md`).
+tái hiện được giữ lại làm hồi quy (`tb/unit/review/`, xem `05_results.md`).
 
 ## 2. Lỗi môi trường kiểm chứng (testbench / script / công cụ)
 

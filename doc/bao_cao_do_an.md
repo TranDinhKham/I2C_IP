@@ -1,9 +1,5 @@
 # THIẾT KẾ VÀ KIỂM CHỨNG LÕI IP I2C MASTER TRÊN FPGA SỬ DỤNG VERILOG/SYSTEMVERILOG
 
-> **Trạng thái nguồn cuối — 05/12/2026:** RTL SHA256 `f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74`. Kiểm chứng cuối **X016** (review chéo đạt, C003): ba seed T1–T21 đạt 2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch; timing bus đủ 11 phép kiểm; 16 negative control; board Icarus 10 và board XSim 17 phép kiểm; formal QDIV1/2 đạt; SVA 0 ([mục 5](#5-kiểm-chứng)). Vivado **X009** trên cùng RTL: IP OOC **89 LUT/76 FF**, top routed **93 LUT/85 FF**, WNS **+5,262 ns**, WHS **+0,174 ns**, DRC/methodology **0** ([mục 6](#6-tổng-hợp-và-timing)). Chưa có mô phỏng SDF sau route hoàn tất và không đo trên board thật.
-
-> **Hai lõi:** lõi A (chương 3–6, Ngô Việt Hoàng) là lõi chính. Lõi B là lõi mở rộng APB3 của Trần Đình Khâm, trình bày ở [chương 7](#7-lõi-mở-rộng-apb3-phần-của-trần-đình-khâm). Nhóm đã chạy lại lõi B: T01–T19 đạt 19/19 trên RTL và netlist. Vivado OOC sau route cho 261 LUT / 135 FF, WNS +3,430 ns ở 100 MHz ([minh chứng](../loi_B_kiem_tra/README.md)).
-
 **Môn:** Thiết kế vi mạch số và lõi IP  
 **Nhóm 11:** Ngô Việt Hoàng – 23200086; Trần Đình Khâm – 23200044  
 **Giảng viên hướng dẫn:** Bùi An Đông  
@@ -12,749 +8,574 @@
 **Ngày cập nhật:** 05/12/2026  
 **Trạng thái:** bản nộp.
 
-> **Lịch sử phiên bản:** X007 (04/12) sửa `qtick` để FSM chờ SCL thấp cả khi QDIV=1 và thêm kiểm tham số (hồ sơ X007). X016 (04/12) bổ sung monitor timing dữ liệu M1 và ca T21, không đổi RTL ([hồ sơ X016](../evidence/X016-final-20261205-150222-summary.json)). Các số T001/T005/T009, hình T003/X004 và build T004 là mốc lịch sử của nguồn trước X007, chỉ được nhắc kèm nhãn "lịch sử".
-
 ## 1. Giới thiệu
 
-### 1.1 Mục tiêu
+### 1.1 Bài toán
 
-Đề tài thiết kế một lõi IP I2C Master bằng Verilog, có thể tái sử dụng trong một hệ thống FPGA. Lõi nhận lệnh từ logic hệ thống, tạo giao dịch trên SCL/SDA và trả dữ liệu cùng trạng thái hoàn tất/lỗi. Phần kiểm chứng cần thể hiện được cả giao dịch thành công lẫn phản ứng trước NACK, clock stretching, yêu cầu khi bận và reset giữa giao dịch.
+I2C là chuẩn giao tiếp nối tiếp hai dây rất phổ biến: cảm biến, EEPROM, RTC, màn hình nhỏ đều dùng nó. Trong một hệ thống trên FPGA, logic điều khiển thường cần "nói chuyện" với các chip này. Vì vậy một lõi IP I2C Master gọn, dễ gắn vào thiết kế khác và đã được kiểm chứng kỹ là một khối dùng lại được nhiều lần.
 
-Phạm vi triển khai hiện tại là single master, địa chỉ 7 bit, Standard-mode mục tiêu 100 kHz với clock hệ thống 100 MHz. IP hỗ trợ ghi/đọc 1–255 byte, truy cập một byte địa chỉ thanh ghi, repeated START và clock stretching. Bản top Basys 3 giữ giao dịch trực tiếp một byte để làm demo hồi quy. Lõi A chưa tích hợp APB/AXI, địa chỉ 10 bit, arbitration hoặc bus recovery. Các hướng APB3, Fast-mode và phát hiện mất phân xử được lõi B hiện thực ([chương 7](#7-lõi-mở-rộng-apb3-phần-của-trần-đình-khâm)). Căn cứ: [đặc tả](spec.md), [RTL](../rtl/i2c_master.v), [top demo](../fpga/basys3_top.v).
+Đề tài của nhóm là thiết kế lõi IP I2C Master ở mức RTL, kiểm chứng bằng mô phỏng và tổng hợp lên FPGA Artix-7 (board Basys 3). Lõi chính (gọi là **lõi A**) do Ngô Việt Hoàng thực hiện. Trần Đình Khâm làm thêm một **lõi mở rộng** có giao tiếp APB3 (gọi là **lõi B**), trình bày ngắn ở chương 6.
 
-### 1.2 Điều kiện thực hiện và mức minh chứng
+### 1.2 Đối chiếu với đề tài đã đăng ký
 
-Nhóm chưa có board Basys 3 để đo thực tế. Do đó báo cáo trình bày kết quả mô phỏng tự kiểm tra, assertion, các thử nghiệm cài lỗi, mô phỏng mức board và báo cáo tổng hợp. X009 đã chạy Vivado 2023.2 trên laptop cho đúng RTL hiện tại, hoàn tất place & route và tạo bitstream cho xc7a35tcpg236-1; [log build](../evidence/X009-summary.json) và các report cùng lượt đã được lưu. Chưa nạp hoặc đo trên board thật. Phạm vi đã được chốt là nghiên cứu lý thuyết dựa trên mô phỏng, formal và tổng hợp; mô phỏng mức board được chấp nhận cho phần trình diễn. Bitstream và report Vivado được chuẩn bị làm minh chứng build/timing tĩnh. Không có yêu cầu demo hoặc số đo phần cứng trong phạm vi hiện tại.
+Đề tài đăng ký yêu cầu: thiết kế RTL bằng Verilog/SystemVerilog; hỗ trợ START/STOP, Read/Write, địa chỉ 7 bit, ACK/NACK; mô phỏng và kiểm chứng bằng testbench; tổng hợp để đánh giá tài nguyên và khả năng triển khai trên FPGA. Bảng dưới cho thấy từng yêu cầu được lõi A đáp ứng ở đâu.
 
-| Công cụ / phương pháp | Vai trò và căn cứ |
+| Yêu cầu của đề tài | Lõi A thực hiện | Kiểm chứng bằng |
+|---|---|---|
+| Thiết kế RTL bằng Verilog/SystemVerilog | Lõi viết bằng Verilog (một module khoảng 400 dòng, có vài cấu trúc SystemVerilog như `$fatal` kiểm tham số); testbench viết bằng SystemVerilog | Chương 3, chương 4 |
+| START / STOP | Các trạng thái START, STOP, RESTART (repeated START) trong FSM | Assertion A6, A7; mọi test có kiểm số START/STOP trên dây |
+| Read / Write | Ghi và đọc 1–255 byte, có hoặc không có byte địa chỉ thanh ghi | T1–T3, T8–T11, T13, T16, T17 |
+| Địa chỉ 7 bit | Cổng `slave_addr[6:0]`, byte đầu = địa chỉ + bit R/W | 5 slave mô phỏng ở 5 địa chỉ khác nhau; T4, T14 dùng địa chỉ không tồn tại |
+| Xử lý ACK / NACK | Nhận ACK/NACK của slave, báo `ack_err` và dừng bằng STOP; master tự NACK byte đọc cuối | T4, T12, T14, T18, T19, T21; assertion A10, A11, A13 |
+| Mô phỏng, kiểm chứng bằng testbench | 21 nhóm test, 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức, mô phỏng mức board | Chương 4 |
+| Tổng hợp, đánh giá tài nguyên | Vivado: 89 LUT / 76 FF cho lõi; 93 LUT / 85 FF cho cả top demo | Chương 5 |
+| Khả năng triển khai trên FPGA | Place & route đạt timing 100 MHz, tạo được bitstream cho Basys 3, mô phỏng mức chân bằng Vivado XSim | Chương 5, mục 4.7 |
+
+Như vậy lõi A tự nó đã phủ đủ phạm vi đề tài. Lõi B là phần làm thêm, không thay thế lõi A.
+
+### 1.3 Điều kiện thực hiện
+
+Nhóm **không có board Basys 3** để đo thực tế. Vì vậy mọi kết quả trong báo cáo đến từ mô phỏng, chứng minh hình thức và báo cáo của công cụ tổng hợp. Vivado được dùng cho hai việc: (1) tổng hợp, place & route, kiểm tra timing và tạo bitstream; (2) mô phỏng top Basys 3 ở mức chân bằng XSim, thay cho việc bấm nút và nhìn LED trên board thật. Báo cáo không khẳng định thiết kế đã chạy trên phần cứng.
+
+| Công cụ | Dùng để |
 |---|---|
-| Icarus Verilog 12.0 (devel) | Biên dịch/chạy testbench IP, board và các probe; phiên bản trong [log X016](../evidence/X016-final-20261205-150222-icarus-version.log) |
-| GTKWave | Dùng để mở VCD khi trình bày; hai save file T003 đã tạo, chưa kiểm trong GUI ở phiên này |
-| Python và Pillow | Tạo hai PNG từ VCD, giải mã byte/ACK từ cạnh bus; [script](../sim/plot_vcd.py), kiểm tra T003 |
-| Yosys qua yowasp-yosys | Tổng hợp và formal; [phiên bản trong X016](../evidence/X016-final-20261205-150222-yosys-version.log), formal QDIV1/2 đạt ([Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log)) |
-| Vivado 2023.2, Build 4029153 | X009 tổng hợp lõi OOC, triển khai top đến bitstream trên RTL hiện tại; [log](../evidence/X009-summary.json), [tóm tắt số liệu](../evidence/X009-summary.json). Vivado XSim chạy mô phỏng RTL mức board ([X016](../evidence/X016-xsim-20261205_150223-summary.json)) |
+| Icarus Verilog 12 | Chạy testbench lõi, testbench board và các probe |
+| Yosys (YoWASP) | Ước lượng tổng hợp; chứng minh hình thức (k-induction) |
+| Vivado 2023.2 | Tổng hợp, place & route, timing, bitstream; mô phỏng mức board bằng XSim |
+| GTKWave, Python | Xem dạng sóng; vẽ hình và giải mã byte từ file VCD |
 
-Không dùng PASS mô phỏng để khẳng định đã nạp hoặc chạy trên board thật. Các nhóm test, phép kiểm, giao dịch và assertion là những đại lượng khác nhau. Mọi kết quả hiện tại lấy từ lượt X016 trên RTL `f7b87e1f…` (mục 5) và build X009 trên cùng RTL (mục 6).
+### 1.4 Phân công
 
-### 1.3 Phân công
-
-| Thành viên | Phần việc chính |
+| Thành viên | Phần việc |
 |---|---|
-| Ngô Việt Hoàng – 23200086 | Lõi A: đặc tả, RTL Verilog, testbench T1–T21, assertion và formal, tổng hợp Vivado, top Basys 3 và mô phỏng mức board (chương 3–6). Kiểm tra chéo lõi B (mục 7.5–7.6) |
-| Trần Đình Khâm – 23200044 | Lõi B: đặc tả, RTL SystemVerilog giao tiếp APB3, môi trường kiểm chứng có coverage, bug log (chương 7, thư mục `loi_B/`) |
-| Cả nhóm | So sánh hai lõi, báo cáo chung |
+| Ngô Việt Hoàng – 23200086 | Lõi A: đặc tả, RTL, testbench, assertion, formal, tổng hợp Vivado, top Basys 3, mô phỏng mức board (chương 2–5). Chạy lại kiểm tra chéo lõi B |
+| Trần Đình Khâm – 23200044 | Lõi B: đặc tả, RTL SystemVerilog giao tiếp APB3, môi trường kiểm chứng có coverage, nhật ký lỗi (chương 6) |
+| Cả nhóm | So sánh hai lõi, viết báo cáo |
 
-## 2. Tóm tắt giao thức I2C
+## 2. Cơ sở về giao thức I2C
 
-I2C dùng SCL và SDA theo kiểu open-drain, cần pull-up. SDA giữ ổn định khi SCL cao, trừ START/STOP. Mỗi byte có tám bit, MSB trước, rồi một bit ACK/NACK. Khi đọc, controller ACK các byte còn tiếp và NACK byte cuối. Target có thể giữ SCL thấp để kéo dài giao dịch. Standard-mode có tần số SCL tối đa 100 kHz. Tham khảo [NXP UM10204, Rev. 7.0](https://www.nxp.com/docs/en/user-guide/UM10204.pdf), §3.1 và bảng timing.
+Phần này chỉ tóm tắt những gì cần để hiểu thiết kế. Tài liệu gốc là đặc tả UM10204 của NXP [1]. Báo cáo giữ cách gọi master/slave như trong mã nguồn (bản UM10204 mới gọi là controller/target).
 
-Trong mã dự án giữ tên `master/slave`; bản UM10204 này dùng `controller/target`. Các sơ đồ dưới mô tả chính cách triển khai của IP trong [đặc tả dự án](spec.md).
+### 2.1 Bus hai dây open-drain
 
-| Chế độ của IP | Chuỗi giao dịch được triển khai |
+I2C chỉ có hai dây: **SCL** (clock) và **SDA** (dữ liệu). Cả hai là kiểu **open-drain**: mỗi thiết bị chỉ có thể **kéo dây xuống 0** hoặc **thả dây ra**. Khi không ai kéo, điện trở pull-up đưa dây lên 1. Vì thế không bao giờ có chuyện hai thiết bị lái hai mức ngược nhau gây chập. Mức trên dây là phép AND của tất cả thiết bị: chỉ cần một thiết bị kéo xuống là dây bằng 0.
+
+![Hình 2.1. Bus I2C open-drain: các thiết bị chỉ kéo xuống hoặc thả, pull-up đưa dây về 1](hinh/h2_1_bus_open_drain.png)
+
+Trong lõi A, mỗi chân được tách thành hai tín hiệu: `scl_oe`/`sda_oe` (1 = kéo xuống, 0 = thả) và `scl_i`/`sda_i` (mức đọc lại từ dây). Bộ đệm ba trạng thái đặt ở top: `assign sda = sda_oe ? 1'b0 : 1'bz;`. Lõi không bao giờ chủ động lái mức 1.
+
+### 2.2 START, STOP và khung byte
+
+Quy tắc cơ bản: **SDA chỉ được đổi khi SCL đang thấp**. Có hai ngoại lệ được dùng làm tín hiệu điều khiển:
+
+- **START (S):** SDA đi xuống khi SCL đang cao, báo bắt đầu giao dịch.
+- **STOP (P):** SDA đi lên khi SCL đang cao, báo kết thúc giao dịch.
+- **Repeated START (Sr):** một START mới phát ngay trong giao dịch, không qua STOP. Dùng khi cần đổi chiều từ ghi sang đọc mà không nhả bus.
+
+Dữ liệu đi theo từng byte, MSB trước. Sau 8 bit là **bit thứ 9 (ACK/NACK)**, do **bên nhận** lái: kéo SDA xuống 0 là ACK ("đã nhận"), để SDA bằng 1 là NACK. Byte đầu tiên luôn là địa chỉ 7 bit ghép với bit R/W (0 = ghi, 1 = đọc). Ví dụ địa chỉ 0x50 ghi thì byte trên dây là 0xA0.
+
+![Hình 2.2. Khung byte địa chỉ: START, 7 bit địa chỉ, R/W, ACK của slave, STOP](hinh/h2_2_khung_byte.png)
+
+Ai lái bit thứ 9 là điểm hay bị hỏi:
+
+- Master **ghi**: slave lái ACK/NACK. NACK nghĩa là slave từ chối, master phải dừng.
+- Master **đọc**: master lái ACK/NACK. Master ACK nếu còn muốn đọc tiếp và **NACK ở byte cuối** để báo slave thôi gửi. NACK này là bình thường, không phải lỗi.
+
+### 2.3 Clock stretching
+
+Slave được phép **giữ SCL ở mức thấp** để kéo dài thời gian khi chưa kịp xử lý. Master đã thả SCL nhưng đọc lại vẫn thấy 0 thì phải chờ cho tới khi SCL thực sự lên 1 rồi mới đếm tiếp. Lõi A hỗ trợ cơ chế này (mục 3.4).
+
+### 2.4 Các giao dịch lõi A hỗ trợ
+
+| Chế độ | Chuỗi trên bus |
 |---|---|
-| Ghi trực tiếp | START → ADDR+W → ACK → dữ liệu/ACK → STOP |
-| Đọc trực tiếp | START → ADDR+R → ACK → dữ liệu; master NACK byte cuối → STOP |
-| Ghi có địa chỉ thanh ghi | START → ADDR+W → ACK → REG → ACK → dữ liệu/ACK → STOP |
-| Đọc có địa chỉ thanh ghi | START → ADDR+W → ACK → REG → ACK → Sr → ADDR+R → ACK → dữ liệu; NACK cuối → STOP |
+| Ghi trực tiếp | S, ADDR+W, A, D0, A, …, Dn, A, P |
+| Đọc trực tiếp | S, ADDR+R, A, D0, A, …, Dn, NA, P |
+| Ghi có địa chỉ thanh ghi | S, ADDR+W, A, REG, A, D0, A, …, P |
+| Đọc có địa chỉ thanh ghi | S, ADDR+W, A, REG, A, **Sr**, ADDR+R, A, D0, A, …, Dn, NA, P |
 
-Một NACK do master chủ động kết thúc đọc là hành vi bình thường. `ack_err` của IP dùng để báo slave từ chối byte địa chỉ hoặc byte ghi; cần phân biệt hai trường hợp khi đọc dạng sóng.
+(A = ACK, NA = NACK. Chế độ "có địa chỉ thanh ghi" là cách truy cập điển hình của EEPROM và cảm biến.)
+
+### 2.5 Thông số thời gian Standard-mode
+
+Lõi A nhắm Standard-mode, SCL tối đa 100 kHz. Các ngưỡng chính theo UM10204 [1]:
+
+| Thông số | Ý nghĩa | Ngưỡng |
+|---|---|---|
+| f_SCL | Tần số SCL | ≤ 100 kHz |
+| tLOW / tHIGH | Thời gian SCL thấp / cao | ≥ 4,7 µs / ≥ 4,0 µs |
+| tHD;STA | Giữ sau START trước khi SCL xuống | ≥ 4,0 µs |
+| tSU;STA | Thiết lập trước repeated START | ≥ 4,7 µs |
+| tSU;STO | Thiết lập trước STOP | ≥ 4,0 µs |
+| tBUF | Bus rảnh giữa STOP và START kế tiếp | ≥ 4,7 µs |
+| tSU;DAT / tHD;DAT | SDA ổn định trước / sau cạnh SCL | ≥ 0,25 µs / ≥ 0 µs |
+| tVD;DAT, tVD;ACK | Từ cạnh xuống SCL tới khi SDA hợp lệ | ≤ 3,45 µs |
 
 ## 3. Thiết kế lõi IP
 
-### 3.1 Giao diện
+### 3.1 Giao diện và cách dùng
 
-Bảng dưới được đối chiếu trực tiếp với khai báo module [i2c_master.v](../rtl/i2c_master.v).
+Lõi có hai tham số: `SYS_CLK_HZ` (mặc định 100 MHz) và `I2C_HZ` (mặc định 100 kHz).
 
-| Cổng | Hướng | Độ rộng | Chức năng |
+| Cổng | Hướng | Rộng | Chức năng |
 |---|---|---:|---|
-| `clk` | vào | 1 | Clock hệ thống, cấu hình hiện tại 100 MHz |
-| `rst_n` | vào | 1 | Reset bất đồng bộ tích cực thấp |
-| `start` | vào | 1 | Yêu cầu bắt đầu, chỉ được nhận trong IDLE |
+| `clk`, `rst_n` | vào | 1 | Clock hệ thống; reset bất đồng bộ tích cực thấp |
+| `start` | vào | 1 | Yêu cầu bắt đầu giao dịch, chỉ được nhận khi rảnh |
 | `rw` | vào | 1 | 0 ghi, 1 đọc |
 | `slave_addr` | vào | 7 | Địa chỉ slave |
-| `use_reg` | vào | 1 | Có gửi byte địa chỉ thanh ghi hay không |
-| `reg_addr` | vào | 8 | Byte địa chỉ thanh ghi |
-| `nbytes` | vào | 8 | Số byte dữ liệu; 0 được chuẩn hóa thành 1 |
-| `wdata` | vào | 8 | Byte ghi cấp từ logic hệ thống |
-| `wdata_taken` | ra | 1 | Xung báo đã chốt byte ghi, bên cấp chuẩn bị byte tiếp |
-| `rdata` | ra | 8 | Byte đọc gần nhất |
-| `rdata_valid` | ra | 1 | Xung một chu kỳ báo byte đọc mới |
-| `busy` | ra | 1 | FSM đang khác IDLE |
-| `done` | ra | 1 | Xung một chu kỳ khi kết thúc giao dịch qua STOP |
-| `ack_err` | ra | 1 | Slave NACK; giữ đến lệnh mới hoặc reset |
-| `scl_i`, `sda_i` | vào | 1 mỗi cổng | Mức đọc lại từ bus |
-| `scl_oe`, `sda_oe` | ra | 1 mỗi cổng | 1 kéo thấp, 0 thả đường dây |
+| `use_reg`, `reg_addr` | vào | 1, 8 | Có gửi byte địa chỉ thanh ghi không, và giá trị của nó |
+| `nbytes` | vào | 8 | Số byte dữ liệu 1–255 (0 được hiểu là 1) |
+| `wdata` / `wdata_taken` | vào / ra | 8 / 1 | Byte cần ghi / xung báo lõi đã lấy byte, đưa byte tiếp theo |
+| `rdata` / `rdata_valid` | ra | 8 / 1 | Byte vừa đọc / xung báo có byte mới |
+| `busy` | ra | 1 | Lõi đang thực hiện giao dịch |
+| `done` | ra | 1 | Xung một chu kỳ khi giao dịch kết thúc bằng STOP |
+| `ack_err` | ra | 1 | Slave NACK; giữ tới lần `start` kế tiếp hoặc reset |
+| `scl_i`, `sda_i` | vào | 1 | Mức đọc lại từ bus |
+| `scl_oe`, `sda_oe` | ra | 1 | 1 kéo dây xuống, 0 thả dây |
 
-Phần ba trạng thái nằm ở top: `assign i2c_sda = sda_oe ? 1'b0 : 1'bz;`, tương tự cho SCL. Lõi không chủ động lái mức 1 lên bus.
+Cách dùng từ phía logic hệ thống:
 
-### 3.2 Kiến trúc dữ liệu và điều khiển
+1. Khi `busy = 0`: đặt `rw`, `slave_addr`, `use_reg`, `reg_addr`, `nbytes`. Nếu ghi thì đặt luôn byte đầu tiên lên `wdata`.
+2. Phát `start = 1` một chu kỳ. Lõi chốt toàn bộ tham số, `busy` lên 1. Thay đổi đầu vào sau đó không ảnh hưởng giao dịch đang chạy.
+3. Khi ghi nhiều byte: mỗi lần thấy `wdata_taken`, đưa byte kế tiếp lên `wdata`. Bên cấp dữ liệu có khoảng một byte I2C (cỡ 90 µs) để chuẩn bị.
+4. Khi đọc: mỗi lần `rdata_valid = 1` thì lấy `rdata`.
+5. Chờ `done`. Kiểm tra `ack_err`: bằng 1 nghĩa là slave đã từ chối địa chỉ hoặc một byte ghi.
 
-```mermaid
-flowchart LR
-    CMD["Lệnh: start, địa chỉ, rw, reg, nbytes"] --> LATCH["Chốt tham số và đếm byte"]
-    DATA["wdata"] --> BUF["Buffer ghi 1 byte"]
-    BUF --> SHIFT["Thanh ghi dịch 8 bit"]
-    LATCH --> FSM["FSM 10 trạng thái"]
-    DIV["Bộ chia QDIV, 4 pha"] --> FSM
-    FSM --> SHIFT
-    SHIFT --> RD["rdata / rdata_valid"]
-    FSM --> OE["scl_oe / sda_oe"]
-    PIN["SCL/SDA đọc lại"] --> SYNC["Đồng bộ 2 FF"]
-    SYNC --> FSM
-    SYNC --> STRETCH["Phát hiện SCL bị giữ thấp"]
-    STRETCH --> DIV
-```
+### 3.2 Kiến trúc
 
-Tại IDLE, một lệnh hợp lệ chốt `slave_addr`, `rw`, `reg_addr`, `use_reg`, số byte và byte ghi đầu tiên nếu đang ghi. Khi đã bận, phần nhận lệnh không được thực hiện nên thay đổi `start` không khởi động giao dịch thứ hai. `nbytes=0` được đổi thành 1 ngay khi chốt, tránh trường hợp đếm byte bằng 0 trong giao dịch. T6 và T15 kiểm hai hành vi này.
+Lõi gồm năm phần: khối chốt tham số và đếm byte, buffer ghi một byte, thanh ghi dịch 8 bit, bộ chia tần 4 pha và FSM điều khiển. Hai tín hiệu đọc lại từ bus đi qua bộ đồng bộ hai flip-flop trước khi FSM dùng.
 
-IP có buffer `wbuf_r` một byte. `wdata_taken` thể hiện việc lấy dữ liệu vào buffer, có thể đi trước lúc byte đó được phát hết trên dây. Nếu slave NACK giữa chừng, số byte đã cấp trước không nhất thiết bằng số byte slave đã nhận. T12 vì vậy dùng bộ đếm và giải mã trên bus để kiểm điểm dừng.
+![Hình 3.1. Kiến trúc dữ liệu và điều khiển của lõi A](fig/so_do_kien_truc.png)
 
-### 3.3 Bộ chia tần và clock stretching
+- **Chốt tham số:** tại trạng thái rảnh, một lệnh `start` chốt địa chỉ, chiều, byte thanh ghi, số byte và byte ghi đầu. `nbytes = 0` được đổi thành 1 ngay lúc chốt để bộ đếm byte không bao giờ bằng 0 trong giao dịch.
+- **Buffer ghi một byte:** lõi lấy trước byte kế tiếp vào buffer trong lúc đang gửi byte hiện tại, nên dữ liệu chảy liên tục mà không cần FIFO.
+- **Thanh ghi dịch:** dịch ra MSB trước khi ghi, dịch vào khi đọc.
+- **Bộ đồng bộ 2 FF:** SCL/SDA từ chân ngoài không đồng bộ với `clk`, nên phải qua hai flip-flop để tránh metastability.
 
-Công thức số học là `QDIV = floor(SYS_CLK_HZ / (4 * I2C_HZ))`; X007 thực thi bằng chia nguyên liên tiếp `(SYS_CLK_HZ / I2C_HZ) / 4` và guard tần số dương để tránh chia 0/tràn tích. Với cấu hình hiện tại, `QDIV = 100_000_000 / (4 × 100_000) = 250`. Bộ đếm dùng độ rộng `$clog2(QDIV)`, tức 8 bit ở cấu hình này; trường hợp QDIV nhỏ dùng tối thiểu một bit.
+### 3.3 Bộ chia tần 4 pha
 
-Một bit được chia thành bốn pha. Trong các trạng thái truyền bit, IP thả SCL ở pha 0, lấy mẫu SDA ở pha 1 khi cần, kéo SCL xuống ở pha 2 và chuẩn bị bit/trạng thái tiếp theo ở pha 3. Các trạng thái START, STOP, RESTART có thao tác riêng để giữ đúng thứ tự chuyển mức. SCL/SDA đi qua hai FF trước khi FSM sử dụng.
+Mỗi chu kỳ SCL được chia thành 4 phần bằng nhau, gọi là **quarter** Q0–Q3. Độ dài một quarter là `QDIV` chu kỳ clock hệ thống:
 
-Điều kiện `stretch = !scl_oe_r && !scl_in` cho biết master đã thả SCL nhưng mức đọc lại vẫn thấp. Từ X007, cả bộ chia và `qtick` của FSM đều bị chặn khi điều kiện này có hiệu lực, chờ SCL đồng bộ được thả. Việc chỉ dừng bộ đếm ở bản cũ bỏ lọt QDIV=1; probe tái hiện và patch/hash có trong hồ sơ X007. T5 kiểm stretching hữu hạn; IP chưa có timeout tự phục hồi nếu thiết bị giữ SCL vô hạn. Các watchdog thêm vào T005 thuộc môi trường testbench, không phải phần cứng IP.
+`QDIV = (SYS_CLK_HZ / I2C_HZ) / 4 = (100 000 000 / 100 000) / 4 = 250` → 1 quarter = 2,5 µs.
 
-### 3.4 FSM
+Mọi hành động của FSM xảy ra ở **cuối** một quarter (khi xung `qtick` bằng 1). Với một bit dữ liệu:
 
-FSM có đúng 10 mã trạng thái từ 0 đến 9. Sơ đồ sau rút gọn đường lặp pha/bit để trình bày các chuyển tiếp giữa trạng thái; căn cứ là các nhánh `case (state)` trong RTL.
+| Thời điểm | Hành động | Lý do |
+|---|---|---|
+| Cuối Q0 | Thả SCL (SCL lên 1) | Bắt đầu nửa cao của clock |
+| Cuối Q1 | Lấy mẫu SDA (khi đọc dữ liệu hoặc nhận ACK) | Đúng giữa nửa cao, SDA chắc chắn đã ổn định |
+| Cuối Q2 | Kéo SCL xuống 0 | Kết thúc nửa cao |
+| Cuối Q3 | Đặt bit kế tiếp lên SDA | Đúng giữa nửa thấp, xa cả hai cạnh SCL |
 
-```mermaid
-stateDiagram-v2
-    [*] --> IDLE
-    IDLE --> START: start khi rảnh
-    START --> ADDR: chuẩn bị bit địa chỉ
-    ADDR --> ADDR_ACK: đủ 8 bit
-    ADDR_ACK --> STOP: slave NACK
-    ADDR_ACK --> WRITE: ACK, ghi hoặc gửi REG
-    ADDR_ACK --> READ: ACK, đọc và đã xong REG
-    WRITE --> WRITE_ACK: đủ 8 bit
-    WRITE_ACK --> STOP: slave NACK hoặc hết dữ liệu ghi
-    WRITE_ACK --> WRITE: ACK, còn dữ liệu ghi
-    WRITE_ACK --> RESTART: ACK byte REG của lệnh đọc
-    RESTART --> START: đã thả SCL, SDA đang được thả
-    READ --> READ_ACK: đủ 8 bit, báo rdata_valid
-    READ_ACK --> READ: master ACK, còn byte
-    READ_ACK --> STOP: master NACK byte cuối
-    STOP --> IDLE: done
-```
+![Hình 3.2. Bốn pha của một bit trong lõi A: SDA chỉ đổi ở giữa nửa thấp, lấy mẫu ở giữa nửa cao](hinh/h3_3_bon_pha.png)
 
-Trong đọc nhiều byte, `last_byte = (byte_cnt == 1)` quyết định ACK/NACK. Sau tám bit, IP kéo SDA thấp nếu còn byte hoặc thả SDA nếu là byte cuối. Đây là vị trí được cài lỗi trên bản sao trong T005; T005 chỉ cài lỗi trên bản sao; X007 sửa tick stretching ở vị trí khác. `done`, `rdata_valid` và `wdata_taken` được xóa mặc định ở mỗi chu kỳ, rồi chỉ bật ở điều kiện tương ứng.
+Kết quả là SCL thấp 5 µs, cao 5 µs (chu kỳ 10 µs, 100 kHz), và SDA đổi 2,5 µs sau cạnh xuống, 2,5 µs trước cạnh lên. Cả hai đều có dư khá xa so với ngưỡng tVD ≤ 3,45 µs và tSU;DAT ≥ 0,25 µs. Các trạng thái START, STOP, RESTART dùng cùng bốn pha nhưng với thao tác riêng, ví dụ START kéo SDA xuống ở cuối Q0 khi SCL còn cao, rồi mới kéo SCL xuống ở cuối Q2.
 
-## 4. Top demo Basys 3
+### 3.4 Clock stretching và một lỗi tìm được khi kiểm chứng
 
-### 4.1 Ánh xạ điều khiển và hiển thị
+Điều kiện phát hiện slave giữ SCL rất đơn giản:
 
-Top mục tiêu là `basys3_top` trên Artix-7 `xc7a35tcpg236-1`. Bảng ánh xạ lấy từ [top](../fpga/basys3_top.v) và [XDC](../fpga/basys3.xdc).
+`stretch = !scl_oe_r && !scl_in`
 
-| Tín hiệu | Vai trò |
+Tức là lõi đã thả SCL (`scl_oe_r = 0`) nhưng SCL đọc lại vẫn bằng 0. Khi `stretch = 1`, cả bộ đếm chia tần lẫn xung `qtick` của FSM đều bị chặn, lõi đứng yên cho tới khi SCL thực sự lên 1.
+
+Bản RTL đầu tiên chỉ dừng bộ đếm chứ không chặn `qtick`. Khi `QDIV = 1`, bộ đếm luôn bằng 0 nên `qtick` vẫn bật mỗi chu kỳ và FSM chạy tiếp dù SCL đang bị giữ. Lỗi này lộ ra khi rà soát lại RTL và được tái hiện bằng một probe chạy ở QDIV = 1; cách sửa là đưa `!stretch` vào chính điều kiện `qtick`. Đây là ví dụ cho thấy việc chạy test ở nhiều giá trị tham số giúp lộ lỗi mà cấu hình mặc định (QDIV = 250) không bao giờ gặp.
+
+Lõi chưa có timeout: nếu một slave giữ SCL mãi mãi thì lõi chờ mãi (xem mục 7.2).
+
+Hình 3.3 là một phần sơ đồ RTL do Vivado elaborate từ mã nguồn (chưa tổng hợp). Có thể nhìn thấy đúng các khối vừa mô tả: thanh ghi đồng bộ `scl_sync_reg`, hai cổng đảo và cổng AND tạo `stretch`, bộ đếm `div_cnt_reg` với bộ cộng và mux, phép so sánh tạo `qtick`, và thanh ghi trạng thái `state_reg`.
+
+![Hình 3.3. Một phần sơ đồ RTL elaborated của lõi trong Vivado: state_reg, bộ đếm div_cnt_reg, so sánh qtick và cổng AND tạo stretch](hinh/vivado_schematic.png)
+
+### 3.5 Máy trạng thái (FSM)
+
+FSM có 10 trạng thái, mã đúng như trong RTL:
+
+| Mã | Trạng thái | Việc làm |
+|---:|---|---|
+| 0 | IDLE | Thả cả hai dây, chờ `start` |
+| 1 | START | Tạo START: SDA xuống khi SCL cao, rồi SCL xuống |
+| 2 | ADDR | Gửi 8 bit địa chỉ + R/W |
+| 3 | ADDR_ACK | Thả SDA, đọc ACK/NACK của slave cho byte địa chỉ |
+| 4 | WRITE | Gửi 8 bit (byte thanh ghi hoặc dữ liệu) |
+| 5 | WRITE_ACK | Đọc ACK/NACK của slave cho byte vừa ghi |
+| 6 | READ | Nhận 8 bit từ slave |
+| 7 | READ_ACK | Master gửi ACK (còn đọc) hoặc NACK (byte cuối) |
+| 8 | STOP | Tạo STOP: SCL lên, rồi SDA lên; phát `done` |
+| 9 | RESTART | Thả SDA, thả SCL để chuẩn bị repeated START, rồi quay lại START |
+
+![Hình 3.4. FSM 10 trạng thái của lõi A (rút gọn đường lặp pha/bit)](fig/so_do_fsm.png)
+
+Ví dụ đi qua FSM cho giao dịch **đọc 2 byte từ thanh ghi 0x10 của EEPROM 0x54**:
+
+IDLE → START → ADDR (gửi 0xA8) → ADDR_ACK (slave ACK) → WRITE (gửi 0x10) → WRITE_ACK (ACK, vì là lệnh đọc nên chuyển) → RESTART → START (Sr) → ADDR (gửi 0xA9) → ADDR_ACK → READ (byte 1) → READ_ACK (master ACK) → READ (byte 2) → READ_ACK (master NACK vì byte cuối) → STOP → IDLE.
+
+Quyết định ACK/NACK khi đọc nằm ở một dòng: `sda_oe_r <= ~last_byte`, với `last_byte = (byte_cnt == 1)`. Còn byte thì kéo SDA (ACK), byte cuối thì thả SDA (NACK).
+
+### 3.6 Xử lý lỗi và tình huống đặc biệt
+
+| Tình huống | Lõi A xử lý |
 |---|---|
-| SW[15] | Chọn đọc/ghi |
+| Slave NACK byte địa chỉ (không tồn tại) | `ack_err = 1`, chuyển ngay sang STOP, không gửi byte nào nữa |
+| Slave NACK một byte ghi | `ack_err = 1`, dừng bằng STOP, các byte còn lại không được gửi |
+| Đọc tới byte cuối | Master NACK rồi STOP; không đặt `ack_err` vì đây là kết thúc bình thường |
+| `start` khi đang bận | Bị bỏ qua, giao dịch đang chạy không bị ảnh hưởng |
+| Reset giữa giao dịch | Lõi về IDLE ngay, thả cả hai dây |
+| Slave giữ SCL | Lõi chờ (mục 3.4) |
+| Tham số sai (tần số ≤ 0, QDIV < 1) | Bị từ chối ngay lúc biên dịch bằng `$fatal` |
+
+### 3.7 Một số lựa chọn thiết kế
+
+- **Một lệnh = cả giao dịch.** Logic hệ thống chỉ cần phát một xung `start`, không phải điều khiển từng byte. Đổi lại, lõi không linh hoạt bằng kiểu điều khiển từng byte qua thanh ghi như lõi B.
+- **4 pha đều nhau.** Đơn giản, dễ kiểm và cho tVD, tSU;DAT dư nhiều. Nhược điểm là tỉ lệ 50/50 không đạt Fast-mode 400 kHz (tLOW sẽ chỉ 1,25 µs, dưới ngưỡng 1,3 µs).
+- **Buffer ghi một byte thay vì FIFO.** Đủ để truyền liên tục, tốn ít tài nguyên.
+- **`ack_err` được giữ lại** tới giao dịch sau, để logic hệ thống không bỏ lỡ lỗi nếu chỉ kiểm tra sau khi `done` đã qua.
+
+### 3.8 Top demo trên Basys 3
+
+Để triển khai lên FPGA, lõi được đặt trong top `basys3_top` cho chip xc7a35tcpg236-1. Top giữ giao dịch đơn giản một byte, không dùng địa chỉ thanh ghi.
+
+| Tín hiệu board | Vai trò |
+|---|---|
+| SW[15] | Chọn đọc / ghi |
 | SW[14:8] | Địa chỉ slave 7 bit |
-| SW[7:0] | Byte ghi |
-| BTNC | Phát một xung start sau chống dội |
-| BTNU | Reset; kích bất đồng bộ, nhả qua chuỗi đồng bộ |
-| LED[7:0] | Byte đọc gần nhất |
-| LED[12:8] | Nối 0 |
-| LED13 | Busy |
-| LED14 | Cờ hoàn tất được giữ lại từ xung done |
-| LED15 | Lỗi slave NACK |
-| Pmod JA1 / chân J1 | SCL, open-drain |
-| Pmod JA2 / chân L2 | SDA, open-drain |
+| SW[7:0] | Byte cần ghi |
+| BTNC | Phát lệnh `start` (qua bộ chống dội khoảng 10 ms) |
+| BTNU | Reset |
+| LED[7:0] | Byte đọc được |
+| LED13 / LED14 / LED15 | Busy / đã xong / lỗi NACK |
+| Pmod JA1 (chân J1) / JA2 (chân L2) | SCL / SDA, open-drain, bật pull-up nội của FPGA |
 
-Top nối cố định `use_reg=0`, `reg_addr=0`, `nbytes=1`. Vì vậy demo một byte không chứng minh riêng chức năng đọc nhiều byte hoặc repeated START; các chức năng đó được kiểm ở testbench lõi.
+Đọc nhiều byte và repeated START không có trong top demo; các chức năng đó được kiểm ở mức lõi (chương 4).
 
-### 4.2 Chống dội và giả định công tắc
+## 4. Kiểm chứng
 
-Module [debounce.v](../fpga/debounce.v) đồng bộ BTNC qua hai FF, đếm thời gian khác mức đã chấp nhận, rồi cập nhật mức nút và tạo xung khi nhấn. Cấu hình phần cứng `DB_CNT=1_000_000` ở 100 MHz tương ứng khoảng 10 ms; testbench board Icarus dùng `DB_CNT=200` để rút ngắn thời gian, còn testbench Vivado XSim dùng đúng `DB_CNT=1_000_000`. Cả hai vẫn là mô phỏng, không phải phép đo vật lý 10 ms.
+### 4.1 Chiến lược
 
-Bus SW không có bộ đồng bộ riêng. Giả định sử dụng là đặt công tắc trước khi nhấn BTNC và giữ nguyên trong giai đoạn chống dội/chốt lệnh. Nếu muốn đổi SW tùy ý gần lúc chốt, cần thiết kế lại cách đồng bộ/chốt bus và rà lại XDC. Báo cáo không suy ra khả năng miễn nhiễm metastability của SW chỉ từ kết quả mô phỏng.
+Mục tiêu không chỉ là "chạy thấy đúng" mà là có bằng chứng rằng bộ kiểm chứng **bắt được lỗi thật**. Nhóm dùng nhiều lớp kiểm tra bổ sung cho nhau:
 
-## 5. Kiểm chứng
+1. **Testbench tự kiểm tra:** 21 nhóm test T1–T21, mỗi nhóm tự so sánh kết quả và in PASS/FAIL. Chạy với 3 seed ngẫu nhiên.
+2. **Slave và monitor chỉ nhìn dây bus:** dữ liệu và ACK được kiểm từ phía slave, thời gian được đo trực tiếp trên SCL/SDA, không tin vào cờ do chính DUT báo.
+3. **Assertion (SVA):** 15 thuộc tính kiểm từng chu kỳ trên tín hiệu bên trong lõi.
+4. **Chứng minh hình thức:** chứng minh 15 assertion trên đúng cho mọi chuỗi đầu vào (ở QDIV nhỏ).
+5. **Cài lỗi có chủ đích:** sửa sai lõi hoặc dạng sóng để xem testbench có báo lỗi không.
+6. **Mô phỏng mức board:** kích thích nút/công tắc của top Basys 3 bằng Icarus và Vivado XSim.
 
-### 5.1 Môi trường và nguồn bằng chứng
+Một lượt chạy chỉ được tính đạt khi log có dòng `ALL TESTS PASSED` (hoặc `BOARD TEST PASSED`), 0 vi phạm assertion và không có dòng ERROR/FAILED/TIMEOUT. Mã thoát 0 là chưa đủ, vì testbench luôn kết thúc bằng `$finish`.
 
-**Kết quả hiện tại là lượt X016 (04/12/2026), review chéo đạt ở C003 (05/12/2026).** Hồi quy chạy trên RTL SHA256 `f7b87e1f…` (không đổi từ X007) bằng [verify_x016.py](../sim/verify_x016.py). Runner chép nguồn vào thư mục ASCII riêng, không dùng `sim_out` chung, ghi hash từng tệp và rà log. Hồ sơ: [X016](../evidence/X016-final-20261205-150222-summary.json), [summary](../evidence/X016-final-20261205-150222-summary.json), [validation](../evidence/X016-final-20261205-150222-summary.json), diff testbench. Review và chạy lại độc lập: [C003](../evidence/C003-mutants-20261205-150321-summary.json).
+### 4.2 Môi trường kiểm chứng
 
-| Lượt | Kết quả | Đơn vị đếm | Log |
-|---|---|---|---|
-| IP seed 1 | ALL TESTS PASSED, **2067** | phép kiểm; 21 nhóm test T1–T21, 148 giao dịch, 34 ô ma trận T17 | [seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log) |
-| IP seed 42 | ALL TESTS PASSED, **2060** | như trên | [seed 42](../evidence/X016-final-20261205-150222-ip-seed-42.log) |
-| IP seed 2026 | ALL TESTS PASSED, **2054** | như trên | [seed 2026](../evidence/X016-final-20261205-150222-ip-seed-2026.log) |
-| Board Icarus `tb_basys3_top` | BOARD TEST PASSED, **10** | phép kiểm, kịch bản B1–B4 | [board](../evidence/X016-final-20261205-150222-board.log) |
-| Board Vivado XSim `tb_board_xsim` | BOARD_XSIM_PASSED, **17** | phép kiểm; 3 giao dịch, 5 nhóm byte/ACK, debounce 10 ms như bitstream | [summary](../evidence/X016-xsim-20261205_150223-summary.json), [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log) |
-| Probe tham số | PARAM_FUNCTIONAL_PROBE_PASSED | 45 phép kiểm, 9 giao dịch cho mỗi QDIV 250/2/1 | [param](../evidence/X016-final-20261205-150222-param.log) |
-| Probe stretching | STRETCH_PROBE_PASSED | 24 ca (8 vị trí × QDIV 1/2/250), 240 phép kiểm, 24 giao dịch | [stretch](../evidence/X016-final-20261205-150222-stretch.log) |
-| Probe reset | RESET_PROBE_PASSED | 10 phép kiểm | [reset](../evidence/X016-final-20261205-150222-reset.log) |
-| Formal QDIV1 / QDIV2 | Induction SUCCESS ở độ dài 23 / 30 | 15 safety assertion | [Q1](../evidence/X016-final-20261205-150222-formal-q1.log), [Q2](../evidence/X016-final-20261205-150222-formal-q2.log) |
+![Hình 4.1. Môi trường kiểm chứng lõi A: 5 slave mô phỏng và 2 monitor cùng gắn trên bus open-drain](hinh/h4_1_moi_truong_tb.png)
 
-Một lượt chỉ được tính PASS khi đủ bốn điều kiện: có dòng marker đúng, mã thoát 0, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT/FATAL ngoài dự kiến. Ba seed có cùng 21 nhóm test và 148 giao dịch; số phép kiểm khác nhau vì T3 và T13 sinh dữ liệu, thanh ghi và độ dài theo seed. Số phép kiểm, giao dịch, nhóm test và ô ma trận là bốn đại lượng khác nhau.
+Năm mô hình slave có địa chỉ và hành vi khác nhau để tạo đủ tình huống:
 
-So với X007 (mốc lịch sử cùng RTL): seed 1 tăng từ 2054 lên 2067 phép kiểm, gồm 5 phép kiểm của monitor timing mới (M1) và 8 của T21; số giao dịch tăng từ 146 lên 148 do T21. Ở X007, seed 42/2026 chỉ chạy T1–T16 (`+CORE_ONLY`, 742/736 phép kiểm, 75 giao dịch). X016 chạy **đủ T1–T21 cho cả ba seed**, nên không so trực tiếp số của hai seed này.
+| Địa chỉ | Hành vi |
+|---:|---|
+| 0x50 | Một thanh ghi, phản hồi bình thường |
+| 0x3C | Giữ SCL 20 µs sau mỗi byte (clock stretching); NACK byte ghi thứ ba |
+| 0x54 | EEPROM 256 byte, con trỏ tự tăng (giống 24C02 về chức năng) |
+| 0x55 | NACK ngay byte địa chỉ thanh ghi |
+| 0x56 | Nhận byte thanh ghi rồi NACK byte ADDR+R sau repeated START |
 
-Testbench lõi gắn năm mô hình slave trên cùng hai dây open-drain:
+Hai monitor đo thời gian trên dây: monitor thứ nhất đo tLOW, tHIGH, tHD;STA, tSU;STA, tSU;STO, tBUF; monitor thứ hai đo chu kỳ SCL, tSU;DAT, tHD;DAT trên mọi lần SDA đổi, và tự giải mã bit để tách riêng tVD;DAT, tVD;ACK của những bit do master lái. Mỗi thông số là một phép kiểm có ngưỡng, không chỉ in ra cho xem.
 
-| Instance | Địa chỉ | Vai trò |
-|---|---:|---|
-| slave0 | 0x50 | Một thanh ghi, không stretching |
-| slave1 | 0x3C | Một thanh ghi; stretching 20 µs sau ACK; NACK ở byte ghi thứ ba |
-| eeprom | 0x54 | Mô hình chức năng kiểu 24C02, 256 byte, con trỏ tự tăng |
-| reject_reg | 0x55 | NACK ngay byte thanh ghi (T18) |
-| reject_raddr | 0x56 | Nhận byte thanh ghi rồi NACK ADDR+R sau Sr (T19) |
+### 4.3 Ma trận chức năng – test
 
-Đây là mô hình phục vụ kiểm chứng giao thức, không mô tả đầy đủ mọi đặc tính EEPROM thật như thời gian ghi nội bộ hoặc quy tắc page write. Bộ nhớ được khởi tạo bằng `i ^ 0xFF`. Căn cứ: [slave model](../tb/i2c_slave_model.sv).
+Bảng đầy đủ T1–T21 ở Phụ lục C. Bảng dưới gom theo chức năng:
 
-Hai monitor chỉ nhìn dây SCL/SDA, không đọc trạng thái hay OE của DUT:
-- Monitor cũ đếm START/Sr/STOP và đo sáu thông số tLOW, tHIGH, tHD;STA, tSU;STA, tSU;STO, tBUF.
-- Monitor `i2c_bus_timing_monitor` (X016, cuối [tb_i2c_master.sv](../tb/tb_i2c_master.sv)) tự giải mã bit, byte và bit R/W để biết bit nào do master lái. Nó đo chu kỳ SCL, tSU;DAT, tHD;DAT, tVD;DAT và tVD;ACK. Bit được chốt ở cạnh xuống SCL kế tiếp, nên cạnh lên chuẩn bị STOP/Sr và bit bị reset cắt ngang không bị tính nhầm. Mỗi nhóm phải có số mẫu lớn hơn 0 để tránh PASS rỗng.
+| Chức năng | Test chính |
+|---|---|
+| Ghi / đọc một byte | T1, T2, T3 (20 giá trị ngẫu nhiên và biên 00/FF) |
+| Ghi / đọc nhiều byte, địa chỉ thanh ghi | T8, T9, T10, T11, T13 |
+| Giao dịch dài 255 byte | T16 |
+| Ma trận tổ hợp (chế độ × mẫu dữ liệu × độ dài) | T17 (32 ô + 2 ô dài 254/255 byte) |
+| Địa chỉ không tồn tại (NACK địa chỉ) | T4, T14 |
+| Slave NACK byte ghi giữa chừng / byte cuối | T12, T21 |
+| NACK byte thanh ghi / NACK ADDR+R sau Sr | T18, T19 |
+| Clock stretching | T5, T20 |
+| `start` khi đang bận; `nbytes = 0` | T6, T15 |
+| Reset giữa giao dịch | T7 |
 
-Slave model giải mã dữ liệu, đếm byte và lấy mẫu ACK/NACK của master từ dây. Các cờ `wdata_taken`, `rdata_valid`, `ack_err`, `busy` và `done` là đầu ra DUT, không xem là bằng chứng độc lập cho thuộc tính trên bus. Checker SVA đọc trạng thái nội bộ để đối chiếu quy tắc theo chu kỳ. Sau mỗi lần đọc thành công đến một slave đã biết, testbench kiểm chênh lệch `rd_cnt` và bit `master_ack` cuối của chính slave (có từ T005).
+### 4.4 Kết quả mô phỏng
 
-### 5.2 Bảng T1–T21
-
-Tất cả 21 nhóm đạt trong cả ba seed X016. Bảng [ánh xạ chi tiết](hinh_dang_song_va_anh_xa_test.md#3-ánh-xạ-chức-năng--phép-kiểm) phân biệt nguồn quan sát.
-
-| Ca | Mục đích và cách kiểm chính | Kết quả X016 |
+| Lượt chạy | Kết quả | Đơn vị đếm |
 |---|---|---|
-| T1 | Ghi A5 tới 0x50; đối chiếu bộ nhớ, slave khác giữ nguyên | PASS |
-| T2 | Đọc lại A5; đối chiếu dữ liệu và số byte/NACK phía slave | PASS |
-| T3 | 20 lần ghi/đọc ngẫu nhiên và hai giá trị biên 00/FF | PASS |
-| T4 | Địa chỉ 0x23 không tồn tại; báo NACK, không ghi nhầm, phục hồi | PASS |
-| T5 | Đọc/ghi với slave stretching; dữ liệu đúng và giao dịch dài hơn | PASS |
-| T6 | Phát start khi bận; slave nhận lệnh đầu, không chạy lệnh thứ hai | PASS |
-| T7 | Reset tại thời điểm đã chọn giữa giao dịch; bus được thả, giao dịch sau đúng | PASS |
-| T8 | Ghi tám byte vào 0x10…0x17; đủ bắt tay, đúng dữ liệu, hai ô lân cận giữ nguyên | PASS |
-| T9 | Đọc lại tám byte; có Sr, đủ byte, đúng dữ liệu, NACK cuối | PASS |
-| T10 | Đọc một byte có địa chỉ thanh ghi 0x13 | PASS |
-| T11 | Đọc tuần tự bốn byte từ con trỏ đang ở 0x14 | PASS |
-| T12 | Yêu cầu năm byte, slave NACK byte thứ ba; đúng điểm dừng (37 cạnh SCL), bus rảnh | PASS |
-| T13 | Năm cặp ghi/đọc với thanh ghi và độ dài 1…16 ngẫu nhiên | PASS |
-| T14 | Đọc bốn byte từ địa chỉ không tồn tại; NACK và không có byte hợp lệ | PASS |
-| T15 | nbytes=0 được hiểu là một byte, đúng bắt tay/dữ liệu | PASS |
-| T16 | Ghi/đọc 255 byte từ 0x00, mẫu i XOR 5A; kiểm toàn bộ dữ liệu, bắt tay, bộ đếm bus và byte bảo vệ | PASS |
-| T17 | Ma trận 34 ô: mẫu 00/FF/55/AA/0→1, độ dài 0/1/2/8/254/255, ghi/đọc trực tiếp và qua thanh ghi, vòng địa chỉ; scoreboard bộ nhớ và `rbuf`, đếm byte host/slave, NACK cuối | PASS |
-| T18 | Slave 0x55 NACK byte thanh ghi; dừng trước payload, `ack_err=1`, bus rảnh | PASS |
-| T19 | Slave 0x56 NACK ADDR+R sau Sr; không có `rdata_valid`, `ack_err` giữ khi rảnh | PASS |
-| T20 | SCL bị giữ thấp hữu hạn trước START; không `done` sớm, thả SCL thì ghi thành công và `ack_err` xoá | PASS |
-| T21 | Ghi đúng 3 byte tới 0x3C, slave NACK byte thứ 3 (byte cuối). `ack_err=1` ngay tại xung `done`; đúng 3 byte trên dây; một STOP; bus và master rảnh; byte bị NACK không được lưu. Giao dịch kế tiếp xoá `ack_err` khi nhận start và ghi đúng | PASS, 8 phép kiểm |
-
-T21 là ca bổ sung cho khoảng trống M2: T12 chỉ kiểm NACK ở byte giữa (3/5), nên trước X016 không phép kiểm nào phát hiện được RTL bỏ qua NACK ở byte ghi cuối (xem 5.5).
-
-T16 có 255 lần lấy dữ liệu ghi và 255 lần báo dữ liệu đọc. Slave đếm 256 byte ghi gồm byte con trỏ và 255 dữ liệu; khi đọc đếm đúng 255 byte, NACK cuối bằng 1. Byte đầu/cuối là 5A/A4. Byte 0xFF được đối chiếu với giá trị trước T16; không giả định T13 luôn tránh vùng 0xFF.
-
-Mỗi seed X016 có **148 giao dịch**, **175 START** trong đó **27 repeated START**, và **147 STOP**. Giao dịch bị reset ở T7 có START nhưng không có STOP; testbench kiểm tổng có tính đến điều này.
-
-**Mốc lịch sử, không phải kết quả hiện tại:** T005 (nguồn trước X007) đạt 733 phép kiểm T1–T16 với 75 giao dịch, 83 START, 8 repeated START, 74 STOP (log T005); baseline T001 có 146 phép kiểm, 73 giao dịch (log T001).
-
-### 5.3 Thông số thời gian
-
-Số đo từ [X016 seed 1](../evidence/X016-final-20261205-150222-ip-seed-1.log). Seed 42 và 2026 cho cùng giá trị min/max, chỉ khác số mẫu. Ngưỡng theo Bảng 11 của NXP UM10204 cho Standard-mode, chi tiết ở [đặc tả](spec.md#4-thông-số-thời-gian-100-mhz--100-khz). Mọi dòng dưới đây đều là **phép kiểm** có ngưỡng, không chỉ in giá trị.
-
-| Thông số | Giá trị xấu nhất đo được | Ngưỡng | Monitor | Số mẫu (seed 1) |
-|---|---:|---:|---|---:|
-| tLOW | 5,00 µs | ≥ 4,70 µs | cũ | – |
-| tHIGH | 5,01 µs | ≥ 4,00 µs | cũ | – |
-| tHD;STA | 5,00 µs | ≥ 4,00 µs | cũ | – |
-| tSU;STA (repeated START) | 10,02 µs | ≥ 4,70 µs | cũ | – |
-| tSU;STO | 5,01 µs | ≥ 4,00 µs | cũ | – |
-| tBUF | 5,04 µs | ≥ 4,70 µs | cũ | – |
-| Chu kỳ SCL, cạnh lên → cạnh lên trong một byte | 10,01 µs (f_SCL ≈ 99,9 kHz) | ≥ 10,00 µs (f_SCL ≤ 100 kHz) | M1 | 16 962 |
-| tSU;DAT | 2,50 µs | ≥ 0,25 µs | M1 | 19 083 |
-| tHD;DAT | 0 µs | ≥ 0 µs | M1 | 11 686 |
-| tVD;DAT (bit do master lái) | 2,50 µs (max) | ≤ 3,45 µs | M1 | 9 411 |
-| tVD;ACK (ACK/NACK do master lái) | 2,50 µs (max) | ≤ 3,45 µs | M1 | 944 |
-
-Giải thích:
-- Master kéo SCL thấp ở cuối quarter 2 và đổi SDA ở cuối quarter 3, nên tVD = tSU;DAT = 2,5 µs (một quarter).
-- tHD;DAT = 0 đến từ slave model, vốn đổi SDA ngay tại cạnh xuống SCL khi trả ACK hoặc dữ liệu đọc. Chuẩn cho phép giá trị này. Phép kiểm "tHD;DAT ≥ 0" trên mô hình số tương đương với: SDA không đổi trong lúc SCL cao, trừ START/STOP.
-- Chu kỳ dài hơn 10 µs khoảng 10 ns, vì master chờ SCL đi qua hai flip-flop đồng bộ rồi mới đếm tiếp. Đây cũng là cơ chế hỗ trợ clock stretching.
-- Ghi một byte ở T5 mất 200,4 µs khi không stretching và 230,4 µs khi có stretching (số in trong log).
-
-C003 kiểm chéo bằng một [bộ phân tích VCD](../sim/vcd_timing.py) viết riêng, không giải mã bit. Bộ này đo chu kỳ cả **qua ranh giới byte** và tVD cho **mọi** pha thấp (kể cả bit do slave lái). Trên VCD X016 seed 1 và VCD seed 99 chạy độc lập, kết quả trùng monitor: chu kỳ nhỏ nhất 10,01 µs, tSU;DAT nhỏ nhất 2,5 µs, tVD lớn nhất 2,5 µs, không có SDA đổi khi SCL cao ngoài START/STOP. Ngoại lệ duy nhất là một chu kỳ 5,52 µs ở T7: bit bị reset cắt ngang, đúng loại mà monitor M1 chủ ý loại ([review C003](../evidence/C003-mutants-20261205-150321-summary.json)).
-
-Kết quả chỉ áp dụng cho bus số trong mô phỏng với pull-up lý tưởng. Không có thời gian sườn, điện dung hay nhiễu (LIM-05).
-
-### 5.4 Assertion A1–A15 và formal
-
-Bộ checker dùng immediate assertion và lưu giá trị chu kỳ trước bằng thanh ghi. Khi mô phỏng, assertion lỗi gọi `$error` và tăng bộ đếm; testbench kiểm tổng bộ đếm bằng 0. Khi formal, macro chuyển thành `assert`. Checker chỉ được gắn khi định nghĩa `I2C_ASSERT`, không thuộc cấu hình tổng hợp thông thường. Căn cứ: [checker](../rtl/i2c_master_sva.sv), [sva.md](sva.md).
-
-| Mã | Thuộc tính được kiểm |
-|---|---|
-| A1 | FSM luôn có mã hợp lệ |
-| A2 | busy khớp điều kiện khác IDLE |
-| A3 | Master thả SCL/SDA ở IDLE |
-| A4 | Bộ đếm byte khác 0 trong giao dịch |
-| A5 | SDA chỉ đổi khi SCL thấp, trừ START/STOP |
-| A6 | Đúng thứ tự tạo START |
-| A7 | Đúng thứ tự tạo STOP |
-| A8 | done chỉ một chu kỳ, gắn với kết thúc STOP |
-| A9 | Các tham số đã chốt không đổi khi bận |
-| A10 | Đúng chuyển tiếp sau ACK/NACK địa chỉ |
-| A11 | Dừng sau slave NACK dữ liệu ghi |
-| A12 | rdata_valid xuất hiện đúng sau một byte đọc |
-| A13 | ACK khi còn byte, NACK ở byte đọc cuối |
-| A14 | wdata_taken chỉ xuất hiện ở các điểm lấy byte cho phép |
-| A15 | Repeated START chỉ xuất phát từ pha thanh ghi của lệnh đọc |
-
-Trong X016, mọi lượt nguồn đúng (IP ba seed, board Icarus, board XSim, ba probe) có **0 vi phạm**. [Script formal](../formal/i2c_formal.ys) kiểm đúng 15 assertion, đặt reset ở chu kỳ đầu rồi cho các đầu vào tự do, chuyển reset bất đồng bộ thành mô hình phù hợp cho SAT và chạy k-induction tối đa 40 bước. X016 chạy ở QDIV=1 và QDIV=2: **induction SUCCESS ở độ dài 23 và 30**, mã thoát 0, giống X007.
-
-Formal chỉ chứng minh 15 thuộc tính an toàn ở QDIV nhỏ. Nó không chứng minh nội dung dữ liệu, liveness hay QDIV=250 (LIM-04). Slave giữ SCL mãi mãi vẫn có thể làm giao dịch không kết thúc (LIM-01). Mốc lịch sử: T009 chạy QDIV=2 trên nguồn trước X007, SUCCESS ở độ dài 20 (log T009).
-
-### 5.5 Cài lỗi để đánh giá bộ kiểm chứng
-
-Mục đích là chứng minh mỗi nhóm phép kiểm thật sự phát hiện sai lệch, thay vì chỉ tăng số PASS. Mọi biến thể chạy trên bản sao, không sửa RTL nguồn, và không trộn vào hồi quy nguồn đúng. Một control chỉ được tính đạt khi lỗi xuất hiện **đúng ở nhóm mục tiêu** và mã thoát khác 0; timeout không được tính.
-
-**X016, 16 control** ([validation](../evidence/X016-final-20261205-150222-summary.json)):
-
-| Control | Cài lỗi | Phát hiện bởi | Kết quả |
-|---|---|---|---|
-| PERIOD | Sóng dây tự tạo, SCL thấp/cao 4,5 µs | M1 chu kỳ | 24 lỗi, nhỏ nhất 9,0 µs |
-| SETUP | SDA đổi sát cạnh lên | M1 tSU;DAT | 23 lỗi, nhỏ nhất 200 ns |
-| HOLD | SDA nhấp nháy khi SCL cao giữa byte | M1 tHD;DAT | 2 lỗi |
-| VD_DAT | Master đổi SDA 4,0 µs sau cạnh xuống | M1 tVD;DAT | 5 lỗi, lớn nhất 4,0 µs |
-| VD_ACK | ACK của master trễ 4,0 µs | M1 tVD;ACK | 2 lỗi, lớn nhất 4,0 µs |
-| Payload bit0 / X / Z | `rdata` sai bit 0, bằng X, bằng Z | Probe tham số | 4 lỗi ở mỗi QDIV 250/2/1 |
-| Luôn ACK byte đọc cuối | Master không NACK byte cuối | Probe tham số và SVA | 16 lỗi và 4 vi phạm SVA ở mỗi QDIV |
-| Bỏ NACK byte ghi cuối | `ack_err` không lên khi slave NACK byte cuối | **T21** | 2 lỗi đúng T21 tại `done`, SVA 0 |
-| 6 cấu hình sai | SYS hoặc I2C bằng 0 hay âm, QDIV=0, mẫu số tràn | `$fatal` trong RTL | `I2C_CONFIG_REJECTED` cả 6 |
-
-Năm control timing dùng sóng dây do testbench riêng [tb_i2c_timing_control.sv](../tb/tb_i2c_timing_control.sv) tạo ra, đưa vào **cùng module monitor** với testbench chính; có thêm một control sóng đúng phải PASS. Control "bỏ NACK byte ghi cuối" cho SVA 0: không assertion nào bắt được lỗi này, chỉ có T21.
-
-**C003, chạy lại độc lập trên RTL cài lỗi tự viết** ([review C003](../evidence/C003-mutants-20261205-150321-summary.json)). Mục đích là chứng minh monitor M1 bắt lỗi của chính DUT, không chỉ của sóng tự tạo:
-
-| Biến thể RTL | Kết quả |
-|---|---|
-| SDA trễ: SCL xuống sớm một quarter trong ADDR/WRITE, SDA đổi 5,0 µs sau cạnh xuống | M1 báo 1554 lỗi tVD;DAT (lớn nhất 5,0 µs); monitor cũ báo tHIGH; các phép kiểm chức năng khác vẫn qua |
-| SCL nhanh: QDIV chia 5 thay vì 4, chu kỳ 8,01 µs | M1 báo 6250 lỗi chu kỳ; monitor cũ báo tLOW và tBUF |
-| Bỏ NACK byte ghi cuối, chạy với testbench **trước X016** | `ALL TESTS PASSED (2054)`, SVA 0, mã 0: lỗi **lọt** qua mọi phép kiểm cũ, kể cả ma trận T17 |
-| Cùng lỗi, testbench X016 | FAILED 2 phép kiểm, đều ở T21 |
-
-**Mốc lịch sử T005** (nguồn trước X007, validation T005):
-
-| Lỗi có chủ đích / phạm vi | Kết quả quan sát | Nguồn |
-|---|---|---|
-| Luôn ACK byte cuối trên mọi lần đọc | FAILED 109/733, lỗi xuất hiện từ T2; vvp trả 1 | Log toàn cục |
-| ACK byte cuối chỉ tại T9, testbench cũ | Chỉ A13 báo một vi phạm, FAILED 1/146; vvp vẫn trả 0 | T9 cũ |
-| Cùng lỗi tại T9, testbench T005 | Báo trực tiếp `T9: master phai NACK byte cuoi`, FAILED 2/733; vvp trả 1 | T9 mới |
-| Rút ngắn watchdog IP / board / chờ LED | Đều báo đúng TIMEOUT và trả 1 | IP, board, LED |
-| Batch runner với RTL lỗi | Hai mode ip/board in MO PHONG FAILED và trả 1 | Runner IP, runner board |
-
-Các lỗi lịch sử khác (START sai thứ tự, luôn NACK khi đọc, bỏ chuẩn hoá nbytes=0, done kéo dài…) ghi trong [sva.md §5](sva.md#5-kiểm-tra-lại-chính-các-assertion-cài-lỗi). Chúng không được chạy lại; không gộp số lỗi lịch sử vào kết quả hiện tại.
-
-### 5.6 Mô phỏng mức board B1–B4
-
-Hai môi trường cùng kịch bản kích thích chân ngoài của top Basys 3:
-- [Board Icarus X016](../evidence/X016-final-20261205-150222-board.log): **10 phép kiểm PASS**, SVA 0, mã 0. Dùng `DB_CNT=200` để rút ngắn thời gian.
-- [Board Vivado XSim X016](../evidence/X016-xsim-20261205_150223-summary.json): **17 phép kiểm, 0 lỗi, 3 giao dịch, 5 nhóm byte/ACK**, SVA 0, mã 0, dòng `BOARD_XSIM_PASSED` trong [log](../evidence/X016-xsim-20261205_150223-rtl-xsim.log). Dùng đúng `DB_CNT=1_000_000` (10 ms) như bitstream, có rung phím. Monitor trên dây tự giải mã byte/ACK. Cách mở GUI và đọc sóng: [hướng dẫn XSim](mo_phong_board_vivado_xsim.md).
-
-| Ca | Thao tác và quan sát |
-|---|---|
-| B1 | SW=505A, nhấn BTNC có rung; slave 0x50 nhận 5A, chỉ một START, LED lỗi tắt |
-| B2 | Chọn đọc, SW=D05A; LED[7:0] hiện 5A, LED lỗi tắt |
-| B3 | SW=5133, địa chỉ 0x51 không có slave; LED15 sáng, bộ nhớ slave 0x50 giữ nguyên |
-| B4 | Nhấn BTNU; các LED trạng thái được kiểm trở về 0 |
-
-Đây là **mô phỏng RTL mức chân**, không phải mô phỏng timing sau route (SDF chưa hoàn tất) và không phải đo trên board thật (LIM-06).
-
-![Mô phỏng mức board B1–B4](../evidence/fig/X004-board-B1-B4.png)
-
-**Hình 1.** Tổng quan B1 ghi 5A, B2 đọc lại, B3 địa chỉ không tồn tại, B4 reset. Hình được sinh từ VCD board sạch của lượt T009 (Icarus, `DB_CNT=200`), không phải lượt X016. Testbench board Icarus không đổi từ T009, và lượt XSim X016 tự giải mã lại cùng chuỗi byte/ACK trên dây. Bộ giải mã xác nhận A0/ACK–5A/ACK, A1/ACK–5A/NACK, A2/NACK và ba cặp START/STOP. Có đúng ba xung start sau chống dội dù btnC có rung. LED15 chỉ báo lỗi địa chỉ ở B3; NACK cuối ở B2 là NACK chủ động của master. B4 đưa LED về 0000.
-
-Trong VCD T009 này, các xung `dut.start_pulse` ở 6,015 / 210,425 / 414,835 µs; START thực trên bus ở 8,525 / 212,935 / 417,345 µs; mốc đổi SW là 2,000 / 206,415 / 410,825 µs (JSON phân tích).
-
-### 5.7 Hai hình tiêu biểu
-
-![T9 – đọc tám byte với repeated START](../evidence/fig/T003-T9.png)
-
-**Hình 2.** T9 đọc từ thanh ghi 0x10 của slave 0x54: địa chỉ ghi A8, REG 10, repeated START, địa chỉ đọc A9, tám byte đúng và NACK cuối. Cạnh lệnh/done là **11,882885–12,914915 ms**, theo JSON T9. Script đối chiếu byte trên bus với lần ghi T8 và tám lần dữ liệu hợp lệ.
-
-![T12 – NACK ở byte ghi thứ ba](../evidence/fig/T003-T12.png)
-
-**Hình 3.** T12: 78/ACK, A1/ACK, A2/ACK, A3/NACK rồi STOP. Không có A4/A5 trên bus. Cạnh lệnh/done là **13,786705–14,212425 ms**, theo JSON T12. Hàng `wdata` thể hiện cấp trước dữ liệu, vì vậy có thể hiện A4/A5 dù hai byte đó không được truyền.
-
-Hai hình vẽ từ VCD T005 (nguồn trước X007), SHA256 nguồn lưu trong JSON. Chúng minh hoạ cơ chế giao thức; tọa độ thời gian không áp dụng cho VCD X016, và số liệu hiện tại lấy từ 5.1–5.3. Hai hình chỉ vẽ mức số, không biểu diễn sườn lên vật lý.
-
-## 6. Tổng hợp và timing
-
-### 6.1 Ước lượng bằng Yosys
-
-Yosys 0.71 chạy [script](../fpga/yosys_estimate.ys) `synth_xilinx -family xc7` trên **RTL hiện tại** (SHA256 `f7b87e1f…`), lượt chạy lại C002 ngày 04/12/2026: [report IP](../fpga/yosys_ip_stat.rpt), [report top](../fpga/yosys_top_stat.rpt), log và hash. Đây là ước lượng sau tổng hợp của một công cụ mã nguồn mở, không phải utilization sau route của Vivado.
-
-| Đại lượng | i2c_master đứng riêng | basys3_top demo |
-|---|---:|---:|
-| LUT2 | 21 | 43 |
-| LUT3 | 24 | 13 |
-| LUT4 | 24 | 20 |
-| LUT5 | 43 | 29 |
-| LUT6 | 19 | 13 |
-| Tổng LUT2…LUT6 | **131** | **118** |
-| FDCE | 68 | 77 |
-| FDPE | 8 | 8 |
-| Tổng FF | **76** | **85** |
-| CARRY4 | 6 | 11 |
-| BUFG | Không tính trong report lõi | 1 |
-| IBUF / OBUF / IOBUF | Không tính trong report lõi | 19 / 16 / 2 |
-
-Top có **ít LUT hơn** nhưng **nhiều FF hơn** lõi riêng. Top cố định `use_reg=0`, `nbytes=1`, `reg_addr=0` nên công cụ loại bớt phần thanh ghi, nhiều byte và repeated START; top lại thêm chống dội, đồng bộ reset và cờ LED. Không dùng 118 LUT của top làm chi phí của lõi đầy đủ. Report trên nguồn trước X007 (132/117 LUT) được giữ làm lịch sử: IP, top.
-
-### 6.2 Kết quả Vivado trên nguồn hiện tại (X009)
-
-Vivado **2023.2 Build 4029153**, part **xc7a35tcpg236-1**, chạy [build.tcl](../fpga/build.tcl) và [XDC](../fpga/basys3.xdc) trên bản sao đường dẫn ASCII. SHA256 của RTL, top, debounce, XDC và Tcl trong lượt build trùng nguồn hiện tại ([provenance](../evidence/X009-summary.json)). [Log](../evidence/X009-summary.json) có `Bitgen Completed Successfully`, mã thoát 0, không có ERROR hay CRITICAL WARNING.
-
-| Thiết kế / giai đoạn | LUT | FF | Nguồn |
-|---|---:|---:|---|
-| Lõi i2c_master, sau synthesis OOC | **89** | **76** | [IP utilization](../evidence/X009-ip_utilization.rpt) |
-| Top basys3_top, sau route | **93** | **85** | [Post-route utilization](../evidence/X009-post_route_utilization.rpt) |
-
-Top sau route dùng **37 IOB** và **một BUFGCTRL**, chiếm 0,45 % LUT và 0,20 % FF của XC7A35T. Số Vivado khác Yosys vì flow tổng hợp, ánh xạ và tối ưu khác nhau; không ghép LUT của công cụ này với FF của công cụ kia trong một hàng.
-
-### 6.3 Timing sau route và kiểm tra ràng buộc
-
-Giá trị lấy từ **Design Timing Summary** trong [post_route_timing.rpt](../evidence/X009-post_route_timing.rpt) của top đã route:
-
-| Đại lượng | Giá trị |
-|---|---:|
-| Clock sys_clk_pin | **100 MHz**, chu kỳ **10,000 ns** |
-| WNS | **+5,262 ns** |
-| TNS | **0,000 ns** |
-| Endpoint vi phạm setup | **0** / 201 |
-| WHS | **+0,174 ns** |
-| THS | **0,000 ns** |
-| Endpoint vi phạm hold | **0** / 201 |
-| WPWS / TPWS | **+4,500 ns / 0,000 ns** |
-
-Report ghi `All user specified timing constraints are met`. `check_timing`: `no_clock=0`, `unconstrained_internal_endpoints=0`, `multiple_clock=0`, `loops=0`, `latch_loops=0`. [Clock interaction](../evidence/X009-post_route_clock_interaction.rpt) chỉ có cặp `sys_clk_pin → sys_clk_pin`, **Clean / Timed**.
-
-Có **20 input port** và **13 output port** không có delay vì đã đặt **false path** trong XDC. Kết luận: **các đường nội bộ đạt ràng buộc clock 100 MHz trong lượt place & route này**. Timing I/O dựa trên giả định công tắc giữ ổn định khi nhấn nút và SCL/SDA vào qua hai flip-flop đồng bộ; sườn bus thật không nằm trong phân tích. Clock hệ thống 100 MHz khác tần số SCL 100 kHz.
-
-[DRC](../evidence/X009-post_route_drc.rpt) **0 vi phạm**; [methodology](../evidence/X009-post_route_methodology.rpt) **0 vi phạm**. Phạm vi XDC giải thích trong [rà soát timing](ra_soat_timing_xdc.md).
-
-### 6.4 Ước lượng OOC, công suất và cảnh báo
-
-Lõi riêng sau synthesis OOC có WNS **+5,367 ns**, WHS **+0,274 ns**, TNS/THS bằng 0 ([IP timing](../evidence/X009-ip_timing.rpt)). Script tính Fmax **215,8 MHz** từ WNS ([ip_fmax.txt](../evidence/X009-ip_fmax.txt)). Đây là **ước lượng sau synthesis**: log có cảnh báo `Timing 38-242` do chưa đặt `HD.CLK_SRC` cho clock OOC, nên chưa tính trễ và skew clock vật lý. Không dùng 215,8 MHz như tần số đã đạt sau route hay trên phần cứng.
-
-Các cảnh báo thường trong log, đã phân loại:
-
-| Mã | Số lần | Diễn giải |
-|---|---:|---|
-| Synth 8-3917 | 10 | LED[12:8] nối hằng 0 theo chủ đích của top |
-| Synth 8-7080 | 2 | Thiết kế nhỏ, không chia synthesis song song; không phải lỗi chức năng |
-| Timing 38-242 | 1 | Thiếu HD.CLK_SRC ở synthesis OOC |
-| filemgmt 56-12 | 1 | RTL được thêm lại cùng đường dẫn, công cụ bỏ qua bản trùng |
-
-[Power report](../evidence/X009-post_route_power.rpt) ước lượng công suất on-chip **0,073 W**, độ tin cậy **Low**, không có file hoạt động từ mô phỏng. Đây là ước lượng của công cụ, không phải đo công suất.
-
-### 6.5 Bitstream và mức hoàn thành
-
-Đã tạo [basys3_top.bit](../evidence/X009-basys3_top.bit), **2.192.118 byte**, SHA256 `161f22711085c3cdd322e78c7c70cd2fde80b1f08357f782ada4026164e0ffdc`, cùng [netlist timesim](../evidence/X009-basys3_top_timesim.v) và [SDF](../evidence/X009-basys3_top_timesim.sdf). Hành vi mức board của top được mô phỏng RTL bằng Vivado XSim (X010, mục 5.6). Mô phỏng timing sau route với SDF mới thăm dò, chưa hoàn tất. Phạm vi đã chốt dùng mô phỏng mức board, nên bitstream không được nạp và đo trên board thật.
-
-### 6.6 Mốc lịch sử T004 — nguồn trước X007
-
-Lượt T004 (03/12/2026) build nguồn trước khi sửa `qtick` ở X007: lõi OOC 98 LUT / 76 FF, top sau route 89 LUT / 85 FF, WNS +5,271 ns, WHS +0,139 ns, Fmax OOC ước lượng 252,8 MHz (summary T004). Các số này không áp dụng cho RTL hiện tại; chỉ giữ để so sánh và truy vết.
-
-## 7. Lõi mở rộng APB3 (phần của Trần Đình Khâm)
-
-### 7.1 Vai trò trong đồ án
-
-Nhóm nộp hai lõi:
-
-- **Lõi A** (chương 3–6, Ngô Việt Hoàng) là lõi chính, có đủ luồng FPGA: Vivado, bitstream, top Basys 3 và mô phỏng mức board.
-- **Lõi B** (Trần Đình Khâm) đi theo hướng một IP tích hợp vào SoC:
-  - giao tiếp AMBA APB3 và tập thanh ghi;
-  - đạt cả Standard-mode lẫn Fast-mode;
-  - phát hiện mất phân xử khi có nhiều master;
-  - có ngắt và bộ lọc nhiễu đầu vào.
-
-Hai lõi được thiết kế độc lập, không dùng chung RTL hay testbench. Ngày 05/12/2026, nhóm kiểm tra chéo lõi B: chạy lại mô phỏng, tổng hợp Yosys và build Vivado trên máy của Hoàng. Chương này tóm tắt lõi B và tách rõ hai loại con số: số nhóm đã chạy lại, và số lấy theo tài liệu của lõi B.
-
-| Mục | Giá trị |
-|---|---|
-| Nguồn | Thư mục [`loi_B/`](../loi_B/README.md) trong gói nộp: snapshot repo [github.com/TranDinhKham/I2C_IP](https://github.com/TranDinhKham/I2C_IP), nhánh `main`, commit ghi trong [`loi_B/COMMIT.txt`](../loi_B/COMMIT.txt) |
-| Ngôn ngữ | SystemVerilog, 7 tệp RTL (~1150 dòng) |
-| Tài liệu của lõi B | `loi_B/doc/01_spec.md` (đặc tả), `02_architecture.md`, `03_verification_plan.md`, `04_bug_log.md`, `05_results.md` |
-| Minh chứng kiểm tra chéo | Thư mục [`loi_B_kiem_tra/`](../loi_B_kiem_tra/README.md) |
-
-### 7.2 Kiến trúc và giao diện
+| Lõi, seed 1 / 42 / 2026 | **ALL TESTS PASSED**: 2067 / 2060 / 2054 phép kiểm | Mỗi seed: 21 nhóm test, 148 giao dịch |
+| Board, Icarus | BOARD TEST PASSED, 10 phép kiểm | Kịch bản B1–B4 |
+| Board, Vivado XSim | BOARD_XSIM_PASSED, 17 phép kiểm | 3 giao dịch, chống dội đúng 10 ms như bitstream |
+| Probe tham số | Đạt, 45 phép kiểm ở mỗi QDIV 250 / 2 / 1 | 9 giao dịch mỗi QDIV |
+| Probe clock stretching | Đạt, 240 phép kiểm | 24 ca: 8 vị trí giữ SCL × 3 QDIV |
+| Probe reset | Đạt, 10 phép kiểm | Reset ở các thời điểm chọn trước |
+| Assertion | 0 vi phạm trong mọi lượt trên | 15 assertion |
+
+Ba seed có số phép kiểm khác nhau vì T3 và T13 sinh dữ liệu, thanh ghi và độ dài ngẫu nhiên theo seed; số nhóm test và số giao dịch giống nhau. Trích các dòng cuối log seed 1:
 
 ```text
- APB3 (PCLK) -> i2c_regs_apb -> i2c_byte_ctrl -> i2c_bit_ctrl -> scl_oe / sda_oe (open-drain)
-                thanh ghi, IRQ   START, 8 bit,     FSM 16 trang thai, bo dem u,
-                                 ACK, STOP         BUSY/owner, mat phan xu A1-A6
- scl_i / sda_i -> i2c_sync_filter (2FF + loc FILTER_LEN = 7 chu ky + co settled) -> i2c_bit_ctrl
+M1_TIMING period_min_ns=10010.000 limit_min=10000 samples=16962 errors=0
+M1_TIMING setup_min_ns=2500.000 limit_min=250 samples=19083 errors=0
+M1_TIMING vd_dat_max_ns=2500.000 limit_max=3450 samples=9411 errors=0
+SVA: 0 lan vi pham assertion (15 assertion A1..A15)
+ALL TESTS PASSED (2067 kiem tra)
 ```
 
-- Toàn bộ lõi chạy trên một clock PCLK, reset bất đồng bộ tích cực thấp. SCL không được dùng làm clock.
-- Mỗi lệnh phần mềm tương ứng **một byte** trên bus; phần mềm tự ghép các lệnh thành giao dịch. Lõi A khác: một lệnh tương ứng **cả giao dịch**.
+### 4.5 Thông số thời gian đo được
 
-| Địa chỉ | Thanh ghi | Nội dung |
+| Thông số | Giá trị xấu nhất đo được | Ngưỡng UM10204 | Kết luận |
+|---|---:|---:|---|
+| tLOW | 5,00 µs | ≥ 4,70 µs | Đạt |
+| tHIGH | 5,01 µs | ≥ 4,00 µs | Đạt |
+| tHD;STA | 5,00 µs | ≥ 4,00 µs | Đạt |
+| tSU;STA (repeated START) | 10,02 µs | ≥ 4,70 µs | Đạt |
+| tSU;STO | 5,01 µs | ≥ 4,00 µs | Đạt |
+| tBUF | 5,04 µs | ≥ 4,70 µs | Đạt |
+| Chu kỳ SCL | 10,01 µs (≈ 99,9 kHz) | ≥ 10,00 µs | Đạt |
+| tSU;DAT | 2,50 µs | ≥ 0,25 µs | Đạt |
+| tHD;DAT | 0 µs | ≥ 0 µs | Đạt |
+| tVD;DAT / tVD;ACK | 2,50 µs | ≤ 3,45 µs | Đạt |
+
+Các giá trị khớp với thiết kế 4 pha ở mục 3.3. Chu kỳ dài hơn 10 µs khoảng 10 ns (một chu kỳ clk) vì lõi chờ thấy SCL đã lên qua bộ đồng bộ rồi mới đếm tiếp; đây cũng chính là cơ chế giúp hỗ trợ clock stretching. tHD;DAT = 0 là do mô hình slave đổi SDA ngay tại cạnh xuống SCL, chuẩn cho phép giá trị này. Kết quả chỉ đúng cho bus số lý tưởng trong mô phỏng, chưa tính thời gian sườn lên và điện dung dây.
+
+### 4.6 Assertion, chứng minh hình thức và cài lỗi
+
+**Assertion.** 15 assertion A1–A15 kiểm các quy tắc như: FSM luôn có mã hợp lệ; SDA chỉ đổi khi SCL thấp, trừ START/STOP (A5); đúng thứ tự tạo START/STOP (A6, A7); `done` chỉ rộng một chu kỳ (A8); tham số không đổi khi bận (A9); dừng đúng khi slave NACK (A10, A11); ACK khi còn byte, NACK ở byte đọc cuối (A13); repeated START chỉ xuất hiện trong lệnh đọc có thanh ghi (A15).
+
+**Chứng minh hình thức.** Yosys chạy k-induction trên cùng 15 assertion với đầu vào tự do. Kết quả: **chứng minh thành công ở QDIV = 1 (độ sâu 23) và QDIV = 2 (độ sâu 30)**. Formal chỉ chạy được ở QDIV nhỏ (QDIV = 250 làm không gian trạng thái quá lớn) và chỉ chứng minh thuộc tính an toàn, không chứng minh nội dung dữ liệu. Nội dung dữ liệu được kiểm bằng mô phỏng.
+
+**Cài lỗi.** Có hai bộ thử độc lập:
+
+- *Bộ 16 control* trong lượt hồi quy cuối: 5 dạng sóng sai thời gian (chu kỳ ngắn, SDA đổi sát cạnh, SDA nhấp nháy khi SCL cao, tVD trễ cho dữ liệu và cho ACK), 3 lỗi dữ liệu đọc (sai bit 0, bằng X, bằng Z), master luôn ACK byte cuối, bỏ NACK byte ghi cuối, và 6 cấu hình tham số sai (5 + 5 + 6 = 16). Cả 16 đều bị phát hiện đúng ở phép kiểm mục tiêu.
+- *Bộ 3 RTL cài lỗi* chạy lại độc lập khi kiểm tra chéo: SDA đổi trễ 5 µs, SCL nhanh (chia 5 thay vì 4), và bỏ NACK byte ghi cuối.
+
+Lỗi thứ ba đáng kể nhất. Bản RTL lỗi bỏ qua NACK nếu slave từ chối **byte ghi cuối cùng**. Với testbench cũ (chỉ có T1–T20), lỗi này **lọt qua hoàn toàn**:
+
+```text
+ALL TESTS PASSED (2054 kiem tra)      <- testbench cũ, RTL có lỗi
+```
+
+Lý do: T12 chỉ kiểm NACK ở byte giữa (byte 3 trong 5 byte), không có test nào NACK đúng byte cuối. Nhóm thêm T21 (ghi 3 byte, slave NACK byte thứ 3) và chạy lại:
+
+```text
+ERROR: T21: ack_err must be 1 at done for final-byte NACK
+ERROR: T21: final-byte NACK result must remain set
+FAILED: 2 / 762 kiem tra bi loi       <- testbench mới bắt được
+```
+
+Lượt thứ hai chạy chế độ rút gọn (`+CORE_ONLY`, bỏ T17–T20 cho nhanh) nên tổng chỉ có 762 phép kiểm; hai lỗi đều nằm ở T21.
+
+Ví dụ này cho thấy số PASS lớn chưa chắc đã đủ; phải thử cài lỗi mới biết testbench có "mù" chỗ nào. Cũng cần nói rõ: không assertion nào bắt được lỗi này, chỉ T21.
+
+### 4.7 Mô phỏng mức board
+
+Top Basys 3 được mô phỏng ở mức chân với bốn kịch bản:
+
+| Ca | Thao tác | Kết quả quan sát |
 |---|---|---|
-| 0x00 / 0x04 | PRER_LO / PRER_HI | Prescaler 16 bit, chỉ ghi được khi EN = 0; reset 199 (100 kHz ở 100 MHz) |
-| 0x08 | CTRL | [7] EN, [6] IEN |
-| 0x0C | TXR (ghi) / RXR (đọc) | Byte gửi / byte nhận |
-| 0x10 | CMD (ghi) | [7] STA, [6] STO, [5] RD, [4] WR, [3] ACK, [0] IACK |
-| 0x10 | STATUS (đọc) | [7] RxACK, [6] BUSY, [5] AL, [1] TIP, [0] IF |
+| B1 | Ghi 0x5A vào slave 0x50, nhấn BTNC có rung phím | Slave nhận 5A, chỉ một START, LED lỗi tắt |
+| B2 | Chọn đọc từ 0x50 | LED[7:0] hiện 5A |
+| B3 | Ghi tới địa chỉ 0x51 (không có slave) | LED15 sáng (NACK), bộ nhớ slave 0x50 giữ nguyên |
+| B4 | Nhấn BTNU | Các LED trạng thái về 0 |
 
-Bố trí bit tham khảo lõi `i2c_master` của OpenCores (R. Herveille). Bus Wishbone được thay bằng APB3; RTL và FSM là thiết kế riêng.
+Bản Icarus rút ngắn bộ chống dội để chạy nhanh (10 phép kiểm). Bản Vivado XSim dùng đúng bộ chống dội 10 ms như bitstream, có mô phỏng rung phím và monitor tự giải mã byte/ACK trên dây (17 phép kiểm). Đây là mô phỏng RTL mức chân, không phải đo trên board thật.
 
-Lõi chỉ nhận ba dạng lệnh; lệnh không hợp lệ bị bỏ qua:
+![Hình 4.2. Vivado XSim mô phỏng top Basys 3 (B1–B3): sw = 505A → D05A → 5133, ba lần nhấn btnC; led = 4000 → 405A → C05A](hinh/xsim_board.png)
 
-- `[STA]WR[STO]`;
-- `RD[STO]`, khi đang sở hữu bus;
-- `STO` đứng riêng, khi đang sở hữu bus.
+Hình 4.2 là sóng XSim mở lại từ kết quả mô phỏng đã lưu, không chạy lại. Mỗi lần nhấn btnC (có rung phím, chống dội 10 ms) tạo đúng một giao dịch, thấy được ở cụm xung SCL/SDA ngay sau đó. Giá trị `led` đọc như sau: bit 14 là cờ đã xong (0x4000); sau B2, LED[7:0] = 0x5A là byte đọc lại; sau B3, bit 15 bật (0xC05A) vì địa chỉ 0x51 bị NACK. Lần nhấn btnU (B4) nằm sát cuối thời gian mô phỏng nên không đọc rõ trong ảnh toàn cảnh này.
 
-Ví dụ đọc một byte từ EEPROM địa chỉ 0x50, ô nhớ 0x10:
+### 4.8 Dạng sóng tiêu biểu
 
-1. Ghi PRER khi EN = 0, rồi ghi CTRL = 0x80.
-2. TXR = 0xA0, CMD = STA|WR. Chờ TIP = 0, kiểm RxACK.
-3. TXR = 0x10, CMD = WR.
-4. TXR = 0xA1, CMD = STA|WR (repeated START).
-5. CMD = RD|ACK|STO (ACK = 1 nghĩa là NACK byte cuối). Đọc RXR.
+Hai hình dưới được vẽ tự động từ file VCD của lượt hồi quy cuối. Hàng trên cùng là byte giải mã từ dây (A = ACK, N = NACK).
 
-### 7.3 Định thời bus
+![Hình 4.3. T9: đọc 8 byte từ thanh ghi 0x10 của EEPROM 0x54, có repeated START và NACK ở byte cuối](hinh/song_T9.png)
 
-Lõi dùng đơn vị thời gian `u = (PRER + 1)·T_clk`. Mỗi bit gồm các pha danh định:
+Ở T9, chuỗi byte trên dây là A8 (ghi tới 0x54), 10 (thanh ghi), Sr, A9 (đọc từ 0x54), rồi 8 byte dữ liệu; 7 byte đầu master ACK, byte cuối master NACK rồi STOP. Mỗi byte đọc tạo một xung `rdata_valid` và bộ đếm `rd_cnt` của slave tăng theo.
 
-- SCL thấp 3u: 1u giữ dữ liệu, 2u thiết lập dữ liệu;
-- SCL cao 2u, bắt đầu đếm khi bộ lọc đã thấy SCL lên mức cao. Nhờ vậy clock stretching được xử lý tự nhiên.
+![Hình 4.4. T12: slave 0x3C NACK byte ghi thứ ba, lõi dừng ngay bằng STOP](hinh/song_T12.png)
 
-Giá trị thực tế dài hơn danh định vài chu kỳ PCLK: `tLOW = 3u + c` và `tHIGH = 2u + L`.
+Ở T12, lõi gửi 78 (ghi tới 0x3C), A1, A2 được ACK, A3 bị NACK; `ack_err` lên 1 và lõi đi thẳng sang STOP (trạng thái 5 → 8). Byte A4, A5 không xuất hiện trên dây. Hàng `wdata` vẫn hiện A4, A5 vì lõi lấy trước dữ liệu vào buffer; điều này đúng thiết kế.
 
-Giữa các bit liên tiếp trong cùng một lệnh, không có clock stretching, ở cấu hình PCLK 100 MHz và FILTER_LEN = 7, chu kỳ SCL bằng `5(PRER + 1) + L + c` chu kỳ PCLK, với L = 10 (trễ đồng bộ và lọc) và c = 2 (trễ nạp lệnh) ([đặc tả lõi B, mục 8.1](../loi_B/doc/01_spec.md)). T11 đo đúng 1012 chu kỳ ở PRER = 199 và 262 chu kỳ ở PRER = 49 ([log T11](../loi_B_kiem_tra/mo_phong/log_rtl/t11_speed_100k_400k.log)). Đẳng thức này không áp dụng khi slave kéo giãn clock hoặc khi master đang chờ lệnh tiếp theo từ phần mềm. Bảng dưới lấy từ test T11 của lõi B, nhóm chạy lại ngày 05/12 ([bảng đo](../loi_B_kiem_tra/mo_phong/dinh_thoi_rtl.md)):
+![Hình 4.5. GTKWave: T1 ghi 0xA5 vào slave 0x50 (0–200 µs). FSM đi 1 → 2 → 3 → 4 → 5 → 8; bit_cnt đếm 7 → 0 cho từng byte](hinh/gtk_t1_ghi.png)
 
-| Thông số | PRER = 199 (Sm) | Giới hạn UM10204 | PRER = 49 (Fm) | Giới hạn UM10204 |
-|---|---|---|---|---|
-| f_SCL | 98,814 kHz | ≤ 100 kHz | 381,679 kHz | ≤ 400 kHz |
-| tLOW | 6,02 µs | ≥ 4,7 | 1,52 µs | ≥ 1,3 |
-| tHIGH | 4,10 µs | ≥ 4,0 | 1,10 µs | ≥ 0,6 |
-| tSU;STA / tHD;STA | 6,10 / 6,00 µs | ≥ 4,7 / 4,0 | 1,60 / 1,50 µs | ≥ 0,6 |
-| tSU;STO / tBUF | 6,10 / 18,12 µs | ≥ 4,0 / 4,7 | 1,60 / 4,62 µs | ≥ 0,6 / 1,3 |
-| tHD;DAT (lõi lái) | 2,02–2,11 µs | ≤ 3,45 | 0,52–0,61 µs | ≤ 0,9 |
-| tSU;DAT | 4,00 µs | ≥ 0,25 | 1,00 µs | ≥ 0,1 |
+Ở hình 4.5, trên dây có hai byte 0xA0 (địa chỉ 0x50 + ghi) và 0xA5, cả hai đều được slave ACK, rồi STOP và xung `done` ở khoảng 200 µs. Hàng `wdata` chỉ mang 0xA5 trong 20 ns rồi chuyển sang X (màu đỏ): ngay khi nhận `start`, lõi chốt 0xA5 vào buffer và phát `wdata_taken`, testbench liền đưa phần tử kế tiếp của mảng dữ liệu, vốn chưa khởi tạo vì giao dịch chỉ có một byte. Byte trên dây vẫn đúng 0xA5, chứng tỏ lõi dùng byte đã chốt chứ không đọc lại `wdata`.
 
-- Lõi B đạt Fast-mode. Lõi A không đạt (LIM-02, mục 8).
-- Biên tHIGH ở Sm chỉ 0,10 µs, còn 0,09 µs khi slave kéo giãn clock (T10/T15). Trên bus thật có thời gian sườn lên, nên tHIGH có thể xuống dưới 4,0 µs. Khi lên board, đặc tả và tính toán khuyến nghị PRER = 249. Giá trị này chưa được đo trên board trong đồ án.
+![Hình 4.6. GTKWave: clock stretching ở T5. Slave 0x3C giữ SCL 20 µs sau bit ACK (slave1.scl_oe = 1); lõi thả SCL, thấy SCL vẫn thấp nên stretch = 1, phase đứng yên](hinh/gtk_t5_stretch.png)
 
-### 7.4 BUSY, quyền sở hữu bus và mất phân xử
+Ở hình 4.6, trong khoảng slave giữ SCL, tín hiệu `stretch` của lõi bằng 1, `phase` và `state` (6 = READ) không đổi. Khi slave thả SCL, lõi đếm tiếp từ đúng quarter đang dở, nên bit đầu tiên của byte đọc vẫn có tHIGH đầy đủ.
 
-- **BUSY**: bộ phát hiện START/STOP chạy trên tín hiệu đã lọc. Cờ `settled` khoá bộ phát hiện ngay sau reset, để không bắt nhầm START giả khi slave đang kéo SDA.
-- **owner**: lõi đang giữ bus. Bit này lên 1 khi lõi tạo xong START. Nó về 0 khi lõi thấy chính STOP của mình, khi mất phân xử, hoặc khi EN = 0.
+![Hình 4.7. GTKWave: T4 ghi tới địa chỉ 0x23 không tồn tại. Ở xung SCL thứ 9 SDA vẫn cao (NACK), ack_err lên 1, FSM đi 3 (ADDR_ACK) → 8 (STOP)](hinh/gtk_t4_nack.png)
 
-| Mã | Điều kiện báo mất phân xử (AL = 1, IF = 1) |
+Ở hình 4.7, lõi gửi byte địa chỉ 0x46 (0x23 + ghi), `bit_cnt` đếm 7 → 0. Ở bit thứ 9 không slave nào kéo SDA, nên lõi lấy mẫu được 1 và đặt `ack_err = 1`, rồi đi thẳng sang STOP mà không gửi byte dữ liệu nào. `ack_err` giữ mức 1 sau khi `done` và chỉ bị xoá khi giao dịch kế tiếp nhận `start` (mép phải hình).
+
+## 5. Tổng hợp và triển khai trên FPGA
+
+### 5.1 Tài nguyên
+
+Vivado 2023.2, chip xc7a35tcpg236-1 (Basys 3), clock 100 MHz:
+
+| Thiết kế | LUT | FF | Ghi chú |
+|---|---:|---:|---|
+| Lõi `i2c_master` (tổng hợp OOC) | **89** | **76** | Khoảng 0,4 % LUT của chip |
+| Top `basys3_top` (sau place & route) | **93** | **85** | Thêm 37 IOB, 1 BUFGCTRL |
+
+Lõi rất nhỏ: dưới 0,5 % tài nguyên XC7A35T. Bảng hierarchy trong Vivado (hình 5.1) cho thấy bên trong top, lõi `u_i2c` chỉ còn 73 LUT / 58 FF và bộ chống dội `u_db_start` chiếm 20 LUT / 24 FF. Lõi trong top nhỏ hơn lõi đứng riêng (89 / 76) vì top cố định `nbytes = 1`, `use_reg = 0`, nên công cụ lược bỏ phần đếm nhiều byte, byte thanh ghi và repeated START. Yosys (công cụ mã nguồn mở) cho 131 LUT / 76 FF với lõi, khác Vivado do thuật toán ánh xạ khác nhau; báo cáo lấy số Vivado làm chính.
+
+![Hình 5.1. Utilization của top sau place & route (Vivado, theo hierarchy): 93 LUT, 85 FF, 37 IOB, 1 BUFGCTRL](hinh/vivado_util.png)
+
+### 5.2 Timing
+
+| Đại lượng | Top sau route |
+|---|---:|
+| Clock | 100 MHz (chu kỳ 10 ns) |
+| WNS (setup) | **+5,262 ns** |
+| WHS (hold) | **+0,174 ns** |
+| Endpoint vi phạm | 0 / 201 |
+| DRC / methodology | 0 vi phạm |
+| Công suất ước lượng | 0,073 W |
+
+WNS dương nghĩa là đường chậm nhất vẫn còn dư 5,262 ns trong chu kỳ 10 ns, nên thiết kế đạt 100 MHz. Kết luận này áp dụng cho các đường nội bộ (thanh ghi tới thanh ghi): XDC đặt false path cho cổng vào/ra vì công tắc, nút và SCL/SDA đều đi qua bộ đồng bộ, nên timing I/O không nằm trong phân tích. Lõi riêng sau tổng hợp có WNS +5,367 ns, ứng với Fmax ước lượng khoảng 215,8 MHz; đây chỉ là ước lượng sau tổng hợp, chưa tính trễ clock thật. Cần phân biệt clock hệ thống 100 MHz (FPGA chạy) với SCL 100 kHz (lõi tạo ra trên dây).
+
+![Hình 5.2. Design Timing Summary của top sau route: WNS 5,262 ns, WHS 0,174 ns, 0/201 endpoint vi phạm](hinh/vivado_timing.png)
+
+### 5.3 Bitstream
+
+Vivado hoàn tất place & route và tạo được bitstream `basys3_top.bit` cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7.
+
+![Hình 5.3. Checkpoint đã route mở trong Vivado: cây netlist (basys3_top gồm u_db_start và u_i2c) và Device view của XC7A35T; phần logic dùng chỉ chiếm vài ô nhỏ](hinh/vivado_device.png)
+
+## 6. Lõi mở rộng APB3 (Trần Đình Khâm)
+
+### 6.1 Mục tiêu và kiến trúc
+
+Lõi B đi theo hướng một IP gắn vào SoC: phần mềm điều khiển qua bus **AMBA APB3** bằng các thanh ghi, kiểu bố trí tham khảo lõi I2C của OpenCores [5]. Khác với lõi A (một lệnh = cả giao dịch), ở lõi B **mỗi lệnh phần mềm tương ứng một byte**; phần mềm tự ghép các lệnh thành giao dịch. Lõi B viết bằng SystemVerilog, 7 tệp RTL, chia thành 4 khối: thanh ghi APB → điều khiển byte → điều khiển bit (FSM 16 trạng thái) → bộ đồng bộ và lọc nhiễu đầu vào.
+
+Các tính năng lõi B có thêm so với lõi A:
+
+- đạt cả Standard-mode (100 kHz) và **Fast-mode (400 kHz)**, chỉnh bằng thanh ghi prescaler;
+- **phát hiện mất phân xử** khi có nhiều master (6 điều kiện A1–A6);
+- ngắt, bộ lọc xung nhiễu ≤ 50 ns trên SCL/SDA.
+
+### 6.2 Kết quả nhóm chạy lại
+
+Nhóm chạy lại lõi B trên máy của Hoàng ngày 05/12/2026:
+
+| Hạng mục | Kết quả |
 |---|---|
-| A1 | Lõi gửi bit 1 (kể cả bit NACK khi đọc) nhưng lấy mẫu thấy SDA = 0 |
-| A2 | Hết tSU;STA mà SDA không ở mức cao |
-| A3 | Hết tBUF mà không thấy STOP của chính mình |
-| A4 | Xin START khi bus bận và lõi không sở hữu bus (bắt ngay lúc ghi CMD) |
-| A5 | Thấy STOP lạ trong lúc đang sở hữu bus |
-| A6 | Thấy START lạ trong lúc đang sở hữu hoặc đang chuẩn bị START |
+| Unit test 5 module | 5/5 đạt |
+| 19 test hệ thống T01–T19 trên RTL và trên netlist sau tổng hợp | 19/19 đạt ở cả hai |
+| Test ngẫu nhiên T15 thêm hai seed | Đạt: 31 243 và 12 454 phép kiểm, 0 lỗi |
+| Thời gian bus (Sm / Fm) | Đạt UM10204; f_SCL 98,8 kHz và 381,7 kHz |
+| Vivado, OOC sau route | 261 LUT / 135 FF, WNS +3,430 ns ở 100 MHz (≈ 152 MHz) |
 
-Khi mất phân xử, lõi thả SDA trước rồi mới thả SCL ở cạnh clock sau, nên hai chân không bao giờ đổi trên cùng một cạnh. Lõi không có cơ chế đồng bộ clock kiểu wired-AND giữa nhiều master; đây là giới hạn đã ghi trong đặc tả lõi B.
+Lint, coverage chức năng (110/110 bin) và code coverage (line 94,3 %) được ghi theo tài liệu của lõi B, vì máy chạy lại không có Verilator.
 
-### 7.5 Kiểm chứng
-
-Môi trường kiểm chứng của lõi B gồm:
-
-- APB BFM, mô hình slave EEPROM 256 byte có NACK, kéo giãn clock và lọc nhiễu;
-- monitor bus đo 9 thông số UM10204, scoreboard có mô hình tham chiếu riêng;
-- SVA gắn bằng `bind`, 7 covergroup;
-- 19 test hệ thống, 5 unit test và 8 bench tái hiện lỗi race.
-
-Các lỗi đã tìm và sửa được ghi trong `loi_B/doc/04_bug_log.md`: B01–B12 là lỗi thiết kế, E01–E14 là lỗi môi trường.
-
-| Hạng mục | Kết quả | Nguồn |
-|---|---|---|
-| Unit test (5 bench) | 5/5 đạt; 43/148/40/199/25 phép kiểm | Nhóm chạy lại ([log](../loi_B_kiem_tra/mo_phong/unit.txt)) |
-| Bench tái hiện lỗi B08–B11 (8 bench) | 8/8 đạt | Chạy lại ([log](../loi_B_kiem_tra/mo_phong/review.txt)) |
-| T01–T19 trên RTL (Icarus) | 19/19 đạt; số phép kiểm và số byte trên bus khớp tài liệu lõi B | Chạy lại ([tóm tắt](../loi_B_kiem_tra/mo_phong/tom_tat_rtl.txt)) |
-| T01–T19 trên netlist Yosys | 19/19 đạt | Chạy lại ([tóm tắt](../loi_B_kiem_tra/mo_phong/tom_tat_netlist.txt)) |
-| T15 ngẫu nhiên, thêm seed 7 (N = 500) và seed 12345 | Đạt; 31 243 và 12 454 phép kiểm | Chạy lại ([seed 7](../loi_B_kiem_tra/mo_phong/t15_seed7_N500.log), [seed 12345](../loi_B_kiem_tra/mo_phong/t15_seed12345.log)) |
-| Cài lỗi: rút tHD;STA từ 3u xuống 1u | T03 báo FAIL, đúng kỳ vọng | Chạy lại ([log](../loi_B_kiem_tra/mo_phong/mutant_tHDSTA_t03.log)) |
-| Yosys `synth_xilinx` | 133 FF / 313 LUT / 0 latch | Chạy lại ([log](../loi_B_kiem_tra/mo_phong/yosys.txt)) |
-| Lint Verilator `-Wall`; T01–T19 trên Verilator kèm SVA; functional coverage 110/110 bin; code coverage line 94,3 %, toggle 98,5 %, expression 96,3 % | Đạt | **Theo tài liệu lõi B** (`loi_B/doc/05_results.md`); nhóm chưa chạy lại vì máy kiểm tra không có Verilator |
-
-Về cách chạy lại:
-
-- Lõi B dùng Icarus 14. Máy kiểm tra có Icarus 12, bản này không biên dịch được nguyên trạng testbench SystemVerilog của lõi B.
-- Bản chạy lại sửa 9 điểm cú pháp trên một bản sao ([diff](../loi_B_kiem_tra/ic12_workaround.diff)). RTL chỉ đổi vị trí khai báo kiểu.
-- Tổng hợp chạy trên RTL gốc.
-
-### 7.6 Tổng hợp Vivado
-
-Lõi B được build bằng Vivado 2023.2, out-of-context cho xc7a35tcpg236-1, với ràng buộc clock 100 MHz trong `loi_B/syn/i2c_master.xdc`. Bước synth dùng nguyên script `loi_B/syn/run_syn.tcl`; bước place và route được thêm vào ([script](../loi_B_kiem_tra/vivado/run_vivado_ooc_route.tcl), [log](../loi_B_kiem_tra/vivado/vivado_build.log), [report](../loi_B_kiem_tra/vivado/reports/)).
-
-| Hạng mục | Lõi B, sau route OOC | Lõi A (X009) |
-|---|---|---|
-| LUT / FF | 261 / 135 | IP OOC 89 / 76 |
-| WNS / WHS ở 10 ns | +3,430 ns / +0,144 ns | top sau route +5,262 ns / +0,174 ns |
-| Fmax ước lượng | ≈ 152 MHz, sau route OOC | ≈ 215,8 MHz, IP sau synthesis OOC ([X009](../evidence/X009-ip_fmax.txt)) |
-| Đường chậm nhất | `u_bit_ctrl/tmr_q[1]` → `tmr_q[11]`, 5 mức logic | — |
-| Công suất | 0,070 W (tĩnh 0,068 W) | — |
-
-Cách đọc bảng:
-
-- Hai giá trị Fmax là ước lượng `1000/(10 − WNS)` ở hai giai đoạn khác nhau (lõi A sau synthesis, lõi B sau route), không phải tần số đo trên board, nên chỉ so sánh tương đối.
-- Số OOC có cảnh báo thiếu `HD.CLK_SRC`.
-- Các cổng APB chưa có ràng buộc vào/ra (28 cảnh báo TIMING-18), nên chỉ đường thanh ghi → thanh ghi được phân tích thật.
-- Lõi B dùng khoảng 2,9 lần số LUT của lõi A, chủ yếu cho khối thanh ghi APB, bộ lọc, phần phân xử và bộ đếm 18 bit. Cả hai lõi đều dùng dưới 1,3 % tài nguyên XC7A35T.
-- Lõi B chưa có top board, chưa có bitstream và chưa mô phỏng mức board.
-
-### 7.7 So sánh hai lõi
+### 6.3 So sánh hai lõi
 
 | Tiêu chí | Lõi A (chính) | Lõi B (mở rộng) |
 |---|---|---|
-| Giao diện | Cổng trực tiếp, một lệnh tương ứng một giao dịch 1–255 byte, có chế độ địa chỉ thanh ghi | APB3 và thanh ghi, một lệnh tương ứng một byte |
-| Tốc độ đạt chuẩn | Standard-mode | Standard-mode và Fast-mode |
-| Nhiều master | Không | Phát hiện mất phân xử A1–A6, không đồng bộ clock |
-| Ngắt, lọc nhiễu | Không; chỉ đồng bộ 2FF | Có; lọc xung ≤ 50 ns |
-| Kiểm chứng nổi bật | Formal 15 thuộc tính, 16 control cài lỗi, 3 seed | Functional/code coverage, monitor 9 thông số, chạy cả netlist |
-| FPGA | Bitstream, timing sau route, top Basys 3, mô phỏng board XSim | Timing sau route OOC |
+| Giao diện | Cổng trực tiếp, một lệnh = một giao dịch | APB3 + thanh ghi, một lệnh = một byte |
+| Tốc độ | Standard-mode | Standard-mode và Fast-mode |
+| Nhiều master | Không | Phát hiện mất phân xử |
+| Tài nguyên (Vivado) | 89 LUT / 76 FF | 261 LUT / 135 FF |
+| FPGA | Top Basys 3, bitstream, mô phỏng board | Mới có timing OOC, chưa có top board |
+| Kiểm chứng nổi bật | Formal, cài lỗi, monitor thời gian | Coverage, chạy cả trên netlist |
 
-Hai lõi bổ sung cho nhau:
+Khi kiểm tra chéo, nhóm tìm thêm vài giới hạn của lõi B và đã tái hiện bằng mô phỏng: phần cứng không chặn prescaler quá nhỏ (PRER ≤ 2 làm mọi START báo mất phân xử); tắt EN ngay sau cạnh xuống SCL có thể tạo xung SCL thấp chỉ 30 ns; và ở hệ nhiều master, tắt rồi bật EN khi bus đang bận có thể làm lõi phát START đè lên giao dịch khác. Biên tHIGH ở Standard-mode cũng chỉ khoảng 0,1 µs. Các giới hạn này đã được ghi vào tài liệu lõi B.
 
-- Lõi A cho thấy đủ luồng từ RTL tới bitstream, có minh chứng kiểm bằng hash.
-- Lõi B cho thấy các tính năng của một IP dùng trong SoC, cùng một môi trường kiểm chứng có đo độ phủ.
+## 7. Kết luận
 
-### 7.8 Giới hạn đã biết của lõi B
+### 7.1 Kết quả đạt được
 
-Các mục dưới được tìm ra trong lần kiểm tra chéo ngày 05/12/2026. R01–R03 đã tái hiện bằng mô phỏng ([testbench thí nghiệm](../loi_B_kiem_tra/thi_nghiem/)). Vì RTL đã đóng băng để nộp, các lỗi này chưa sửa trong bản nộp.
+Nhóm đã thiết kế lõi IP I2C Master bằng Verilog, hỗ trợ START/STOP, repeated START, đọc/ghi 1–255 byte, địa chỉ 7 bit, xử lý ACK/NACK và clock stretching. Lõi được kiểm chứng bằng:
 
-| Mã | Giới hạn | Ảnh hưởng |
-|---|---|---|
-| R01 | Trong chuỗi START, lõi chỉ chờ SCL lên cao một lần rồi không kiểm lại. Nếu BUSY vừa bị xoá (do tắt EN hoặc reset) mà bus thật vẫn bận, lõi có thể kéo SDA khi SCL đang thấp, tự coi là đã sở hữu bus và gửi đè lên giao dịch khác | Chỉ xảy ra khi có nhiều master |
-| R02 | Phần cứng không chặn PRER nhỏ. Với PRER ≤ 2, mọi START đều báo mất phân xử; với PRER = 1–2, BUSY còn kẹt ở 1 sau STOP | Đặc tả đã giới hạn PRER ≥ 9; nên thêm kiểm tra tham số |
-| R03 | Hủy bằng EN = 0 (hoặc AL A5/A6) thả SCL ngay, có thể tạo xung SCL thấp chỉ 30 ns. Xung 30 ns có log cho trường hợp EN = 0; AL A5/A6 đi chung nhánh RTL thả SCL nhưng chưa đo riêng | Vi phạm tLOW; slave có thể đếm thêm một xung clock |
-| R05 | Biên tHIGH ở Sm 0,09–0,10 µs | Rủi ro khi lên bus thật (mục 7.3) |
-| — | Lệnh không hợp lệ bị bỏ qua mà không báo lỗi; PSLVERR luôn bằng 0 | Phần mềm phải tự kiểm tra tổ hợp lệnh |
-| — | Một số assertion chỉ chép lại phương trình RTL; coverage nguyên nhân mất phân xử do test tự khai | Độ phủ phân xử ở mức hệ thống còn mỏng |
+- 21 nhóm test với 3 seed, tất cả đạt (khoảng 2 060 phép kiểm mỗi seed);
+- 11 thông số thời gian Standard-mode đo trên dây, tất cả đạt;
+- 15 assertion, 0 vi phạm, và được chứng minh hình thức ở QDIV nhỏ;
+- thử cài lỗi, trong đó một lỗi lọt testbench cũ đã dẫn tới việc bổ sung T21;
+- mô phỏng mức board bằng Icarus và Vivado XSim.
 
-## 8. Giới hạn của mô phỏng và hướng phát triển
+Trên FPGA, lõi chỉ dùng 89 LUT / 76 FF; top Basys 3 đạt timing 100 MHz sau place & route (WNS +5,262 ns) và tạo được bitstream. Lõi B của Trần Đình Khâm bổ sung hướng APB3, Fast-mode và phát hiện mất phân xử.
 
-Bảng giới hạn trùng LIM-01…07 trong [đặc tả §7.3](spec.md#73-giới-hạn), đã được nhóm duyệt cùng danh sách yêu cầu. Bảng này áp dụng cho lõi A; giới hạn của lõi B ở mục 7.8.
+### 7.2 Giới hạn
 
-| Mã | Giới hạn | Ảnh hưởng tới kết luận |
-|---|---|---|
-| LIM-01 | Không timeout, không bus recovery. SCL bị giữ vô hạn thì IP chờ vô hạn. Slave đang kéo SDA thấp lúc master reset có thể giữ bus thấp sau reset | T7 và probe reset chỉ chứng minh cho thời điểm reset đã chọn, không cho mọi thời điểm |
-| LIM-02 | Không Fast-mode 400 kHz, multi-master, địa chỉ 10-bit, APB/AXI, FIFO | Ngoài phạm vi đã chốt; ở 400 kHz tỉ lệ 50/50 cho tLOW 1,25 µs, thấp hơn 1,3 µs của chuẩn |
-| LIM-03 | Chỉ QDIV 1/2/250 được kiểm | Không suy ra mọi tỉ số tham số |
-| LIM-04 | Formal chỉ 15 safety assertion ở QDIV 1/2 | Không chứng minh nội dung dữ liệu, liveness hay QDIV=250; dữ liệu được kiểm bằng scoreboard mô phỏng |
-| LIM-05 | Timing bus đo trong mô phỏng số với pull-up lý tưởng | Không có thời gian sườn, điện dung, chiều dài dây hay nhiễu |
-| LIM-06 | Mô phỏng timing sau route (SDF) chưa hoàn tất; không nạp và đo trên board thật | Demo dùng mô phỏng RTL mức board (XSim), timing tĩnh lấy từ report Vivado X009 |
-| LIM-07 | Chưa kiểm Vivado từ chối cấu hình tham số sai | `$fatal` chỉ được kiểm trong Icarus (6 control) |
+- Chưa đo trên board thật; chưa chạy mô phỏng timing sau route (SDF).
+- Không có timeout và cơ chế khôi phục bus: slave giữ SCL mãi thì lõi chờ mãi.
+- Lõi A không đạt Fast-mode, không hỗ trợ nhiều master, địa chỉ 10 bit hay giao tiếp bus hệ thống (APB/AXI).
+- Formal chỉ ở QDIV 1 và 2, chỉ thuộc tính an toàn. Mô phỏng chỉ chạy các tham số QDIV 250/2/1.
+- Thời gian bus được đo với dây lý tưởng, chưa tính thời gian sườn lên và điện dung.
+- Top demo chỉ giao dịch một byte.
 
-Ngoài ra:
-- Top demo chỉ dùng một byte. Nhiều byte và repeated START được kiểm ở mức lõi, không có demo mức board cho hai tính năng này.
-- Mô hình EEPROM không đại diện toàn bộ hành vi của một IC cụ thể.
-- Seed, ma trận T17 và các probe là những cấu hình và kích thích đã chạy, không phải chứng minh vét cạn. Chưa đo branch/statement/toggle coverage.
+### 7.3 Hướng phát triển
 
-## 9. Kết luận và hướng phát triển
+- Nạp bitstream và đo bằng logic analyzer khi có board; chạy mô phỏng SDF sau route.
+- Thêm timeout cho SCL và chuỗi khôi phục bus (9 xung clock).
+- Cho tỉ lệ SCL thấp/cao lệch (ví dụ 60/40) để đạt Fast-mode, rồi gắn thêm giao tiếp APB như lõi B.
+- Demo đọc/ghi EEPROM nhiều byte trên board.
 
-Nhóm đã có một lõi IP I2C Master tham số hoá và môi trường kiểm chứng gồm:
-- mô phỏng tự kiểm tra với năm mô hình slave;
-- hai monitor đọc trực tiếp dây bus;
-- 15 assertion và formal;
-- mô phỏng mức chân của top Basys 3;
-- các thử nghiệm cài lỗi.
+## 8. Phụ lục
 
-Trên RTL cuối (SHA256 `f7b87e1f…`), lượt X016 đạt 21 nhóm test với ba seed (2067/2060/2054 phép kiểm, mỗi seed 148 giao dịch). Timing bus đạt cả 11 phép kiểm Standard-mode, gồm chu kỳ SCL, tSU;DAT, tHD;DAT và tVD. Board Icarus đạt 10 và board XSim đạt 17 phép kiểm, SVA không vi phạm. Formal chứng minh 15 thuộc tính an toàn ở QDIV1/2. Build Vivado X009 trên cùng RTL đạt timing nội bộ 100 MHz (WNS +5,262 ns) và tạo được bitstream.
+### Phụ lục A. Vị trí mã nguồn và minh chứng
 
-Các thử nghiệm cài lỗi cho thấy bộ kiểm chứng phát hiện được sai lệch thật:
-- Lỗi "bỏ NACK byte ghi cuối" lọt qua toàn bộ testbench trước X016 và chỉ bị T21 bắt.
-- Lỗi đổi SDA trễ 5 µs chỉ bị monitor tVD mới phát hiện ở đúng thông số vi phạm.
-- Ở mốc T005, kiểm trực tiếp từ slave bắt được lỗi ACK cuối tại T9, trong khi các kiểm chức năng cũ vẫn qua.
+Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án.
 
-Giới hạn còn lại của lõi A nằm ở mục 8: chưa có mô phỏng SDF hoàn tất, không đo trên board thật, formal chưa phủ QDIV=250 và liveness. Hướng phát triển gồm mô phỏng SDF đầy đủ, thử trên board thật khi có điều kiện, demo EEPROM nhiều byte, timeout và bus recovery. Với lõi A, các mở rộng 400 kHz, APB/AXI hay multi-master cần đặc tả và tiêu chí kiểm chứng riêng, chưa làm trong đợt này.
-
-Lõi B của Trần Đình Khâm (chương 7) hiện thực độc lập các hướng đó:
-- APB3 và tập thanh ghi, ngắt, lọc nhiễu;
-- Fast-mode đạt UM10204 (381,7 kHz);
-- phát hiện mất phân xử A1–A6.
-
-Khi nhóm chạy lại, lõi B đạt 19/19 test trên RTL và netlist, và đạt timing 100 MHz sau route OOC (WNS +3,430 ns). Việc còn lại của lõi B:
-- xử lý các giới hạn R01–R03;
-- làm top board và bitstream;
-- đưa log Verilator/coverage vào minh chứng của nhóm.
-
-## 10. Phụ lục và tái lập
-
-### 10.1 Chạy lại mô phỏng
-
-Lệnh tái lập kết quả hiện tại, chạy tại thư mục gốc IP. Runner chép nguồn vào thư mục ASCII mới trên `D:`, không ghi `sim_out` chung, nên không cần khoá `sim_out`. Mỗi lần chạy tạo bộ evidence mới có timestamp, không ghi đè lượt trước.
-
-```powershell
-py -I sim/verify_x016.py
-py -I sim/run_board_xsim.py --task-id X016
-```
-
-- Lệnh thứ nhất chạy IP seed 1/42/2026 (đủ T1–T21), board Icarus, ba probe, 6 control timing (1 đúng, 5 lỗi), 5 control RTL cài lỗi, 6 cấu hình sai, formal QDIV1/2. Kết quả ghi ở `evidence/X016-final-<timestamp>-summary.json`; đạt khi `result` là `X016_REGRESSION_PASSED` và `failures` rỗng. Lượt X016 mất khoảng 6–7 phút trên laptop.
-- Lệnh thứ hai chạy board Vivado XSim RTL, cần Vivado 2023.2 ở đường dẫn ASCII như trong script. Đạt khi có `BOARD_XSIM_PASSED` và `SVA: 0 violations`.
-- Log control cài lỗi có chữ ERROR/FAILED và mã khác 0 là kết quả chủ ý, không phải lỗi hồi quy.
-
-Chạy nhanh một testbench bằng script cũ (ghi đè `sim/sim_out`):
-
-```powershell
-.\sim\run_sim.bat ip
-$LASTEXITCODE
-.\sim\run_sim.bat board
-$LASTEXITCODE
-```
-
-Script này chạy seed mặc định. Đạt khi có `ALL TESTS PASSED` hoặc `BOARD TEST PASSED`, mã 0 và SVA 0.
-
-### 10.2 Tái tạo hình và thử mã thoát (mốc lịch sử T003/T005)
-
-Hai hình T9/T12 và script kiểm mã thoát dưới đây dùng VCD và bản sao lỗi của T005, nguồn trước X007. Giữ lại để tái tạo đúng hình trong báo cáo.
-
-```powershell
-py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T9 --output evidence/fig/T003-T9.png --json evidence/T003-T9.json
-py -I sim/plot_vcd.py evidence/T005-ip.vcd --case T12 --output evidence/fig/T003-T12.png --json evidence/T003-T12.json
-.\evidence\fault\T005-check-exits.ps1
-```
-
-Lệnh cuối tạo/chạy bản sao lỗi và ghi vào sim_out, cần giữ khoá khi chạy. Nó không sửa RTL nguồn. Bản lưu trước sửa T005 nằm trong `_backup/20261203-1244/`; diff và hash phục vụ review nằm trong changes.diff và validation.
-
-### 10.3 Tổng hợp và formal
-
-```powershell
-yowasp-yosys -s fpga/yosys_estimate.ys
-yowasp-yosys -s formal/i2c_formal.ys
-```
-
-Trên máy đã chạy T009, executable nằm ở `$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe`; có thể gọi bằng `& "$env:APPDATA\Python\Python314\Scripts\yowasp-yosys.exe" -s formal/i2c_formal.ys`. Nếu executable không ở PATH, dùng đường dẫn cài đặt đang có; không xem lỗi gọi công cụ là kết quả FAIL của thiết kế. Formal đạt khi có `Induction step proven: SUCCESS!` và không có lỗi chứng minh. Script mặc định chạy QDIV=2; `verify_x016.py` tự tạo thêm bản QDIV=1. Lượt X009 build Vivado trên RTL hiện tại ([hồ sơ](../evidence/X009-summary.json)); mốc T004 đã chạy Vivado trên bản sao đường dẫn ASCII. Trên máy này dùng Vivado 2023.2 cài ở đường dẫn ASCII, thư mục làm việc `D:/i2c_build`, wrapper T004-run-build.tcl. Bản cài trong APP có đường dẫn Unicode làm synthesis không đọc được thư viện khi dùng junction D:/Xilinx; log lượt lỗi đã giữ. Bản sao công cụ ASCII hoạt động, không thay đổi bản cài gốc. Chỉ chép đúng report/tệp kết quả về thư mục dự án; không đồng bộ gương.
-
-### 10.4 Danh mục minh chứng chính
-
-| Nhóm minh chứng | Tệp |
+| Nội dung | Đường dẫn trong gói nộp |
 |---|---|
-| Kiểm chứng cuối X016 | [Hồ sơ](../evidence/X016-final-20261205-150222-summary.json), [summary](../evidence/X016-final-20261205-150222-summary.json), [validation](../evidence/X016-final-20261205-150222-summary.json), diff; review chéo đạt và chạy lại độc lập ([C003](../evidence/C003-mutants-20261205-150321-summary.json)) |
-| Sửa RTL X007 | Hồ sơ, summary; review chéo đạt (C002); số hồi quy X007 nay là mốc lịch sử |
-| Baseline trước sửa, lịch sử | IP T001, board T001, hai VCD tương ứng, toolchain/hash |
-| Hồi quy T005, lịch sử | IP, board, hai VCD PASS |
-| Trước/sau cài lỗi | X016: [16 control](../evidence/X016-final-20261205-150222-summary.json); C003: [mutant late_data](../evidence/C003-mutants-20261205-150321-mut-late-data.log), [fast_clk](../evidence/C003-mutants-20261205-150321-mut-fast-clk.log), [final_nack TB cũ](../evidence/C003-mutants-20261205-150321-mut-final-nack-tb-truoc-X016.log) / [TB X016](../evidence/C003-mutants-20261205-150321-mut-final-nack-tb-X016.log). Lịch sử T005: T9 cũ, T9 mới, log lỗi toàn cục và validation |
-| Hình dạng sóng | Hai PNG T9/T12, hình board B1–B4 trong evidence/fig/, JSON/.gtkw tương ứng và [ghi chú](hinh_dang_song_va_anh_xa_test.md) |
-| Tổng hợp Yosys | Hai report fpga/yosys_*_stat.rpt chạy lại trên RTL hiện tại; log C002 |
-| Vivado nguồn hiện tại | [Hồ sơ X009](../evidence/X009-summary.json), report X009-post_route_*, [bitstream](../evidence/X009-basys3_top.bit), [provenance](../evidence/X009-summary.json) |
-| Mô phỏng board XSim | [Summary X016](../evidence/X016-xsim-20261205_150223-summary.json), [log X016](../evidence/X016-xsim-20261205_150223-rtl-xsim.log); lượt đầu X010, quan sát GUI X011 |
-| Formal | X016: [QDIV1](../evidence/X016-final-20261205-150222-formal-q1.log), [QDIV2](../evidence/X016-final-20261205-150222-formal-q2.log), induction SUCCESS độ dài 23/30. Mốc lịch sử T009 QDIV=2 |
-| Hồi quy sạch, mốc lịch sử | IP T009: 733 phép kiểm; board T009: 10 phép kiểm; nguồn trước X007 |
-| Vivado mốc nguồn trước X007 | Log build, toàn bộ report T004-*, bitstream, netlist/SDF và summary JSON |
-| Lõi B (mở rộng) | Nguồn [`loi_B/`](../loi_B/README.md); minh chứng kiểm tra chéo [`loi_B_kiem_tra/`](../loi_B_kiem_tra/README.md): log mô phỏng chạy lại, report Vivado, SHA256 nguồn |
-| Board thật / XSim sau route (SDF) | Board thật: không nằm trong phạm vi đã chốt. SDF: mới thăm dò, chưa hoàn tất (X010 timing-partial) |
+| RTL lõi A | `rtl/i2c_master.v`; assertion `rtl/i2c_master_sva.sv` |
+| Testbench lõi, board | `tb/tb_i2c_master.sv`, `tb/i2c_slave_model.sv`, `tb/tb_basys3_top.sv` |
+| Top FPGA, ràng buộc | `fpga/basys3_top.v`, `fpga/debounce.v`, `fpga/basys3.xdc`, `fpga/build.tcl` |
+| Formal | `formal/i2c_formal.ys` |
+| Đặc tả, tài liệu chi tiết | `doc/spec.md`, `doc/sva.md`, `doc/hinh_dang_song_va_anh_xa_test.md` |
+| Log hồi quy cuối (3 seed, board, probe, formal) | `evidence/X016-final-20261205-150222-*` |
+| Log mô phỏng board Vivado XSim | `evidence/X016-xsim-20261205_150223-*` |
+| Log cài lỗi RTL (trước / sau T21) | `evidence/C003-mutants-20261205-150321-*` |
+| Report Vivado, bitstream | `evidence/X009-*` (utilization, timing, DRC, power, `X009-basys3_top.bit`) |
+| Lõi B và minh chứng chạy lại | `loi_B/`, `loi_B_kiem_tra/` |
 
-Thư mục nop-bai là gói đối chiếu của T004, nguồn trước X007, chỉ còn giá trị lịch sử. Gói nộp cho RTL hiện tại là X017-goi-nop-20261205-013101: 263 tệp có SHA256 trong MANIFEST, review chéo đạt (C004). Bitstream hiện tại trong gói là `evidence/X009-basys3_top.bit`. Định dạng Word/PDF/slide chờ nhóm chốt. [Hướng dẫn nghiên cứu và chạy thử](huong_dan_nghien_cuu_va_chay_thu.md) trình bày trình tự quan sát và những thử nghiệm còn đề xuất.
+### Phụ lục B. Lệnh chạy lại
 
-### 10.5 Kịch bản trình bày khoảng sáu phút
+Chạy tại thư mục gốc gói:
 
-| Thời lượng | Nội dung |
+```powershell
+py -I sim/verify_x016.py                     # hồi quy đầy đủ: 3 seed, board, probe, cài lỗi, formal (10–15 phút tuỳ máy)
+py -I sim/run_board_xsim.py --task-id X016   # mô phỏng board bằng Vivado XSim
+.\sim\run_sim.bat ip                         # chạy nhanh testbench lõi, seed mặc định
+yowasp-yosys -s formal/i2c_formal.ys         # chứng minh hình thức
+py doc/ve_hinh_bao_cao.py                    # vẽ lại hình của báo cáo
+```
+
+Lượt chạy đạt khi log có `ALL TESTS PASSED` / `BOARD TEST PASSED` / `BOARD_XSIM_PASSED`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/FAILED là kết quả chủ ý.
+
+### Phụ lục C. Danh sách test T1–T21
+
+Tất cả đạt ở cả 3 seed.
+
+| Test | Nội dung |
 |---|---|
-| 1 phút | Mục tiêu, open-drain, kiến trúc FSM/bộ chia và hai tốc độ clock khác nhau |
-| 1 phút | B1 ghi 5A, B2 đọc lại trên LED; B3 địa chỉ sai và LED lỗi |
-| 1 phút | Hình T9: địa chỉ thanh ghi, Sr, tám byte và NACK cuối |
-| 1 phút | Hình T12, T21 và cài lỗi: dừng đúng khi NACK; lỗi NACK byte cuối lọt testbench cũ, bị T21 bắt |
-| 1 phút | Bảng timing bus 11 thông số, Vivado X009, giới hạn formal/SDF/board thật |
-| 1 phút | Lõi B (Khâm): APB3 và thanh ghi, Fast-mode, A1–A6, kết quả chạy lại và Vivado, so sánh với lõi A |
+| T1 | Ghi 0xA5 vào slave 0x50; kiểm bộ nhớ, slave khác giữ nguyên |
+| T2 | Đọc lại 0xA5; kiểm dữ liệu, số byte và NACK cuối phía slave |
+| T3 | 20 lần ghi/đọc giá trị ngẫu nhiên và hai giá trị biên 00/FF |
+| T4 | Địa chỉ 0x23 không tồn tại: báo NACK, không ghi nhầm, giao dịch sau bình thường |
+| T5 | Đọc/ghi với slave giữ SCL 20 µs; dữ liệu đúng, ghi một byte mất 230,4 µs thay vì 200,4 µs |
+| T6 | Phát `start` khi đang bận: lệnh thứ hai bị bỏ qua |
+| T7 | Reset giữa giao dịch: bus được thả, giao dịch sau đúng |
+| T8 | Ghi 8 byte vào EEPROM 0x54 từ thanh ghi 0x10 |
+| T9 | Đọc lại 8 byte có repeated START, NACK byte cuối |
+| T10 | Đọc một byte tại thanh ghi 0x13 |
+| T11 | Đọc tuần tự 4 byte từ vị trí con trỏ hiện tại (0x14) |
+| T12 | Ghi 5 byte vào 0x3C, slave NACK byte thứ 3: dừng đúng chỗ, bus rảnh |
+| T13 | 5 lần ghi/đọc 1–16 byte, thanh ghi ngẫu nhiên |
+| T14 | Đọc 4 byte từ địa chỉ không tồn tại: NACK, không có byte hợp lệ |
+| T15 | `nbytes = 0` được hiểu là 1 byte |
+| T16 | Ghi/đọc 255 byte, mẫu i XOR 0x5A; kiểm toàn bộ dữ liệu và bộ đếm |
+| T17 | Ma trận 34 ô: 2 chế độ (trực tiếp, qua thanh ghi) × 4 mẫu 00/FF/55/AA × độ dài 0/1/2/8 = 32 ô, thêm 2 ô dài 254 và 255 byte qua thanh ghi |
+| T18 | Slave 0x55 NACK byte thanh ghi: dừng trước dữ liệu, `ack_err = 1` |
+| T19 | Slave 0x56 NACK ADDR+R sau Sr: không có `rdata_valid`, `ack_err` giữ khi rảnh |
+| T20 | SCL bị giữ thấp trước START: không `done` sớm; thả SCL thì giao dịch thành công |
+| T21 | Ghi 3 byte vào 0x3C, slave NACK byte cuối: `ack_err = 1` tại `done`, đúng 3 byte trên dây, giao dịch sau xoá `ack_err` |
 
-Hai thành viên cần tự mở được log/VCD và giải thích ai điều khiển SDA ở bit thứ chín. Hoàng trình bày lõi A (năm phút đầu), Khâm trình bày lõi B (phút cuối).
+### Tài liệu tham khảo
 
-
+1. NXP Semiconductors, *UM10204: I2C-bus specification and user manual*, Rev. 7.0, 2021.
+2. Digilent, *Basys 3 FPGA Board Reference Manual*.
+3. AMD Xilinx, *Vivado Design Suite User Guide: Synthesis (UG901)*.
+4. AMD Xilinx, *Vivado Design Suite User Guide: Design Analysis and Closure Techniques (UG906)*.
+5. R. Herveille, *I2C-Master Core Specification*, OpenCores.
+6. C. Wolf và cộng sự, *Yosys Open SYnthesis Suite*, https://yosyshq.net/yosys/.

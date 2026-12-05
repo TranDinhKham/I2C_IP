@@ -1,6 +1,6 @@
 # 02 — Kiến trúc lõi IP I2C Master
 
-Tài liệu này mô tả kiến trúc hiện thực đặc tả `01_spec.md` (v1.1): sơ đồ khối, giao diện giữa các module, các FSM,
+Tài liệu này mô tả kiến trúc hiện thực đặc tả `01_spec.md` (v1.2): sơ đồ khối, giao diện giữa các module, các FSM,
 các hằng số định thời đã chốt (L, c) và dạng sóng dự kiến. Mọi con số chu kỳ trong tài liệu đều đã được kiểm tra bằng
 unit test trong `tb/unit/` (xem mục 9).
 
