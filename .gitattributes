@@ -1,2 +1,4 @@
-* text=auto
-*.sh text eol=lf
+*.sh eol=lf
+*.py eol=lf
+*.tcl eol=lf
+*.bat eol=crlf
