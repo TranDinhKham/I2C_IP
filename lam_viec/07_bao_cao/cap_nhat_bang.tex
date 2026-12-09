@@ -1,0 +1,71 @@
+% =============================================================================
+% Cac doan THAY THE / BO SUNG cho chuong 1, 5, 7 cua bao cao hien tai.
+% Moi khoi ghi ro: muc nao, thay hay them.
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% [1.2] Bang doi chieu de tai: THEM 1 dong vao cuoi bang (truoc \bottomrule)
+% -----------------------------------------------------------------------------
+Luồng front-end ASIC (bổ sung) &
+Đặc tả PPA, lint, mô hình chuẩn, coverage 100\,\%, SDC, tổng hợp sky130,
+LEC, GLS, scan + ATPG, STA 3 corner &
+Chương~\ref{chap:frontend} \\
+
+% -----------------------------------------------------------------------------
+% [1.3] Bang cong cu: THEM cac dong
+% -----------------------------------------------------------------------------
+OSS CAD Suite (Yosys 0.71, Icarus 14, Verilator 5.055) &
+Lint, coverage, tổng hợp sky130, LEC, GLS \\
+SkyWater \texttt{sky130\_fd\_sc\_hd} (3 corner) & Thư viện cell chuẩn ASIC \\
+Python 3.13 (script tự viết) & ATPG, STA, timing repair, review tự động \\
+
+% -----------------------------------------------------------------------------
+% [5.1] THEM doan sau bang tai nguyen
+% -----------------------------------------------------------------------------
+RTL đã sửa một cảnh báo lint (mục~\ref{sec:fe-lint}). Thay đổi này được chứng
+minh tương đương hình thức với RTL cũ, nên số LUT/FF của Vivado không đổi về
+logic. Tuy vậy, report trong \texttt{04\_synth/report/} vẫn là lượt build trên RTL
+cũ; lượt build lại trên RTL mới được ghi trong \texttt{summary.json}.
+
+% -----------------------------------------------------------------------------
+% [7.1] THEM vao cuoi muc "Ket qua dat duoc"
+% -----------------------------------------------------------------------------
+Đợt hoàn thiện (chương~\ref{chap:frontend}) đưa lõi qua đủ 11 bước front-end:
+\begin{itemize}
+  \item lint 0 cảnh báo;
+  \item mô hình chuẩn bắt 8/8 mutant;
+  \item functional coverage 77/77, code coverage 100\,\%;
+  \item tổng hợp sky130 4\,105\,µm² (4\,685\,µm² có scan);
+  \item LEC 81/81, GLS đạt;
+  \item ATPG FC 99,28\,\%;
+  \item STA 3 corner không vi phạm, công suất động 0,455\,mW.
+\end{itemize}
+Toàn bộ chạy lại bằng một lệnh và tự review 49 mục.
+
+% -----------------------------------------------------------------------------
+% [7.2] Gioi han: THAY toan bo danh sach
+% -----------------------------------------------------------------------------
+\begin{itemize}
+  \item Chưa đo trên board thật; mô phỏng SDF sau route đã có script
+  (\texttt{run\_timesim.bat}) nhưng cần chạy trên máy có Vivado.
+  \item Không có timeout và cơ chế khôi phục bus.
+  \item Lõi A không đạt Fast-mode, không hỗ trợ nhiều master, địa chỉ 10 bit hay
+  APB/AXI.
+  \item Formal chỉ ở QDIV 1 và 2, chỉ thuộc tính an toàn.
+  \item Thời gian bus đo với dây lý tưởng.
+  \item ASIC dừng ở front-end:
+  \begin{itemize}
+    \item STA tự viết, chưa đối chiếu OpenSTA;
+    \item clock lý tưởng, không có tải dây;
+    \item corner ss chỉ đạt 95\,MHz;
+    \item công suất ước lượng từ GLS zero-delay.
+  \end{itemize}
+  \item ATPG chỉ mô hình stuck-at, chưa có transition fault.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+% [7.3] Huong phat trien: THEM
+% -----------------------------------------------------------------------------
+\item Đưa netlist qua OpenROAD (floorplan, CTS, route) và STA sau layout bằng
+OpenSTA; đối chiếu với \texttt{sta.py}.
+\item Thêm ATPG transition fault và nén scan khi lõi nằm trong SoC lớn.

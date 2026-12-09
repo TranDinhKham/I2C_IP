@@ -1,0 +1,1 @@
+PASS timing_monitor_good : TIMING_GOOD_CONTROL_PASSED (0s)

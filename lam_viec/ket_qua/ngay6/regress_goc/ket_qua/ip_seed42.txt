@@ -1,0 +1,1 @@
+PASS ip_seed42 : ALL TESTS PASSED (2060 kiem tra) (810s)

@@ -1,0 +1,1 @@
+PASS probe_stretch : STRETCH_PROBE_PASSED cases=24 checks=240 transactions=24 (185s)

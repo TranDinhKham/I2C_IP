@@ -1,0 +1,8 @@
+Nguon: https://github.com/siliconcompiler/lambdapdk (Apache-2.0), commit c7e0cb6e37784cd9992aee5a36be9a479096d439
+Duong dan: lambdapdk/sky130/libs/sky130hd/{nldm,verilog}
+Tai ngay: 2026-12-09
+3980fbab70dbff25496fc48cf391362ef52c7f2a46c17f0f63a8d42cfed42558 *sky130_fd_sc_hd__ff_100C_1v95.lib
+4eca8d14037385220315b6f17511f82560d96716799f4c2fb30316483d19122c *sky130_fd_sc_hd__ss_n40C_1v40.lib
+e66aab4e0a3eef8d0b13eb5b75aaadb725ba78b032203342eb1e419a2c111baf *sky130_fd_sc_hd__tt_025C_1v80.lib
+1eb49b713b38e63fe039137e9985d1e73dbb4c9bb4d63a56b9ed13839ed4e3de *primitives.v
+5be326e4041683e5c18220a582c4739ad65847572ecac5e523dc15f4c4cac928 *sky130_fd_sc_hd.v

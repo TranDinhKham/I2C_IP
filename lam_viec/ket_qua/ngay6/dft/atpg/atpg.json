@@ -1,0 +1,12 @@
+{
+ "reset_tree_cells": 5,
+ "faults": 2926,
+ "detected": 2905,
+ "random_detected": 2027,
+ "redundant": 21,
+ "aborted": 0,
+ "fault_coverage": 99.2822966507177,
+ "test_coverage": 100.0,
+ "patterns": 162,
+ "seconds": 360.9141047000885
+}

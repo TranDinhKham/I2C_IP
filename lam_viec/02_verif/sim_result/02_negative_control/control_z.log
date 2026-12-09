@@ -1,0 +1,17 @@
+[FAIL] QDIV=250 payload matches scoreboard got=zz expected=00 t=476050000
+[FAIL] QDIV=2 payload matches scoreboard got=zz expected=00 t=606250000
+[FAIL] QDIV=1 payload matches scoreboard got=zz expected=00 t=737500000
+[FAIL] QDIV=250 payload matches scoreboard got=zz expected=ff t=952020000
+[FAIL] QDIV=2 payload matches scoreboard got=zz expected=ff t=1202500000
+[FAIL] QDIV=250 payload matches scoreboard got=zz expected=55 t=1427990000
+[FAIL] QDIV=1 payload matches scoreboard got=zz expected=ff t=1455000000
+[FAIL] QDIV=2 payload matches scoreboard got=zz expected=55 t=1798750000
+[FAIL] QDIV=250 payload matches scoreboard got=zz expected=aa t=1903960000
+PARAM_PROBE_RESULT QDIV=250 SYS=100000000 checks=45 errors=4 transactions=9 sva=0
+[FAIL] QDIV=1 payload matches scoreboard got=zz expected=55 t=2172500000
+[FAIL] QDIV=2 payload matches scoreboard got=zz expected=aa t=2395000000
+PARAM_PROBE_RESULT QDIV=2 SYS=800000 checks=45 errors=4 transactions=9 sva=0
+[FAIL] QDIV=1 payload matches scoreboard got=zz expected=aa t=2890000000
+PARAM_PROBE_RESULT QDIV=1 SYS=400000 checks=45 errors=4 transactions=9 sva=0
+FATAL: tb/tb_i2c_param.sv:55: PARAM_FUNCTIONAL_PROBE_FAILED
+       Time: 3135000000  Scope: param_probe

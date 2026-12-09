@@ -1,0 +1,108 @@
+{
+  "result": "MUTANTS_AS_EXPECTED",
+  "rtl_sha256": "f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74",
+  "mutant_sha256": {
+    "mut_late_data.v": "bc99a6206e4dc0b8b83596dcc8a91d5d34d089cc9494cd11f8534732401fb010",
+    "mut_fast_clk.v": "5180c23a40f84b8ea6aada4b5cf7f0bff4b49e1864c44b212d2834f513f145d9",
+    "mut_final_nack.v": "374d2f999f4fe70d31db6638eb8a14367c462b8345b2ab0f75c0d77cb5e47fa5"
+  },
+  "old_testbench_sha256": "e91152b00f7ee49926db7618c26de1402a823ebeb63ae851570ee8a9782e67e8",
+  "runs": [
+    {
+      "run": "good-seed-99",
+      "rtl": "rtl/i2c_master.v",
+      "testbench": "tb/tb_i2c_master.sv",
+      "plusargs": [
+        "+SEED=99"
+      ],
+      "exit": 0,
+      "all_tests_passed": true,
+      "caught": false,
+      "expected_caught": false,
+      "m1_error_groups": [],
+      "failed_lines": [],
+      "log": "C003-mutants-20261205-150321-good-seed-99.log",
+      "ok": true
+    },
+    {
+      "run": "mut-late-data",
+      "rtl": "mut_late_data.v",
+      "testbench": "tb/tb_i2c_master.sv",
+      "plusargs": [
+        "+SEED=1",
+        "+CORE_ONLY"
+      ],
+      "exit": 1,
+      "all_tests_passed": false,
+      "caught": true,
+      "expected_caught": true,
+      "m1_error_groups": [
+        "VD_DAT"
+      ],
+      "failed_lines": [
+        "FAILED: 2 / 762 kiem tra bi loi",
+        "FATAL: D:\\I2C_IP_repo\\tb\\tb_i2c_master.sv:643: IP TEST FAILED: 2 kiem tra bi loi"
+      ],
+      "log": "C003-mutants-20261205-150321-mut-late-data.log",
+      "ok": true
+    },
+    {
+      "run": "mut-fast-clk",
+      "rtl": "mut_fast_clk.v",
+      "testbench": "tb/tb_i2c_master.sv",
+      "plusargs": [
+        "+SEED=1",
+        "+CORE_ONLY"
+      ],
+      "exit": 1,
+      "all_tests_passed": false,
+      "caught": true,
+      "expected_caught": true,
+      "m1_error_groups": [
+        "PERIOD"
+      ],
+      "failed_lines": [
+        "FAILED: 3 / 762 kiem tra bi loi",
+        "FATAL: D:\\I2C_IP_repo\\tb\\tb_i2c_master.sv:643: IP TEST FAILED: 3 kiem tra bi loi"
+      ],
+      "log": "C003-mutants-20261205-150321-mut-fast-clk.log",
+      "ok": true
+    },
+    {
+      "run": "mut-final-nack-tb-truoc-X016",
+      "rtl": "mut_final_nack.v",
+      "testbench": "sim/mutants/tb_i2c_master_truoc_X016.sv",
+      "plusargs": [
+        "+SEED=1"
+      ],
+      "exit": 0,
+      "all_tests_passed": true,
+      "caught": false,
+      "expected_caught": false,
+      "m1_error_groups": [],
+      "failed_lines": [],
+      "log": "C003-mutants-20261205-150321-mut-final-nack-tb-truoc-X016.log",
+      "ok": true
+    },
+    {
+      "run": "mut-final-nack-tb-X016",
+      "rtl": "mut_final_nack.v",
+      "testbench": "tb/tb_i2c_master.sv",
+      "plusargs": [
+        "+SEED=1",
+        "+CORE_ONLY"
+      ],
+      "exit": 1,
+      "all_tests_passed": false,
+      "caught": true,
+      "expected_caught": true,
+      "m1_error_groups": [],
+      "failed_lines": [
+        "FAILED: 2 / 762 kiem tra bi loi",
+        "FATAL: D:\\I2C_IP_repo\\tb\\tb_i2c_master.sv:643: IP TEST FAILED: 2 kiem tra bi loi"
+      ],
+      "log": "C003-mutants-20261205-150321-mut-final-nack-tb-X016.log",
+      "ok": true
+    }
+  ]
+}

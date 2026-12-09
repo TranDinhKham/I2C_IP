@@ -1,0 +1,58 @@
+% =============================================================================
+% Phu luc moi: D (SDC) va E (coverage). Chen sau Phu luc C.
+% Can \usepackage{listings}. Sua duong dan \lstinputlisting theo vi tri file SDC
+% trong thu muc nguon LaTeX (hoac copy i2c_master.sdc vao canh file .tex).
+% =============================================================================
+\section*{Phụ lục D. Ràng buộc SDC cho ASIC}
+\label{app:sdc}
+\addcontentsline{toc}{subsection}{Phụ lục D. Ràng buộc SDC cho ASIC}
+
+File \texttt{06\_asic/constraints/i2c\_master.sdc}. Phần chú thích giải thích giả
+định cho từng ràng buộc.
+
+\lstinputlisting[basicstyle=\ttfamily\scriptsize, breaklines=true,
+  frame=single, language=tcl]{i2c_master.sdc}
+
+\section*{Phụ lục E. Coverage}
+\label{app:cov}
+\addcontentsline{toc}{subsection}{Phụ lục E. Coverage}
+
+\begin{table}[htbp]
+\centering
+\caption{Functional coverage theo nhóm bin (gộp 7 lượt chạy)}
+\begin{tabular}{l l r}
+\toprule
+Nhóm & Nội dung & Phủ \\
+\midrule
+ST   & Trạng thái FSM & 10/10 \\
+TR   & Cung chuyển trạng thái hợp lệ & 15/15 \\
+TX   & Ghi / đọc, trực tiếp hoặc qua thanh ghi & 4/4 \\
+NB   & Số byte ghi / đọc: 0, 1, 2, 3, 16, 255 & 12/12 \\
+NACK & NACK ở từng vị trí & 7/7 \\
+STR  & Clock stretching ở từng trạng thái & 9/9 \\
+RST  & Reset ở từng trạng thái & 9/9 \\
+MISC & Start khi bận bị bỏ qua; ack\_err giữ khi rảnh, xoá khi start & 3/3 \\
+DW / DR & Mẫu dữ liệu ghi / đọc (00, FF, 55, AA) & 8/8 \\
+\midrule
+\multicolumn{2}{l}{Tổng (cung bất hợp lệ: 0)} & \textbf{77/77} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Code coverage \texttt{i2c\_master.v} (Verilator, gộp theo dòng nguồn)}
+\begin{tabular}{l r r r r}
+\toprule
+Loại & Đạt & Tổng & Tỉ lệ & Ngưỡng \\
+\midrule
+Line       & 173 & 173 & 100\,\% & $\ge$ 95\,\% \\
+Branch     & 192 & 192 & 100\,\% & $\ge$ 90\,\% \\
+Expression & 43  & 43  & 100\,\% & $\ge$ 90\,\% \\
+Toggle     & 244 & 244 & 100\,\% & $\ge$ 90\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Waiver duy nhất: nhánh \texttt{default} của \texttt{case(state)} (dòng 371), không
+thể chạy vì assertion A1 đã được chứng minh hình thức.

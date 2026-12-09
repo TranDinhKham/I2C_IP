@@ -1,0 +1,227 @@
+[13:31:15] Ket qua ghi vao: ket_qua/ngay6  (JOBS=4 moi RTL)
+[13:31:15] >>> 1. Kiem tra cong cu
+Yosys     : Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Icarus    : Icarus Verilog version 14.0 (devel) (s20260301-1436-gec8436c17-dirty)
+Verilator : Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+Python    : Python 3.13.17
+GCC       : g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+[13:31:16]     DAT (1s)
+[13:31:17] >>> 2. Lint (Verilator -Wall + Yosys)
+PASS  lint IP (khong waiver): 0 canh bao
+PASS  lint IP SYS=8 I2C=1: 0 canh bao
+PASS  lint IP SYS=800000 I2C=100000: 0 canh bao
+PASS  lint IP SYS=400000 I2C=100000: 0 canh bao
+PASS  lint IP + SVA (waiver): 0 canh bao
+PASS  lint basys3_top (waiver): 0 canh bao
+PASS  lint basys3_top_reg (waiver): 0 canh bao
+PASS  yosys check SYS=100000000 I2C=100000: khong loi ket noi, khong latch
+PASS  yosys check SYS=800000 I2C=100000: khong loi ket noi, khong latch
+PASS  yosys check SYS=400000 I2C=100000: khong loi ket noi, khong latch
+LINT PASSED
+[13:31:23]     DAT (7s)
+[13:31:23] >>> 3. Tuong duong RTL goc vs moi
+PASS  SYS_CLK_HZ=100000000 I2C_HZ=100000: Of those cells 84 are proven and 0 are unproven.
+PASS  SYS_CLK_HZ=800000 I2C_HZ=100000: Of those cells 77 are proven and 0 are unproven.
+PASS  SYS_CLK_HZ=400000 I2C_HZ=100000: Of those cells 77 are proven and 0 are unproven.
+PASS  doi chung am: ban cai loi bi bat (Of those cells 83 are proven and 1 are unproven.)
+EQUIV PASSED: RTL moi tuong duong RTL goc
+[13:31:28]     DAT (5s)
+[13:31:28] >>> 4. Tong hop Yosys Artix-7
+/c/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/ket_qua/ngay6/yosys/goc_yosys_ip_stat.rpt
+/c/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/ket_qua/ngay6/yosys/goc_yosys_top_reg_stat.rpt
+/c/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/ket_qua/ngay6/yosys/goc_yosys_top_stat.rpt
+/c/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/ket_qua/ngay6/yosys/moi_yosys_ip_stat.rpt
+/c/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/ket_qua/ngay6/yosys/moi_yosys_top_reg_stat.rpt
+/c/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/ket_qua/ngay6/yosys/moi_yosys_top_stat.rpt
+[13:32:16]     DAT (48s)
+[13:32:16] >>> 5. Tong hop ASIC sky130 + PPA
+DAT  Dien tich cell (tt): 4105.2 um2 (muc tieu <= 5000)
+DAT  So flip-flop: 76  (muc tieu = 76 (bang RTL))
+DAT  Tre duong gang netlist chinh o ss (thanh ghi -> thanh ghi, bat dau \byte_cnt [4]): 6889 ps (muc tieu <= 8750)
+DAT  Ro ri (tt): 1.71 nW (muc tieu <= 50)
+DAT  Netlist sach (khong cell generic, khong latch, khong cell cam, check): co  (muc tieu co)
+ASIC_SYN_PASSED
+[13:32:36]     DAT (20s)
+[13:32:36] >>> 6. LEC RTL <-> netlist sky130
+PASS  LEC RTL <-> netlist: Of those cells 81 are proven and 0 are unproven.
+PASS - netlist cai loi bi bao khong tuong duong (1 are unproven)
+LEC_PASSED
+[13:32:51]     DAT (15s)
+[13:32:51] >>> 7. Regression + GLS + DFT
+--- RTL goc
+RTL_DIR=01_rtl_goc  SHA256 i2c_master.v=f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74
+PASS ip_seed1 : ALL TESTS PASSED (2067 kiem tra) (793s)
+PASS ip_seed42 : ALL TESTS PASSED (2060 kiem tra) (810s)
+PASS ip_seed2026 : ALL TESTS PASSED (2054 kiem tra) (811s)
+PASS probe_param : PARAM_FUNCTIONAL_PROBE_PASSED (26s)
+PASS probe_stretch : STRETCH_PROBE_PASSED cases=24 checks=240 transactions=24 (185s)
+PASS probe_reset : RESET_PROBE_PASSED (2s)
+PASS cov_extra : COV_EXTRA_PASSED (0s)
+PASS board : BOARD TEST PASSED (10 kiem tra) (1s)
+PASS board_reg : BOARD REG TEST PASSED (36 kiem tra) (25s)
+PASS timing_monitor_good : TIMING_GOOD_CONTROL_PASSED (1s)
+PASS control_timing_PERIOD : monitor bat duoc loi cai vao (1s)
+PASS control_timing_SETUP : monitor bat duoc loi cai vao (0s)
+PASS control_timing_HOLD : monitor bat duoc loi cai vao (0s)
+PASS control_timing_VD_DAT : monitor bat duoc loi cai vao (0s)
+PASS control_timing_VD_ACK : monitor bat duoc loi cai vao (0s)
+PASS formal : 15 assertion, Induction step proven: SUCCESS
+TAT CA DAT
+--- RTL moi
+RTL_DIR=01_rtl  SHA256 i2c_master.v=6f4e60f0eb8322a83420d4b39dd43c0eee3370e51b7db93d3ed80c1acf2e5d16
+PASS ip_seed1 : ALL TESTS PASSED (2067 kiem tra) (798s)
+PASS ip_seed42 : ALL TESTS PASSED (2060 kiem tra) (790s)
+PASS ip_seed2026 : ALL TESTS PASSED (2054 kiem tra) (810s)
+PASS probe_param : PARAM_FUNCTIONAL_PROBE_PASSED (22s)
+PASS probe_stretch : STRETCH_PROBE_PASSED cases=24 checks=240 transactions=24 (131s)
+PASS probe_reset : RESET_PROBE_PASSED (2s)
+PASS cov_extra : COV_EXTRA_PASSED (1s)
+PASS board : BOARD TEST PASSED (10 kiem tra) (1s)
+PASS board_reg : BOARD REG TEST PASSED (36 kiem tra) (24s)
+PASS timing_monitor_good : TIMING_GOOD_CONTROL_PASSED (0s)
+PASS control_timing_PERIOD : monitor bat duoc loi cai vao (0s)
+PASS control_timing_SETUP : monitor bat duoc loi cai vao (0s)
+PASS control_timing_HOLD : monitor bat duoc loi cai vao (0s)
+PASS control_timing_VD_DAT : monitor bat duoc loi cai vao (0s)
+PASS control_timing_VD_ACK : monitor bat duoc loi cai vao (0s)
+PASS formal : 15 assertion, Induction step proven: SUCCESS
+TAT CA DAT
+--- GLS
+PASS gls_seed1 : ALL TESTS PASSED (2066 kiem tra), giao_dich=147 huy_do_reset=1 so_sanh=7045 sai=0
+PASS gls_seed42_core : ALL TESTS PASSED (754 kiem tra), giao_dich=76 huy_do_reset=1 so_sanh=2669 sai=0
+PASS gls_seed2026_core : ALL TESTS PASSED (748 kiem tra), giao_dich=76 huy_do_reset=1 so_sanh=2633 sai=0
+GLS_PASSED
+--- DFT
+| Chen scan | SCAN_INSERT: 76 FF -> scan (68 sdfrtp, 8 sdfstp), 1 chain, +or2 +buf |
+| Timing repair netlist scan | dat - Sau 0 lan doi co + 1 FF set->reset + 0 phan ra cong 0.023 ns 0.100 ns 0 |
+| Netlist scan sach (check -assert) | dat - dien tich 4684.5 um2 |
+| Dien tich co scan <= muc tieu 5000 um2 | dat |
+| LEC RTL <-> netlist scan (scan tat) | dat - Of those cells 81 are proven and 0 are unproven. |
+| ATPG | ATPG: phat hien 2905/2926 (FC 99.28 %), du thua 21, TC 100.00 %, 162 mau, 361 s |
+| Chain test + vector ATPG tren netlist scan (mo hinh cell sky130) | dat - CHAIN_TEST N=76 checks=76 errors=0; SCAN_ATPG patterns=162 checks=14818 errors=0 |
+| Doi chung am: netlist scan cai loi (a21oi_1 -> a21o_1) | dat - vector ATPG phat hien (errors=47) |
+DFT_PASSED
+[13:46:49]     DAT (838s)
+[13:46:49] >>> 8. STA 3 corner (chuc nang + scan)
+[tt] setup WNS 5.239 ns  hold WNS 0.108 ns  recovery 9.160  removal 0.276  DRV 0
+[ss] setup WNS 0.110 ns  hold WNS 0.539 ns  recovery 8.132  removal 0.916  DRV 0
+[ff] setup WNS 5.725 ns  hold WNS 0.053 ns  recovery 9.357  removal 0.167  DRV 0
+STA_PASSED
+[tt] setup WNS 5.260 ns  hold WNS 0.147 ns  recovery 9.103  removal 0.387  DRV 0
+[ss] setup WNS 0.023 ns  hold WNS 0.437 ns  recovery 7.859  removal 1.345  DRV 0
+[ff] setup WNS 5.743 ns  hold WNS 0.100 ns  recovery 9.323  removal 0.246  DRV 0
+STA_PASSED
+STA_PASSED
+[13:50:13]     DAT (204s)
+[13:50:13] >>> 9. Mutation (mo hinh chuan bat loi)
+| Mutant | Loi cai vao | TB co san (check loi) | SVA (vi pham) | Mo hinh chuan (sai khac) | REF bat? |
+|---|---|---|---|---|---|
+| M0_rtl_goc | RTL khong cai loi (doi chung) | 0 | 0 | 0 / 2711 | sach (dung) |
+| M1_ack_byte_cuoi_doc | Master ACK ca byte doc cuoi (le ra NACK) | 129 | 35 | 227 / 2424 | CO |
+| M2_bo_qua_nack_du_lieu | Bo qua NACK cua byte du lieu ghi, ghi tiep | 3 | 2 | 3 / 2712 | CO |
+| M3_bo_qua_nack_dia_chi | Khong ghi nhan NACK byte dia chi | 2 | 0 | 8 / 2714 | CO |
+| M4_rw_sai_khi_co_thanh_ghi | Byte dia chi dau mang R thay vi W khi doc thanh ghi | 327 | 0 | 16 / 1760 | CO |
+| M5_lay_truoc_thua_1_byte | Buffer lay truoc thua 1 byte (dieu kien prefetch sai) | 8 | 0 | 8 / 2711 | CO |
+| M6_thieu_rdata_valid_cuoi | Khong bao rdata_valid cho byte doc cuoi | 18 | 0 | 35 / 2676 | CO |
+| M7_thua_1_byte | Dem byte sai: nbytes = 1 van gui 2 byte | 65 | 105915 | 216 / 2765 | CO |
+| M8_khong_co_sr | Doc thanh ghi nhung bo repeated START (gui thang ADDR+R) | 323 | 0 | 426 / 2687 | CO |
+
+Sai khac dau tien mo hinh chuan bao cho moi mutant:
+
+- **M1_ack_byte_cuoi_doc**: `[383475000 ns] REF_MODEL_MISMATCH: byte doc 0/1: master lai  ACK, mo hinh NACK`
+- **M2_bo_qua_nack_du_lieu**: `[14285065000 ns] REF_MODEL_MISMATCH: STOP sau NACK: mong doi STOP(bit=1), thay BYTE a4/NACK`
+- **M3_bo_qua_nack_dia_chi**: `[9402375000 ns] REF_MODEL_MISMATCH: STOP sau NACK: mong doi STOP(bit=1), thay BYTE 5a/NACK`
+- **M4_rw_sai_khi_co_thanh_ghi**: `[11975555000 ns] REF_MODEL_MISMATCH: byte dia chi: byte tren bus a9, mo hinh a8`
+- **M5_lay_truoc_thua_1_byte**: `[11882885000 ns] REF_MODEL_MISMATCH: so xung wdata_taken = 9, mo hinh 8 (n=8, gui 8 byte)`
+- **M6_thieu_rdata_valid_cuoi**: `[401045000 ns] REF_MODEL_MISMATCH: so xung rdata_valid = 0, so byte doc tren bus = 1`
+- **M7_thua_1_byte**: `[273235000 ns] REF_MODEL_MISMATCH: STOP: mong doi STOP(bit=1), thay BYTE ff/ ACK`
+- **M8_khong_co_sr**: `[12155915000 ns] REF_MODEL_MISMATCH: repeated START: mong doi START(bit=1), thay BYTE a9/ ACK`
+
+MUTATION_PASSED
+
+[13:55:06]     DAT (293s)
+[13:55:06] >>> 10. Functional coverage
+FCOV 77/77 = 100.0 %  illegal=0  chua phu: -
+FCOV_PASSED
+[13:55:06]     DAT (0s)
+[13:55:06] >>> 11. Code coverage (Verilator)
+PASS extra : COV_EXTRA_PASSED
+PASS seed1 : ALL TESTS PASSED (2065 kiem tra)
+PASS seed2026 : ALL TESTS PASSED (2060 kiem tra)
+PASS seed42 : ALL TESTS PASSED (2063 kiem tra)
+CODE_COV line   173/173 = 100.0 % (nguong 95 %)
+CODE_COV branch 192/192 = 100.0 % (nguong 90 %)
+CODE_COV expr   43/43 = 100.0 % (nguong 90 %)
+CODE_COV toggle 244/244 = 100.0 % (nguong 90 %)
+waiver: 1 diem
+CODE_COV_PASSED
+[13:57:44]     DAT (158s)
+[13:57:44] >>> 12. Review tu dong
+DAT  R1             Cong cu co du (yosys, iverilog, vvp, verilator)  [Yosys     : Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1); Icarus    : Icarus Verilog version 14.0 (devel) (s20260301-1436-gec8436c17-dirty); Verilator : Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod); Python    : Python 3.13.17; GCC       : g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0]
+DAT  R2a            Lint loi IP KHONG waiver: 0 canh bao  []
+DAT  R2b            Lint toan bo (IP 4 cau hinh, IP+SVA, 2 top) + Yosys check, khong latch  [10 muc PASS, 0 muc FAIL]
+DAT  R2c            Ma nguon IP khong chua lint_off (waiver nam ngoai RTL)  []
+DAT  R3a            RTL moi tuong duong RTL goc o 3 cau hinh QDIV (250/2/1)  [3/3 cau hinh chung minh]
+DAT  R3b            Doi chung am: ban cai loi bi phep kiem tuong duong bat  []
+DAT  R4-goc         Regression tren RTL goc: moi muc deu dat  [16 PASS / 0 FAIL]
+DAT  R4-moi         Regression tren RTL moi: moi muc deu dat  [16 PASS / 0 FAIL]
+DAT  R5-s1          Seed 1: so phep kiem goc = moi = ban nop  [goc=2067 moi=2067 nop=2067]
+DAT  R6-s1          Seed 1: 0 vi pham trong 15 SVA (goc va moi)  [goc=0 moi=0]
+DAT  R7a-s1         Seed 1: monitor thoi gian UM10204 0 loi (5 nhom x 2 RTL)  [nhom loi: khong]
+DAT  R7b-s1         Seed 1: hanh vi trung tung chu ky: $finish goc = moi; (moi - cho report) = ban nop; so mau timing trung  [$finish goc=194919195000 moi=194919195000 (cho report 2 clk -> 194919175000) nop=194919175000 ps]
+DAT  R5-s42         Seed 42: so phep kiem goc = moi = ban nop  [goc=2060 moi=2060 nop=2060]
+DAT  R6-s42         Seed 42: 0 vi pham trong 15 SVA (goc va moi)  [goc=0 moi=0]
+DAT  R7a-s42        Seed 42: monitor thoi gian UM10204 0 loi (5 nhom x 2 RTL)  [nhom loi: khong]
+DAT  R7b-s42        Seed 42: hanh vi trung tung chu ky: $finish goc = moi; (moi - cho report) = ban nop; so mau timing trung  [$finish goc=193656675000 moi=193656675000 (cho report 2 clk -> 193656655000) nop=193656655000 ps]
+DAT  R5-s2026       Seed 2026: so phep kiem goc = moi = ban nop  [goc=2054 moi=2054 nop=2054]
+DAT  R6-s2026       Seed 2026: 0 vi pham trong 15 SVA (goc va moi)  [goc=0 moi=0]
+DAT  R7a-s2026      Seed 2026: monitor thoi gian UM10204 0 loi (5 nhom x 2 RTL)  [nhom loi: khong]
+DAT  R7b-s2026      Seed 2026: hanh vi trung tung chu ky: $finish goc = moi; (moi - cho report) = ban nop; so mau timing trung  [$finish goc=192574515000 moi=192574515000 (cho report 2 clk -> 192574495000) nop=192574495000 ps]
+DAT  R8-probe_param probe_param: dong ket qua goc = moi = ban nop  [3 dong; vd: PARAM_PROBE_RESULT QDIV=1 SYS=400000 checks=45 errors=0 transactions=9 sva=0]
+DAT  R8-probe_stretch probe_stretch: dong ket qua goc = moi = ban nop  [25 dong; vd: STRETCH_PROBE_PASSED cases=24 checks=240 transactions=24]
+DAT  R8-probe_reset probe_reset: dong ket qua goc = moi = ban nop  [1 dong; vd: RESET_PROBE_SUMMARY checks=10 errors=0 sva=0]
+DAT  R8-board       board: dong ket qua goc = moi = ban nop  [1 dong; vd: BOARD TEST PASSED (10 kiem tra)]
+DAT  R8-board_reg   board_reg: dong ket qua goc = moi = ban nop  [1 dong; vd: BOARD REG TEST PASSED (36 kiem tra)]
+DAT  R8-timing_monitor_good timing_monitor_good: dong ket qua goc = moi = ban nop  [5 dong; vd: M1_TIMING vd_ack_max_ns=2500.000 limit_max=3450 samples=2 errors=0]
+DAT  R13-s1         Seed 1: mo hinh chuan 0 sai khac, goc = moi (so giao dich, so phep so sanh)  [giao_dich/huy/so_sanh/sai goc=(147, 1, 7045, 0) moi=(147, 1, 7045, 0)]
+DAT  R13-s42        Seed 42: mo hinh chuan 0 sai khac, goc = moi (so giao dich, so phep so sanh)  [giao_dich/huy/so_sanh/sai goc=(147, 1, 7003, 0) moi=(147, 1, 7003, 0)]
+DAT  R13-s2026      Seed 2026: mo hinh chuan 0 sai khac, goc = moi (so giao dich, so phep so sanh)  [giao_dich/huy/so_sanh/sai goc=(147, 1, 6967, 0) moi=(147, 1, 6967, 0)]
+DAT  R14-goc        TB bo sung (reset + stretch o tung trang thai) dat tren RTL goc  [REF=(18, 9, 386, 0)]
+DAT  R14-moi        TB bo sung (reset + stretch o tung trang thai) dat tren RTL moi  [REF=(18, 9, 386, 0)]
+DAT  R15            Mutation: RTL goc sach, mo hinh chuan bat MOI mutant  [8/8 mutant bi bat]
+DAT  R16            Functional coverage 100 % bin, 0 cung chuyen trang thai khong hop le  [77/77 bin, illegal=0]
+DAT  R17            Code coverage i2c_master.v dat nguong (line>=95, branch>=90, expr>=90, toggle>=90 %)  [line 100.0%, branch 100.0%, expr 100.0%, toggle 100.0%]
+DAT  R18            Tong hop sky130_fd_sc_hd dat moi muc tieu PPA (dien tich, FF, tre ss, ro ri, netlist sach)  [4105 um2, 435 cell, 76 FF, duong gang ss 6889.18 ps, ro ri tt 1.71 nW]
+DAT  R19            SDC rang buoc moi cong cua i2c_master (clock, I/O delay, false path co ly do)  [19 cong, thieu: khong]
+DAT  R21            LEC: RTL tuong duong netlist sky130 (moi diem chung minh) + doi chung am bi bat  [Of those cells 81 are proven and 0 are unproven]
+DAT  R22            GLS netlist sky130: 3 luot dat (TB, mo hinh chuan, M1); seed 1 trung RTL (giao dich, so phep so sanh, so check = RTL - 1 check SVA)  [GLS seed1 REF=(147, 1, 7045, 0) check=2066; RTL REF=(147, 1, 7045, 0) check=2067]
+DAT  R23            DFT: scan chain 76 FF, LEC scan tat = RTL, ATPG test coverage >= 95 %, moi vector dung tren netlist scan, doi chung am bi bat  [FC 99.28 %, TC 100.00 %, 162 mau, du thua 21]
+DAT  R24            STA 3 corner (muc tieu tung corner: tt/ff 100 MHz, ss 95 MHz): setup/hold/recovery/removal >= 0, 0 DRV, cong suat dong tt (hoat dong do bang GLS) <= muc tieu; repair dat tren netlist chuc nang va scan  [func/tt@100MHz su +5.239 ho +0.108; func/ss@95MHz su +0.110 ho +0.539; func/ff@100MHz su +5.725 ho +0.053; scan/tt@100MHz su +5.260 ho +0.147; scan/ss@95MHz su +0.023 ho +0.437; scan/ff@100MHz su +5.743 ho +0.100; P dong tt (scan, hoat dong tu GLS) 0.4549 mW <= 0.5]
+DAT  R9-goc         Formal k-induction 15 assertion tren RTL goc  []
+DAT  R9-moi         Formal k-induction 15 assertion tren RTL moi  []
+DAT  R10-ip         Yosys synth_xilinx ip: LUT/FF goc = moi, FF = bao cao (76)  [goc=139 LUT/76 FF, moi=139 LUT/76 FF]
+DAT  R10-top        Yosys synth_xilinx top: LUT/FF goc = moi, FF = bao cao (85)  [goc=121 LUT/85 FF, moi=121 LUT/85 FF]
+DAT  R10-top_reg    Yosys synth_xilinx top_reg: LUT/FF goc = moi, FF = bao cao (231)  [goc=260 LUT/231 FF, moi=260 LUT/231 FF]
+DAT  R20            Tai nguyen FPGA (Yosys synth_xilinx) trong muc tieu: LUT <= 150, FF <= 100  [139 LUT / 76 FF (Vivado ban nop: 89 / 76)]
+DAT  R11            Thay doi RTL nho (<= 10 dong) va chi o bo chia tan  [5 dong +/-]
+DAT  R12a           RTL goc trong 01_rtl_goc trung SHA256 voi ban nop (f7b87e1f...)  []
+DAT  R12b           File SVA khong bi sua (trung SHA ban nop 1a6c4595...)  []
+REVIEW PASSED (49/49)
+[13:57:44]     DAT (0s)
+
+================ TONG KET (1589s) ================
+DAT   1. Kiem tra cong cu (1s)
+DAT   2. Lint (Verilator -Wall + Yosys) (7s)
+DAT   3. Tuong duong RTL goc vs moi (5s)
+DAT   4. Tong hop Yosys Artix-7 (48s)
+DAT   5. Tong hop ASIC sky130 + PPA (20s)
+DAT   6. LEC RTL <-> netlist sky130 (15s)
+DAT   7. Regression + GLS + DFT (838s)
+DAT   8. STA 3 corner (chuc nang + scan) (204s)
+DAT   9. Mutation (mo hinh chuan bat loi) (293s)
+DAT   10. Functional coverage (0s)
+DAT   11. Code coverage (Verilator) (158s)
+DAT   12. Review tu dong (0s)
+REVIEW PASSED (49/49)
+Bao cao review: ket_qua/ngay6/BAO_CAO_REVIEW.md
+KET QUA CUOI: TAT CA DAT

@@ -1,0 +1,3 @@
+tt ABC: WireLoad = "none"  Gates =    350 (  7.7 %)   Cap =  4.5 ff (  4.1 %)   Area =     1925.60 ( 86.6 %)   Delay =  2147.37 ps  ( 14.0 %)               
+ss ABC: WireLoad = "none"  Gates =    350 (  7.7 %)   Cap =  4.4 ff (  7.7 %)   Area =     2102.02 ( 80.9 %)   Delay =  6889.18 ps  ( 22.3 %)               
+ff ABC: WireLoad = "none"  Gates =    349 (  7.4 %)   Cap =  4.7 ff (  4.7 %)   Area =     1921.84 ( 85.4 %)   Delay =  1306.30 ps  (  9.2 %)               

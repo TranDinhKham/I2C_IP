@@ -1,0 +1,4 @@
+# waiver_code_cov.txt - Diem code coverage KHONG THE dat duoc, kem bang chung
+# Dinh dang: <so_dong>|<ten_diem hoac *>|<ly do + bang chung>
+# Moi waiver phai chi ra vi sao khong the cham toi, khong chi la "kho test".
+371|*|Nhanh default cua case(state): FSM chi co 10 ma 0..9. Assertion A1 (state <= S_RESTART) duoc CHUNG MINH HINH THUC (k-induction, 03_formal/i2c_formal.ys) dung voi moi chuoi dau vao -> nhanh nay khong the chay. Giu lai lam logic phong ve (an toan khi SEU), khong phai code chet do loi thiet ke.

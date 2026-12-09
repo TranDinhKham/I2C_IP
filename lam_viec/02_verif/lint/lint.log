@@ -1,0 +1,567 @@
+# Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+# Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+# SHA256 01_rtl/i2c_master.v: 6f4e60f0eb8322a83420d4b39dd43c0eee3370e51b7db93d3ed80c1acf2e5d16
+== [IP (khong waiver)] verilator --lint-only -Wall --top-module i2c_master 01_rtl/i2c_master.v
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.050 MB sources in 3 modules, into 0.071 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.235 s (elab=0.015, cvt=0.096, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.238 MB
+PASS  lint IP (khong waiver): 0 canh bao
+== [IP SYS=8 I2C=1] verilator --lint-only -Wall --top-module i2c_master -GSYS_CLK_HZ=8 -GI2C_HZ=1 01_rtl/i2c_master.v
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.050 MB sources in 3 modules, into 0.071 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.103 s (elab=0.010, cvt=0.045, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.176 MB
+PASS  lint IP SYS=8 I2C=1: 0 canh bao
+== [IP SYS=800000 I2C=100000] verilator --lint-only -Wall --top-module i2c_master -GSYS_CLK_HZ=800000 -GI2C_HZ=100000 01_rtl/i2c_master.v
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.050 MB sources in 3 modules, into 0.071 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.083 s (elab=0.012, cvt=0.032, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.078 MB
+PASS  lint IP SYS=800000 I2C=100000: 0 canh bao
+== [IP SYS=400000 I2C=100000] verilator --lint-only -Wall --top-module i2c_master -GSYS_CLK_HZ=400000 -GI2C_HZ=100000 01_rtl/i2c_master.v
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.050 MB sources in 3 modules, into 0.071 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.065 s (elab=0.007, cvt=0.027, bld=0.000); cpu 0.031 s on 1 threads; allocated 16.133 MB
+PASS  lint IP SYS=400000 I2C=100000: 0 canh bao
+== [IP + SVA (waiver)] verilator --lint-only -Wall 02_verif/lint/waiver.vlt -DI2C_ASSERT --top-module i2c_master 01_rtl/i2c_master.v 01_rtl/i2c_master_sva.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.092 MB sources in 4 modules, into 0.087 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.097 s (elab=0.008, cvt=0.038, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.617 MB
+PASS  lint IP + SVA (waiver): 0 canh bao
+== [basys3_top (waiver)] verilator --lint-only -Wall 02_verif/lint/waiver.vlt --top-module basys3_top 01_rtl/i2c_master.v 04_synth/src/debounce.v 04_synth/src/basys3_top.v
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.121 MB sources in 5 modules, into 0.068 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.096 s (elab=0.009, cvt=0.036, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.527 MB
+PASS  lint basys3_top (waiver): 0 canh bao
+== [basys3_top_reg (waiver)] verilator --lint-only -Wall 02_verif/lint/waiver.vlt --top-module basys3_top_reg 01_rtl/i2c_master.v 04_synth/src/debounce.v 04_synth/src/basys3_top_reg.v
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+- Verilator: Built from 0.123 MB sources in 5 modules, into 0.092 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.114 s (elab=0.010, cvt=0.051, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.965 MB
+PASS  lint basys3_top_reg (waiver): 0 canh bao
+== [yosys check SYS=100000000 I2C=100000]
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_verilog 01_rtl/i2c_master.v; chparam -set SYS_CLK_HZ 100000000 -set I2C_HZ 100000 i2c_master;       hierarchy -check -top i2c_master; proc; check -assert;       select -assert-none t:$dlatch t:$adlatch t:$dlatchsr; stat' --
+
+1. Executing Verilog-2005 frontend: 01_rtl/i2c_master.v
+Parsing Verilog input from `01_rtl/i2c_master.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+Parameter \SYS_CLK_HZ = 100000000
+Parameter \I2C_HZ = 100000
+
+2. Executing AST frontend in derive mode using pre-parsed AST for module `\i2c_master'.
+Parameter \SYS_CLK_HZ = 100000000
+Parameter \I2C_HZ = 100000
+Generating RTLIL representation for module `$paramod$b18911c0946903e1a6fe6d65359ea64852a10784\i2c_master'.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+3.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $01_rtl/i2c_master.v:146$proc$60 in module i2c_master.
+Marked 2 switch rules as full_case in process $01_rtl/i2c_master.v:134$proc$54 in module i2c_master.
+Marked 1 switch rules as full_case in process $01_rtl/i2c_master.v:112$proc$46 in module i2c_master.
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+     1/1: $0\div_cnt[7:0]
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$570' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$575' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$580' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$585' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$590' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$595' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$600' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$605' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$610' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$615' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$620' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$625' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$630' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$635' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$640' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$645' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$650' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+  created $adff cell `$procdff$655' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+  created $adff cell `$procdff$660' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+  created $adff cell `$procdff$665' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Found and cleaned up 2 empty switches in `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+Cleaned up 28 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~67 debug messages>
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      504 wires
+     1150 wire bits
+       39 public wires
+      122 public wire bits
+       19 ports
+       53 port bits
+      347 cells
+        2   $add
+       20   $adff
+       96   $eq
+        1   $gt
+        2   $logic_and
+       23   $logic_not
+        1   $logic_or
+      149   $mux
+       28   $not
+       15   $pmux
+        1   $reduce_bool
+        5   $reduce_or
+        4   $sub
+
+End of script. Logfile hash: e39f257ca6
+Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 5% 2x read_verilog (0 sec), 5% 2x proc_clean (0 sec), ...
+PASS  yosys check SYS=100000000 I2C=100000: khong loi ket noi, khong latch
+== [yosys check SYS=800000 I2C=100000]
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_verilog 01_rtl/i2c_master.v; chparam -set SYS_CLK_HZ 800000 -set I2C_HZ 100000 i2c_master;       hierarchy -check -top i2c_master; proc; check -assert;       select -assert-none t:$dlatch t:$adlatch t:$dlatchsr; stat' --
+
+1. Executing Verilog-2005 frontend: 01_rtl/i2c_master.v
+Parsing Verilog input from `01_rtl/i2c_master.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+Parameter \SYS_CLK_HZ = 800000
+Parameter \I2C_HZ = 100000
+
+2. Executing AST frontend in derive mode using pre-parsed AST for module `\i2c_master'.
+Parameter \SYS_CLK_HZ = 800000
+Parameter \I2C_HZ = 100000
+Generating RTLIL representation for module `$paramod$e7b17a0bb86a15b4f03e93d2f18cd84ca799a752\i2c_master'.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+3.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $01_rtl/i2c_master.v:146$proc$60 in module i2c_master.
+Marked 2 switch rules as full_case in process $01_rtl/i2c_master.v:134$proc$54 in module i2c_master.
+Marked 1 switch rules as full_case in process $01_rtl/i2c_master.v:112$proc$46 in module i2c_master.
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+     1/1: $0\div_cnt[0:0]
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$570' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$575' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$580' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$585' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$590' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$595' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$600' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$605' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$610' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$615' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$620' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$625' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$630' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$635' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$640' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$645' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$650' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+  created $adff cell `$procdff$655' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+  created $adff cell `$procdff$660' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+  created $adff cell `$procdff$665' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Found and cleaned up 2 empty switches in `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+Cleaned up 28 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~68 debug messages>
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      504 wires
+     1115 wire bits
+       39 public wires
+      115 public wire bits
+       19 ports
+       53 port bits
+      346 cells
+        2   $add
+       20   $adff
+       95   $eq
+        1   $gt
+        2   $logic_and
+       23   $logic_not
+        1   $logic_or
+      149   $mux
+       28   $not
+       15   $pmux
+        1   $reduce_bool
+        5   $reduce_or
+        4   $sub
+
+End of script. Logfile hash: 464b47c686
+Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 5% 2x read_verilog (0 sec), 5% 2x proc_clean (0 sec), ...
+PASS  yosys check SYS=800000 I2C=100000: khong loi ket noi, khong latch
+== [yosys check SYS=400000 I2C=100000]
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_verilog 01_rtl/i2c_master.v; chparam -set SYS_CLK_HZ 400000 -set I2C_HZ 100000 i2c_master;       hierarchy -check -top i2c_master; proc; check -assert;       select -assert-none t:$dlatch t:$adlatch t:$dlatchsr; stat' --
+
+1. Executing Verilog-2005 frontend: 01_rtl/i2c_master.v
+Parsing Verilog input from `01_rtl/i2c_master.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+Parameter \SYS_CLK_HZ = 400000
+Parameter \I2C_HZ = 100000
+
+2. Executing AST frontend in derive mode using pre-parsed AST for module `\i2c_master'.
+Parameter \SYS_CLK_HZ = 400000
+Parameter \I2C_HZ = 100000
+Generating RTLIL representation for module `$paramod$41b47afb5a34b0d33bbe6fb79d93dcbc217ff7c5\i2c_master'.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+3.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $01_rtl/i2c_master.v:146$proc$60 in module i2c_master.
+Marked 2 switch rules as full_case in process $01_rtl/i2c_master.v:134$proc$54 in module i2c_master.
+Marked 1 switch rules as full_case in process $01_rtl/i2c_master.v:112$proc$46 in module i2c_master.
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Found async reset \rst_n in `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+     1/1: $0\div_cnt[0:0]
+Creating decoders for process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$570' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$575' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$580' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$585' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$590' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$595' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$600' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$605' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$610' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$615' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$620' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$625' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$630' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$635' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$640' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$645' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+  created $adff cell `$procdff$650' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+  created $adff cell `$procdff$655' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+  created $adff cell `$procdff$660' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+  created $adff cell `$procdff$665' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:146$proc$60'.
+Found and cleaned up 2 empty switches in `\i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:134$proc$54'.
+Removing empty process `i2c_master.$01_rtl/i2c_master.v:112$proc$46'.
+Cleaned up 28 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~68 debug messages>
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      504 wires
+     1115 wire bits
+       39 public wires
+      115 public wire bits
+       19 ports
+       53 port bits
+      347 cells
+        2   $add
+       20   $adff
+       95   $eq
+        1   $gt
+        2   $logic_and
+       23   $logic_not
+        1   $logic_or
+      149   $mux
+       29   $not
+       15   $pmux
+        1   $reduce_bool
+        5   $reduce_or
+        4   $sub
+
+End of script. Logfile hash: f06b431b8b
+Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 5% 2x read_verilog (0 sec), 5% 2x proc_clean (0 sec), ...
+PASS  yosys check SYS=400000 I2C=100000: khong loi ket noi, khong latch
+LINT PASSED

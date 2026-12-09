@@ -1,0 +1,29 @@
+
+8. Printing statistics.
+
+=== basys3_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      273 wires
+      516 wire bits
+       15 public wires
+       58 public wire bits
+        7 ports
+       37 port bits
+      270 cells
+        2   $scopeinfo
+        1   BUFG
+       11   CARRY4
+       77   FDCE
+        8   FDPE
+       19   IBUF
+       16   INV
+        2   IOBUF
+       43   LUT2
+       13   LUT3
+       20   LUT4
+       29   LUT5
+       13   LUT6
+       16   OBUF
+

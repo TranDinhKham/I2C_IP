@@ -1,0 +1,5 @@
+Yosys     : Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Icarus    : Icarus Verilog version 14.0 (devel) (s20260301-1436-gec8436c17-dirty)
+Verilator : Verilator 5.055 devel rev v5.054-573-g822dc1e5a (mod)
+Python    : Python 3.13.17
+GCC       : g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0

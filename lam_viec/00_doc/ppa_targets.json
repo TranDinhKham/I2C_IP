@@ -1,0 +1,25 @@
+{
+  "_ghi_chu": "Muc tieu PPA cua loi i2c_master. Nguon duy nhat cho 00_doc/spec.md va cac script kiem tra. Sua o day, khong sua so trong script.",
+  "asic_sky130hd": {
+    "clock_mhz": 100,
+    "_clock_theo_corner": "Quyet dinh nhom (Ngay 6): 100 MHz o tt_025C_1v80 va ff_100C_1v95; >= 95 MHz o ss_n40C_1v40 (-40 C, 1.40 V - thap hon dai 1.8 V +-10 %). Netlist co scan thieu 0.39 ns o 100 MHz tai corner nay sau khi da doi co cell, doi FF set->reset, thu phan ra cong va scan mux roi. STA kiem moi corner voi chu ky cua chinh no.",
+    "clock_mhz_by_corner": {
+      "tt": 100,
+      "ss": 95,
+      "ff": 100
+    },
+    "area_um2_max": 5000,
+    "ff_count": 76,
+    "_tre": "Ngan sach to hop o corner ss_n40C_1v40: duong thanh ghi->thanh ghi <= 10000 - 250 (uncertainty) - 1000 (du tru clk->Q + setup o ss) = 8750 ps; duong tu cong vao <= 10000 - 3000 (I/O 30 %) - 250 = 6750 ps. STA day du (setup/hold) o Ngay 6.",
+    "comb_reg2reg_ss_ps_max": 8750,
+    "comb_input_ss_ps_max": 6750,
+    "leakage_tt_nw_max": 50,
+    "dynamic_tt_mw_max": 0.5
+  },
+  "fpga_artix7": {
+    "clock_mhz": 100,
+    "lut_max": 150,
+    "ff_max": 100,
+    "wns_ns_min": 0.0
+  }
+}

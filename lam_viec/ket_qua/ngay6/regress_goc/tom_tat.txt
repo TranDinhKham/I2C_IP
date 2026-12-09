@@ -1,0 +1,18 @@
+RTL_DIR=01_rtl_goc  SHA256 i2c_master.v=f7b87e1f2a0895a5e3f800bac042dbb6dd7804eefcb7e49b5656235f5a25ce74
+PASS ip_seed1 : ALL TESTS PASSED (2067 kiem tra) (793s)
+PASS ip_seed42 : ALL TESTS PASSED (2060 kiem tra) (810s)
+PASS ip_seed2026 : ALL TESTS PASSED (2054 kiem tra) (811s)
+PASS probe_param : PARAM_FUNCTIONAL_PROBE_PASSED (26s)
+PASS probe_stretch : STRETCH_PROBE_PASSED cases=24 checks=240 transactions=24 (185s)
+PASS probe_reset : RESET_PROBE_PASSED (2s)
+PASS cov_extra : COV_EXTRA_PASSED (0s)
+PASS board : BOARD TEST PASSED (10 kiem tra) (1s)
+PASS board_reg : BOARD REG TEST PASSED (36 kiem tra) (25s)
+PASS timing_monitor_good : TIMING_GOOD_CONTROL_PASSED (1s)
+PASS control_timing_PERIOD : monitor bat duoc loi cai vao (1s)
+PASS control_timing_SETUP : monitor bat duoc loi cai vao (0s)
+PASS control_timing_HOLD : monitor bat duoc loi cai vao (0s)
+PASS control_timing_VD_DAT : monitor bat duoc loi cai vao (0s)
+PASS control_timing_VD_ACK : monitor bat duoc loi cai vao (0s)
+PASS formal : 15 assertion, Induction step proven: SUCCESS
+TAT CA DAT

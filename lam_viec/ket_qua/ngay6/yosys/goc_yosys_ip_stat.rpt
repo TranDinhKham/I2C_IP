@@ -1,0 +1,24 @@
+
+3. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      221 wires
+      505 wire bits
+       19 public wires
+       53 public wire bits
+       19 ports
+       53 port bits
+      234 cells
+        6   CARRY4
+       68   FDCE
+        8   FDPE
+       13   INV
+       27   LUT2
+       22   LUT3
+       29   LUT4
+       45   LUT5
+       16   LUT6
+

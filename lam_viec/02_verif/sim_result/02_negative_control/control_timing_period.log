@@ -1,0 +1,32 @@
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_ERROR group=PERIOD value_ns=9000.000
+M1_TIMING period_min_ns=9000.000 limit_min=10000 samples=24 errors=24
+M1_TIMING setup_min_ns=2000.000 limit_min=250 samples=27 errors=0
+M1_TIMING hold_min_ns=2500.000 limit_min=0 samples=24 errors=0
+M1_TIMING vd_dat_max_ns=2500.000 limit_max=3450 samples=8 errors=0
+M1_TIMING vd_ack_max_ns=2500.000 limit_max=3450 samples=2 errors=0
+TIMING_CONTROL_DETECTED target=PERIOD target_errors=24
+FATAL: tb/tb_i2c_timing_control.sv:52: EXPECTED_TIMING_CONTROL_FAILURE target=PERIOD
+       Time: 273100000  Scope: tb_i2c_timing_control

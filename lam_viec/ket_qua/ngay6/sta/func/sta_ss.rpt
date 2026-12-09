@@ -1,0 +1,30 @@
+STA corner ss  liberty sky130_fd_sc_hd__ss_n40C_1v40.lib  VDD 1.4 V
+Chu ky 10.5263 ns (95.0 MHz), uncertainty setup 0.25 / hold 0.1 ns, clock transition 0.15 ns
+
+== setup: 174 diem cuoi, WNS 0.110 ns, TNS 0.000 ns, vi pham 0
+   duong xau nhat -> _737_/D (wbuf_r[0]) canh f: toi luc 9.362 ns, rang buoc 0.804 ns, slack 0.110 ns
+         2.580 ns  slew  0.294  scl_sync[1]            r  _762_/CLK -> Q (_dfstp_1)
+         2.900 ns  slew  0.175  _093_                  f  _473_/A2 -> Y (_o21ai_1)
+         5.809 ns  slew  0.357  _122_                  f  _649_/B -> X (_or4_1)
+         6.809 ns  slew  0.743  _181_                  r  _372_/B -> Y (_nor3b_2)
+         7.434 ns  slew  0.251  _192_                  f  _386_/B1 -> Y (_o2111ai_2)
+         7.998 ns  slew  0.502  _002_                  r  _387_/B1 -> Y (_o21ai_4)
+         9.362 ns  slew  0.138  _019_                  f  _582_/S -> X (_mux2_4)
+
+== hold: 174 diem cuoi, WNS 0.539 ns, TNS 0.000 ns, vi pham 0
+   duong xau nhat -> _737_/D (wbuf_r[0]) canh r: toi luc 0.565 ns, rang buoc -0.074 ns, slack 0.539 ns
+         0.195 ns  slew  0.076  wdata[0]               r  cong vao wdata[0] (input delay 0.0 + sky130_fd_sc_hd__buf_2)
+         0.565 ns  slew  0.087  _019_                  r  _582_/A1 -> X (_mux2_4)
+
+== recovery: 76 diem cuoi, WNS 8.132 ns, TNS 0.000 ns, vi pham 0
+   duong xau nhat -> _699_/SET_B (byte_cnt[0]) canh r: toi luc 2.554 ns, rang buoc -0.410 ns, slack 8.132 ns
+         1.736 ns  slew  0.857  rst_n                  r  cong rst_n lai boi _dfrtp_1/CLK -> Q (bo dong bo reset ngoai)
+         2.554 ns  slew  0.344  rst_n_fo0              r  rpr_fo0/A -> X (_buf_8)
+
+== removal: 76 diem cuoi, WNS 0.916 ns, TNS 0.000 ns, vi pham 0
+   duong xau nhat -> _765_/RESET_B (ack_err) canh r: toi luc 2.497 ns, rang buoc 1.481 ns, slack 0.916 ns
+         1.736 ns  slew  0.857  rst_n                  r  cong rst_n lai boi _dfrtp_1/CLK -> Q (bo dong bo reset ngoai)
+         2.497 ns  slew  0.271  rst_n_fo4              r  rpr_fo4/A -> X (_buf_8)
+
+DRV: 0 vi pham; slew lon nhat 1.481 ns; fanout lon nhat 76
+Cong suat (uoc luong, alpha 0.1; alpha 0.1 moi net: 0.2031 mW): ro ri 0.10 nW, noi tai 0.1578 mW, chuyen mach 0.0453 mW, tong 0.2031 mW

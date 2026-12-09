@@ -1,0 +1,33 @@
+# ==============================================================================
+# yosys_estimate.ys - Uoc luong tai nguyen bang Yosys cho Artix-7 (xc7)
+# Dung khi chua co Vivado. So lieu chinh thuc van lay tu Vivado (build.tcl).
+#
+# Luu y: ket qua ABC cua Yosys phu thuoc ca chuoi duong dan tep nguon (thuoc tinh src).
+# Report yosys_*_stat.rpt trong report/yosys/ chay tu bo cuc goc (doc "rtl/i2c_master.v"):
+# loi 131 LUT, top 118 LUT, top thanh ghi 269 LUT. Chay script nay trong bo cuc goi nop
+# (Yosys 0.71) ra loi 135 LUT, top 121 LUT, top thanh ghi 260 LUT; so FF khong doi (76/85/231).
+# Ket qua chay lai ghi vao report/yosys/chay_lai_*.rpt, khong ghi de report goc.
+#
+# Cai dat:  python -m pip install --user yowasp-yosys
+# Chay (tu thu muc goc goi nop):
+#     yowasp-yosys -s 04_synth/scripts/yosys_estimate.ys
+# ==============================================================================
+
+# ---- 1) Loi IP rieng, khong tinh bo dem I/O va BUFG ----
+read_verilog 01_rtl_goc/i2c_master.v
+synth_xilinx -family xc7 -top i2c_master -flatten -noiopad -noclkbuf
+tee -o 04_synth/report/yosys_oss/goc_yosys_ip_stat.rpt stat
+
+design -reset
+
+# ---- 2) Top-level Basys 3 day du (IP + chong doi + LED + I/O) ----
+read_verilog 01_rtl_goc/i2c_master.v 04_synth/src/debounce.v 04_synth/src/basys3_top.v
+synth_xilinx -family xc7 -top basys3_top -flatten
+tee -o 04_synth/report/yosys_oss/goc_yosys_top_stat.rpt stat
+
+design -reset
+
+# ---- 3) Top che do thanh ghi (IP + 3 bo chong doi + bo dem 8 byte + I/O) ----
+read_verilog 01_rtl_goc/i2c_master.v 04_synth/src/debounce.v 04_synth/src/basys3_top_reg.v
+synth_xilinx -family xc7 -top basys3_top_reg -flatten
+tee -o 04_synth/report/yosys_oss/goc_yosys_top_reg_stat.rpt stat

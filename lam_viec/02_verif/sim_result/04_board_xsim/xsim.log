@@ -1,0 +1,74 @@
+ECHO is off.
+ECHO is off.
+
+****** xsim v2023.2 (64-bit)
+  **** SW Build 4029153 on Fri Oct 13 20:14:34 MDT 2023
+  **** IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
+  **** SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/board_rtl/xsim_script.tcl
+# xsim {board_rtl} -wdb {board.wdb} -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## open_vcd board.vcd
+## log_vcd /tb_board_xsim/btnC
+## log_wave /tb_board_xsim/btnC
+## log_vcd /tb_board_xsim/btnU
+## log_wave /tb_board_xsim/btnU
+## log_vcd /tb_board_xsim/sw
+## log_wave /tb_board_xsim/sw
+## log_vcd /tb_board_xsim/led
+## log_wave /tb_board_xsim/led
+## log_vcd /tb_board_xsim/scl
+## log_wave /tb_board_xsim/scl
+## log_vcd /tb_board_xsim/sda
+## log_wave /tb_board_xsim/sda
+## log_vcd /tb_board_xsim/scenario
+## log_wave /tb_board_xsim/scenario
+## run all
+BOARD_XSIM DB_CNT=1000000 CLK_NS=10 BUTTON_HOLD_MS=11
+CHECK_PASS: initial reset clears every LED
+BOARD_OBSERVE B1_WRITE_BEGIN time_us=20.000 sw=505a led=0000 scl=1 sda=1
+BUS_START time_us=10024.525
+BUS_BYTE value=a0 ack=0 time_us=10114.685
+BUS_BYTE value=5a ack=0 time_us=10204.865
+BUS_STOP time_us=10219.905
+CHECK_PASS: B1 done, idle and no ACK error
+CHECK_PASS: B1 target received 5A
+CHECK_PASS: B1 bounce produces only one bus transaction
+CHECK_PASS: B1 bus idle
+BOARD_OBSERVE B1_WRITE_END time_us=22024.500 sw=505a led=4000 scl=1 sda=1
+BOARD_OBSERVE B2_READ_BEGIN time_us=22024.500 sw=d05a led=4000 scl=1 sda=1
+BUS_START time_us=32029.025
+BUS_BYTE value=a1 ack=0 time_us=32119.185
+BUS_BYTE value=5a ack=1 time_us=32209.365
+BUS_STOP time_us=32224.405
+CHECK_PASS: B2 LED shows read byte 5A, done and no error
+CHECK_PASS: B2 exactly one bus byte and final master NACK
+CHECK_PASS: B2 transaction count and bus idle
+BOARD_OBSERVE B2_READ_END time_us=44029.000 sw=d05a led=405a scl=1 sda=1
+BOARD_OBSERVE B3_NACK_BEGIN time_us=44029.000 sw=5133 led=405a scl=1 sda=1
+BUS_START time_us=54033.525
+BUS_BYTE value=a2 ack=1 time_us=54123.685
+BUS_STOP time_us=54138.725
+CHECK_PASS: B3 missing address sets error and done, remains idle
+CHECK_PASS: B3 does not alter target 50
+CHECK_PASS: B3 transaction count and bus idle
+BOARD_OBSERVE B3_NACK_END time_us=66033.500 sw=5133 led=c05a scl=1 sda=1
+CHECK_PASS: wire monitor decoded exactly five byte/ACK groups
+CHECK_PASS: wire B1 A0 ACK then 5A ACK
+CHECK_PASS: wire B2 A1 ACK then 5A final NACK
+CHECK_PASS: wire B3 A2 address NACK
+CHECK_PASS: B4 reset clears read byte and status LEDs
+BOARD_OBSERVE B4_RESET_END time_us=66053.500 sw=5133 led=0000 scl=1 sda=1
+SVA: 0 violations
+CHECK_PASS: RTL safety checker has no violations
+BOARD_XSIM_RESULT checks=17 errors=0 transactions=3 bytes=5
+BOARD_XSIM_PASSED
+$finish called at time : 66053500 ns : File "D:/i2c_xsim_X016_20261205_150223/rtl/tb_board_xsim.sv" Line 66
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:09 . Memory (MB): peak = 214.988 ; gain = 0.000
+## close_vcd
+## quit
+INFO: [Common 17-206] Exiting xsim at Sat Dec  5 15:02:52 2026...

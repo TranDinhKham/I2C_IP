@@ -1,0 +1,5 @@
+PARAM_PROBE_RESULT QDIV=250 SYS=100000000 checks=45 errors=0 transactions=9 sva=0
+PARAM_PROBE_RESULT QDIV=2 SYS=800000 checks=45 errors=0 transactions=9 sva=0
+PARAM_PROBE_RESULT QDIV=1 SYS=400000 checks=45 errors=0 transactions=9 sva=0
+PARAM_FUNCTIONAL_PROBE_PASSED
+tb/tb_i2c_param.sv:55: $finish called at 3135000000 (1ps)

@@ -1,0 +1,1 @@
+PASS seed1 : ALL TESTS PASSED (2065 kiem tra)

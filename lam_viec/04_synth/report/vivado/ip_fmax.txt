@@ -1,0 +1,1 @@
+WNS = 5.367 ns  ->  Fmax uoc luong = 215.8 MHz (sau tong hop)

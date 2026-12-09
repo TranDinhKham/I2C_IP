@@ -1,0 +1,28 @@
+`verilator_config
+// =============================================================================
+// waiver.vlt - Cac canh bao Verilator -Wall duoc chap nhan CO CHU Y.
+// Loi IP 01_rtl/i2c_master.v KHONG co waiver nao: phai sach 0 canh bao.
+// =============================================================================
+
+// ---- 01_rtl/i2c_master_sva.sv: checker chi dung khi mo phong/formal ----
+// BLKSEQ: err_cnt = err_cnt + 1 la bo dem loi cua testbench trong nhanh else
+//         cua assert, khong phai phan cung; doi sang <= se dem tre 1 chu ky.
+lint_off -rule BLKSEQ       -file "*i2c_master_sva.sv"
+// PROCASSINIT: err_cnt khoi tao = 0 de doc ngay tu dau mo phong.
+lint_off -rule PROCASSINIT  -file "*i2c_master_sva.sv"
+// UNUSEDPARAM: bang ma trang thai sao chep day du tu i2c_master.v de doi chieu;
+//              S_ADDR khong xuat hien trong thuoc tinh nao.
+lint_off -rule UNUSEDPARAM  -file "*i2c_master_sva.sv" -match "*S_ADDR*"
+// SYNCASYNCNET: checker doc rst_n dong bo (if (rst_n)) trong khi IP dung rst_n
+//               bat dong bo; checker khong tong hop nen khong anh huong.
+lint_off -rule SYNCASYNCNET -file "*i2c_master.v" -match "*rst_n*"
+
+// ---- 04_synth/src/basys3_top*.v: top demo chi danh cho FPGA ----
+// PINCONNECTEMPTY: cac cong ra khong dung (btn_level, wdata_taken, rdata_valid)
+//                  de trong co chu y.
+lint_off -rule PINCONNECTEMPTY -file "*basys3_top*.v"
+// PROCASSINIT + SYNCASYNCNET: rst_sync = 2'b00 la gia tri sau cau hinh FPGA
+//   (power-on reset); dong bo reset kieu "assert bat dong bo, nha dong bo".
+//   Chi dung tren FPGA, ASIC se dung bo dong bo reset rieng.
+lint_off -rule PROCASSINIT  -file "*basys3_top*.v" -match "*rst_sync*"
+lint_off -rule SYNCASYNCNET -file "*basys3_top*.v" -match "*rst_sync*"

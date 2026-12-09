@@ -1,0 +1,1465 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+218 (git sha1 6291ebf7e, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `
+    read_verilog 01_rtl_goc/i2c_master.v; prep -top i2c_master -flatten; async2sync; rename i2c_master gold; design -stash gold
+    read_verilog C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v; prep -top i2c_master -flatten; async2sync; rename i2c_master gate; design -stash gate
+    design -copy-from gold -as gold gold; design -copy-from gate -as gate gate
+    equiv_make gold gate equiv; hierarchy -top equiv; equiv_simple -seq 5; equiv_induct -seq 5; equiv_status -assert' --
+
+1. Executing Verilog-2005 frontend: 01_rtl_goc/i2c_master.v
+Parsing Verilog input from `01_rtl_goc/i2c_master.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+
+2. Executing PREP pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $01_rtl_goc/i2c_master.v:143$proc$17 in module i2c_master.
+Marked 2 switch rules as full_case in process $01_rtl_goc/i2c_master.v:131$proc$11 in module i2c_master.
+Marked 1 switch rules as full_case in process $01_rtl_goc/i2c_master.v:109$proc$3 in module i2c_master.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+Found async reset \rst_n in `\i2c_master.$01_rtl_goc/i2c_master.v:131$proc$11'.
+Found async reset \rst_n in `\i2c_master.$01_rtl_goc/i2c_master.v:109$proc$3'.
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$01_rtl_goc/i2c_master.v:131$proc$11'.
+     1/1: $0\div_cnt[7:0]
+Creating decoders for process `\i2c_master.$01_rtl_goc/i2c_master.v:109$proc$3'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$527' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$532' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$537' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$542' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$547' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$552' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$557' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$562' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$567' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$572' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$577' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$582' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$587' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$592' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$597' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$602' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$607' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$01_rtl_goc/i2c_master.v:131$proc$11'.
+  created $adff cell `$procdff$612' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$01_rtl_goc/i2c_master.v:109$proc$3'.
+  created $adff cell `$procdff$617' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$01_rtl_goc/i2c_master.v:109$proc$3'.
+  created $adff cell `$procdff$622' with positive edge clock and positive level reset.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+Removing empty process `i2c_master.$01_rtl_goc/i2c_master.v:143$proc$17'.
+Found and cleaned up 2 empty switches in `\i2c_master.$01_rtl_goc/i2c_master.v:131$proc$11'.
+Removing empty process `i2c_master.$01_rtl_goc/i2c_master.v:131$proc$11'.
+Removing empty process `i2c_master.$01_rtl_goc/i2c_master.v:109$proc$3'.
+Cleaned up 28 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~67 debug messages>
+
+2.3. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+2.4. Executing FLATTEN pass (flatten design).
+
+2.5. Executing FUTURE pass.
+
+2.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.7. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+2.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 28 unused cells and 175 unused wires.
+<suppressed ~29 debug messages>
+
+2.9. Executing OPT pass (performing simple optimizations).
+
+2.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 319 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 224 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 220 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~297 debug messages>
+Removed a total of 99 cells.
+
+2.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $procmux$273: \reg_phase -> 1'0
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+2.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+  Optimizing cells in module \i2c_master.
+Performed a total of 1 changes.
+
+2.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 219 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 205 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 202 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~51 debug messages>
+Removed a total of 17 cells.
+
+2.9.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 112 unused wires.
+<suppressed ~1 debug messages>
+
+2.9.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~202 debug messages>
+
+2.9.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+    New ctrl vector for $pmux cell $procmux$489: $auto$opt_reduce.cc:137:opt_pmux$624
+    New ctrl vector for $pmux cell $procmux$181: { $auto$opt_reduce.cc:137:opt_pmux$628 $auto$opt_reduce.cc:137:opt_pmux$626 $procmux$170_CMP }
+    New ctrl vector for $pmux cell $procmux$385: { $auto$opt_reduce.cc:137:opt_pmux$632 $auto$opt_reduce.cc:137:opt_pmux$630 }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$625: { $procmux$166_CMP [1] $procmux$160_CMP $procmux$148_CMP $procmux$127_CMP $procmux$100_CMP $01_rtl_goc/i2c_master.v:225$eq$27_Y }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$629: { $procmux$166_CMP [1] $procmux$100_CMP $01_rtl_goc/i2c_master.v:225$eq$27_Y }
+  Optimizing cells in module \i2c_master.
+Performed a total of 5 changes.
+
+2.9.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+2.9.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+2.9.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.14. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.15. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~180 debug messages>
+
+2.9.16. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+2.9.17. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+2.9.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+2.9.19. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.20. Finished fast OPT passes. (There is nothing left to do.)
+
+2.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$01_rtl_goc/i2c_master.v:103$eq$2 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$01_rtl_goc/i2c_master.v:187$add$24 ($add).
+Removed top 1 bits (of 4) from mux cell i2c_master.$01_rtl_goc/i2c_master.v:225$ternary$28 ($mux).
+Removed top 6 bits (of 8) from port B of cell i2c_master.$01_rtl_goc/i2c_master.v:302$gt$39 ($gt).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$01_rtl_goc/i2c_master.v:327$sub$42 ($sub).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$01_rtl_goc/i2c_master.v:345$sub$43 ($sub).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$428_CMP0 ($eq).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$451 ($mux).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$454 ($mux).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$467_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$467_CMP1 ($eq).
+Removed top 3 bits (of 4) from port B of cell i2c_master.$procmux$473_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$490_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$procmux$494_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$495_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$512_CMP0 ($eq).
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$454_Y.
+Removed top 1 bits (of 4) from wire i2c_master.$01_rtl_goc/i2c_master.v:225$ternary$28_Y.
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$451_Y.
+
+2.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+2.12. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.13. Executing OPT pass (performing simple optimizations).
+
+2.13.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.13.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+2.13.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+2.13.4. Finished fast OPT passes.
+
+2.14. Executing SORT pass.
+
+2.15. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      222 wires
+      767 wire bits
+       39 public wires
+      122 public wire bits
+       19 ports
+       53 port bits
+      207 cells
+        2   $add
+       20   $adff
+       14   $eq
+        1   $gt
+        2   $logic_and
+        7   $logic_not
+        1   $logic_or
+      136   $mux
+        5   $not
+       10   $pmux
+        1   $reduce_bool
+        6   $reduce_or
+        2   $sub
+
+2.16. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+3. Executing ASYNC2SYNC pass.
+Replacing i2c_master.$procdff$527 ($adff): ARST=\rst_n, D=$0\wdata_taken[0:0], Q=\wdata_taken
+Replacing i2c_master.$procdff$532 ($adff): ARST=\rst_n, D=$0\rdata[7:0], Q=\rdata
+Replacing i2c_master.$procdff$537 ($adff): ARST=\rst_n, D=$0\rdata_valid[0:0], Q=\rdata_valid
+Replacing i2c_master.$procdff$542 ($adff): ARST=\rst_n, D=$0\done[0:0], Q=\done
+Replacing i2c_master.$procdff$547 ($adff): ARST=\rst_n, D=$0\ack_err[0:0], Q=\ack_err
+Replacing i2c_master.$procdff$552 ($adff): ARST=\rst_n, D=$0\state[3:0], Q=\state
+Replacing i2c_master.$procdff$557 ($adff): ARST=\rst_n, D=$0\phase[1:0], Q=\phase
+Replacing i2c_master.$procdff$562 ($adff): ARST=\rst_n, D=$0\bit_cnt[2:0], Q=\bit_cnt
+Replacing i2c_master.$procdff$567 ($adff): ARST=\rst_n, D=$0\shreg[7:0], Q=\shreg
+Replacing i2c_master.$procdff$572 ($adff): ARST=\rst_n, D=$0\byte_cnt[7:0], Q=\byte_cnt
+Replacing i2c_master.$procdff$577 ($adff): ARST=\rst_n, D=$0\addr_r[6:0], Q=\addr_r
+Replacing i2c_master.$procdff$582 ($adff): ARST=\rst_n, D=$0\rw_r[0:0], Q=\rw_r
+Replacing i2c_master.$procdff$587 ($adff): ARST=\rst_n, D=$0\reg_r[7:0], Q=\reg_r
+Replacing i2c_master.$procdff$592 ($adff): ARST=\rst_n, D=$0\reg_phase[0:0], Q=\reg_phase
+Replacing i2c_master.$procdff$597 ($adff): ARST=\rst_n, D=$0\wbuf_r[7:0], Q=\wbuf_r
+Replacing i2c_master.$procdff$602 ($adff): ARST=\rst_n, D=$0\scl_oe_r[0:0], Q=\scl_oe_r
+Replacing i2c_master.$procdff$607 ($adff): ARST=\rst_n, D=$0\sda_oe_r[0:0], Q=\sda_oe_r
+Replacing i2c_master.$procdff$612 ($adff): ARST=\rst_n, D=$0\div_cnt[7:0], Q=\div_cnt
+Replacing i2c_master.$procdff$617 ($adff): ARST=\rst_n, D={ \scl_sync [0] \scl_i }, Q=\scl_sync
+Replacing i2c_master.$procdff$622 ($adff): ARST=\rst_n, D={ \sda_sync [0] \sda_i }, Q=\sda_sync
+Renaming module \i2c_master to \gold.
+
+4. Executing Verilog-2005 frontend: C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v
+Parsing Verilog input from `C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+
+5. Executing PREP pass.
+
+5.1. Executing HIERARCHY pass (managing design hierarchy).
+
+5.1.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+5.1.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+5.2. Executing PROC pass (convert processes to netlists).
+
+5.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17 in module i2c_master.
+Marked 2 switch rules as full_case in process $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:134$proc$11 in module i2c_master.
+Marked 1 switch rules as full_case in process $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:112$proc$3 in module i2c_master.
+Removed a total of 0 dead cases.
+
+5.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.2.4. Executing PROC_INIT pass (extract init attributes).
+
+5.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+Found async reset \rst_n in `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:134$proc$11'.
+Found async reset \rst_n in `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:112$proc$3'.
+
+5.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+5.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:134$proc$11'.
+     1/1: $0\div_cnt[7:0]
+Creating decoders for process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:112$proc$3'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+5.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$528' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$533' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$538' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$543' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$548' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$553' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$558' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$563' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$568' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$573' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$578' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$583' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$588' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$593' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$598' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$603' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+  created $adff cell `$procdff$608' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:134$proc$11'.
+  created $adff cell `$procdff$613' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:112$proc$3'.
+  created $adff cell `$procdff$618' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:112$proc$3'.
+  created $adff cell `$procdff$623' with positive edge clock and positive level reset.
+
+5.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+Removing empty process `i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:146$proc$17'.
+Found and cleaned up 2 empty switches in `\i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:134$proc$11'.
+Removing empty process `i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:134$proc$11'.
+Removing empty process `i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:112$proc$3'.
+Cleaned up 28 empty switches.
+
+5.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~67 debug messages>
+
+5.3. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+5.4. Executing FLATTEN pass (flatten design).
+
+5.5. Executing FUTURE pass.
+
+5.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+5.7. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+5.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 28 unused cells and 175 unused wires.
+<suppressed ~29 debug messages>
+
+5.9. Executing OPT pass (performing simple optimizations).
+
+5.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+5.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 320 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 225 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 221 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~297 debug messages>
+Removed a total of 99 cells.
+
+5.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $procmux$274: \reg_phase -> 1'0
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+5.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+  Optimizing cells in module \i2c_master.
+Performed a total of 1 changes.
+
+5.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 220 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 204 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~48 debug messages>
+Removed a total of 16 cells.
+
+5.9.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 111 unused wires.
+<suppressed ~1 debug messages>
+
+5.9.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+5.9.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.9.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~200 debug messages>
+
+5.9.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+    New ctrl vector for $pmux cell $procmux$182: { $auto$opt_reduce.cc:137:opt_pmux$627 $auto$opt_reduce.cc:137:opt_pmux$625 $procmux$171_CMP }
+    New ctrl vector for $pmux cell $procmux$386: { $auto$opt_reduce.cc:137:opt_pmux$631 $auto$opt_reduce.cc:137:opt_pmux$629 }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$624: { $procmux$167_CMP [1] $procmux$161_CMP $procmux$149_CMP $procmux$128_CMP $procmux$101_CMP $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:228$eq$27_Y }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$628: { $procmux$167_CMP [1] $procmux$101_CMP $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:228$eq$27_Y }
+  Optimizing cells in module \i2c_master.
+Performed a total of 4 changes.
+
+5.9.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 208 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+5.9.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+5.9.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+5.9.14. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.9.15. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~181 debug messages>
+
+5.9.16. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+5.9.17. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 208 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+5.9.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+5.9.19. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+5.9.20. Finished fast OPT passes. (There is nothing left to do.)
+
+5.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:106$eq$2 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:190$add$24 ($add).
+Removed top 1 bits (of 4) from mux cell i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:228$ternary$28 ($mux).
+Removed top 6 bits (of 8) from port B of cell i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:305$gt$40 ($gt).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:330$sub$43 ($sub).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:348$sub$44 ($sub).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$429_CMP0 ($eq).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$452 ($mux).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$455 ($mux).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$468_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$468_CMP1 ($eq).
+Removed top 3 bits (of 4) from port B of cell i2c_master.$procmux$474_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$491_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$procmux$495_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$496_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$513_CMP0 ($eq).
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$455_Y.
+Removed top 1 bits (of 4) from wire i2c_master.$C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:228$ternary$28_Y.
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$452_Y.
+
+5.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+5.12. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+5.13. Executing OPT pass (performing simple optimizations).
+
+5.13.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+5.13.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 208 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+5.13.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+5.13.4. Finished fast OPT passes.
+
+5.14. Executing SORT pass.
+
+5.15. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      223 wires
+      768 wire bits
+       39 public wires
+      122 public wire bits
+       19 ports
+       53 port bits
+      208 cells
+        2   $add
+       20   $adff
+       14   $eq
+        1   $gt
+        2   $logic_and
+        7   $logic_not
+        1   $logic_or
+      136   $mux
+        6   $not
+       11   $pmux
+        1   $reduce_bool
+        5   $reduce_or
+        2   $sub
+
+5.16. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+6. Executing ASYNC2SYNC pass.
+Replacing i2c_master.$procdff$528 ($adff): ARST=\rst_n, D=$0\wdata_taken[0:0], Q=\wdata_taken
+Replacing i2c_master.$procdff$533 ($adff): ARST=\rst_n, D=$0\rdata[7:0], Q=\rdata
+Replacing i2c_master.$procdff$538 ($adff): ARST=\rst_n, D=$0\rdata_valid[0:0], Q=\rdata_valid
+Replacing i2c_master.$procdff$543 ($adff): ARST=\rst_n, D=$0\done[0:0], Q=\done
+Replacing i2c_master.$procdff$548 ($adff): ARST=\rst_n, D=$0\ack_err[0:0], Q=\ack_err
+Replacing i2c_master.$procdff$553 ($adff): ARST=\rst_n, D=$0\state[3:0], Q=\state
+Replacing i2c_master.$procdff$558 ($adff): ARST=\rst_n, D=$0\phase[1:0], Q=\phase
+Replacing i2c_master.$procdff$563 ($adff): ARST=\rst_n, D=$0\bit_cnt[2:0], Q=\bit_cnt
+Replacing i2c_master.$procdff$568 ($adff): ARST=\rst_n, D=$0\shreg[7:0], Q=\shreg
+Replacing i2c_master.$procdff$573 ($adff): ARST=\rst_n, D=$0\byte_cnt[7:0], Q=\byte_cnt
+Replacing i2c_master.$procdff$578 ($adff): ARST=\rst_n, D=$0\addr_r[6:0], Q=\addr_r
+Replacing i2c_master.$procdff$583 ($adff): ARST=\rst_n, D=$0\rw_r[0:0], Q=\rw_r
+Replacing i2c_master.$procdff$588 ($adff): ARST=\rst_n, D=$0\reg_r[7:0], Q=\reg_r
+Replacing i2c_master.$procdff$593 ($adff): ARST=\rst_n, D=$0\reg_phase[0:0], Q=\reg_phase
+Replacing i2c_master.$procdff$598 ($adff): ARST=\rst_n, D=$0\wbuf_r[7:0], Q=\wbuf_r
+Replacing i2c_master.$procdff$603 ($adff): ARST=\rst_n, D=$0\scl_oe_r[0:0], Q=\scl_oe_r
+Replacing i2c_master.$procdff$608 ($adff): ARST=\rst_n, D=$0\sda_oe_r[0:0], Q=\sda_oe_r
+Replacing i2c_master.$procdff$613 ($adff): ARST=\rst_n, D=$0\div_cnt[7:0], Q=\div_cnt
+Replacing i2c_master.$procdff$618 ($adff): ARST=\rst_n, D={ \scl_sync [0] \scl_i }, Q=\scl_sync
+Replacing i2c_master.$procdff$623 ($adff): ARST=\rst_n, D={ \sda_sync [0] \sda_i }, Q=\sda_sync
+Renaming module \i2c_master to \gate.
+
+7. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: wdata_taken_gold (\wdata_taken_gold), wdata_taken_gate (\wdata_taken_gate) -> wdata_taken
+Presumably equivalent wires: wdata_gold (\wdata_gold), wdata_gate (\wdata_gate) -> wdata
+Presumably equivalent wires: wbuf_r_gold (\wbuf_r_gold), wbuf_r_gate (\wbuf_r_gate) -> wbuf_r
+Presumably equivalent wires: use_reg_gold (\use_reg_gold), use_reg_gate (\use_reg_gate) -> use_reg
+Presumably equivalent wires: stretch_gold (\stretch_gold), stretch_gate (\stretch_gate) -> stretch
+Presumably equivalent wires: state_gold (\state_gold), state_gate (\state_gate) -> state
+Presumably equivalent wires: start_gold (\start_gold), start_gate (\start_gate) -> start
+Presumably equivalent wires: slave_addr_gold (\slave_addr_gold), slave_addr_gate (\slave_addr_gate) -> slave_addr
+Presumably equivalent wires: shreg_gold (\shreg_gold), shreg_gate (\shreg_gate) -> shreg
+Presumably equivalent wires: sda_sync_gold (\sda_sync_gold), sda_sync_gate (\sda_sync_gate) -> sda_sync
+Presumably equivalent wires: sda_oe_r_gold (\sda_oe_r_gold), sda_oe_r_gate (\sda_oe_r_gate) -> sda_oe_r
+Presumably equivalent wires: sda_oe_gold (\sda_oe_r_gold), sda_oe_gate (\sda_oe_r_gate) -> sda_oe
+Presumably equivalent wires: sda_in_gold (\sda_sync_gold [1]), sda_in_gate (\sda_sync_gate [1]) -> sda_in
+Presumably equivalent wires: sda_i_gold (\sda_i_gold), sda_i_gate (\sda_i_gate) -> sda_i
+Presumably equivalent wires: scl_sync_gold (\scl_sync_gold), scl_sync_gate (\scl_sync_gate) -> scl_sync
+Presumably equivalent wires: scl_oe_r_gold (\scl_oe_r_gold), scl_oe_r_gate (\scl_oe_r_gate) -> scl_oe_r
+Presumably equivalent wires: scl_oe_gold (\scl_oe_r_gold), scl_oe_gate (\scl_oe_r_gate) -> scl_oe
+Presumably equivalent wires: scl_in_gold (\scl_sync_gold [1]), scl_in_gate (\scl_sync_gate [1]) -> scl_in
+Presumably equivalent wires: scl_i_gold (\scl_i_gold), scl_i_gate (\scl_i_gate) -> scl_i
+Presumably equivalent wires: rw_r_gold (\rw_r_gold), rw_r_gate (\rw_r_gate) -> rw_r
+Presumably equivalent wires: rw_gold (\rw_gold), rw_gate (\rw_gate) -> rw
+Presumably equivalent wires: rst_n_gold (\rst_n_gold), rst_n_gate (\rst_n_gate) -> rst_n
+Presumably equivalent wires: reg_r_gold (\reg_r_gold), reg_r_gate (\reg_r_gate) -> reg_r
+Presumably equivalent wires: reg_phase_gold (\reg_phase_gold), reg_phase_gate (\reg_phase_gate) -> reg_phase
+Presumably equivalent wires: reg_addr_gold (\reg_addr_gold), reg_addr_gate (\reg_addr_gate) -> reg_addr
+Presumably equivalent wires: rdata_valid_gold (\rdata_valid_gold), rdata_valid_gate (\rdata_valid_gate) -> rdata_valid
+Presumably equivalent wires: rdata_gold (\rdata_gold), rdata_gate (\rdata_gate) -> rdata
+Presumably equivalent wires: qtick_gold (\qtick_gold), qtick_gate (\qtick_gate) -> qtick
+Presumably equivalent wires: phase_gold (\phase_gold), phase_gate (\phase_gate) -> phase
+Presumably equivalent wires: nbytes_gold (\nbytes_gold), nbytes_gate (\nbytes_gate) -> nbytes
+Presumably equivalent wires: last_byte_gold (\last_byte_gold), last_byte_gate (\last_byte_gate) -> last_byte
+Presumably equivalent wires: done_gold (\done_gold), done_gate (\done_gate) -> done
+Presumably equivalent wires: div_cnt_gold (\div_cnt_gold), div_cnt_gate (\div_cnt_gate) -> div_cnt
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: byte_cnt_gold (\byte_cnt_gold), byte_cnt_gate (\byte_cnt_gate) -> byte_cnt
+Presumably equivalent wires: busy_gold (\busy_gold), busy_gate (\busy_gate) -> busy
+Presumably equivalent wires: bit_cnt_gold (\bit_cnt_gold), bit_cnt_gate (\bit_cnt_gate) -> bit_cnt
+Presumably equivalent wires: addr_r_gold (\addr_r_gold), addr_r_gate (\addr_r_gate) -> addr_r
+Presumably equivalent wires: ack_err_gold (\ack_err_gold), ack_err_gate (\ack_err_gate) -> ack_err
+Changing input D of cell $procdff$623_gate ($sdff): { \sda_sync_gate [0] \sda_i_gate } -> { \sda_sync [0] \sda_i_gate }
+Changing input D of cell $procdff$618_gate ($sdff): { \scl_sync_gate [0] \scl_i_gate } -> { \scl_sync [0] \scl_i_gate }
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:104$ne$1_gate ($reduce_bool): \state_gate -> \state
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:106$eq$2_gate ($eq): \byte_cnt_gate -> \byte_cnt
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:129$logic_not$5_gate ($logic_not): \scl_oe_r_gate -> \scl_oe
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:129$logic_not$6_gate ($logic_not): \scl_sync_gate [1] -> \scl_sync [1]
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:132$eq$8_gate ($eq): \div_cnt_gate -> \div_cnt
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:132$logic_not$9_gate ($logic_not): \stretch_gate -> \stretch
+Changing input B of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:137$logic_or$14_gate ($logic_or): \qtick_gate -> \qtick
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:140$add$16_gate ($add): \div_cnt_gate -> \div_cnt
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:170$eq$19_gate ($logic_not): \state_gate -> \state
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:190$add$24_gate ($add): \phase_gate -> \phase
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:200$not$25_gate ($not): \shreg_gate [7] -> \shreg [7]
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:231$not$29_gate ($not): \shreg_gate [6] -> \shreg [6]
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:244$not$31_gate ($not): \sda_sync_gate [1] -> \sda_sync [1]
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:253$not$32_gate ($not): \reg_r_gate [7] -> \reg_r [7]
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:304$not$39_gate ($not): \wbuf_r_gate [7] -> \wbuf_r [7]
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:305$gt$40_gate ($gt): \byte_cnt_gate -> \byte_cnt
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:323$eq$41_gate ($logic_not): \bit_cnt_gate -> \bit_cnt
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:327$not$42_gate ($not): \last_byte_gate -> \last_byte
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:330$sub$43_gate ($sub): \bit_cnt_gate -> \bit_cnt
+Changing input A of cell $C:/Users/ADMIN/Downloads/TKVMS_LoiIP/lam_viec/02_verif/lint/i2c_master_mut_ack.v:348$sub$44_gate ($sub): \byte_cnt_gate -> \byte_cnt
+Changing input S of cell $procmux$102_gate ($mux): \qtick_gate -> \qtick
+Changing input S of cell $procmux$112_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$119_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input A of cell $procmux$121_gate ($pmux): \sda_oe_r_gate -> \sda_oe
+Changing input S of cell $procmux$124_gate ($mux): \last_byte_gate -> \last_byte
+Changing input A of cell $procmux$126_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input A of cell $procmux$130_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input A of cell $procmux$132_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input S of cell $procmux$136_gate ($mux): \last_byte_gate -> \last_byte
+Changing input S of cell $procmux$142_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$145_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$147_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input S of cell $procmux$151_gate ($mux): \rw_r_gate -> \rw_r
+Changing input S of cell $procmux$154_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$157_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$159_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input A of cell $procmux$165_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input A of cell $procmux$168_gate ($pmux): \sda_oe_r_gate -> \sda_oe
+Changing input A of cell $procmux$172_gate ($mux): \sda_oe_r_gate -> \sda_oe
+Changing input S of cell $procmux$172_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$182_gate ($pmux): \scl_oe_r_gate -> \scl_oe
+Changing input A of cell $procmux$205_gate ($pmux): \scl_oe_r_gate -> \scl_oe
+Changing input A of cell $procmux$210_gate ($mux): \scl_oe_r_gate -> \scl_oe
+Changing input A of cell $procmux$211_CMP0_gate ($logic_not): \phase_gate -> \phase
+Changing input A of cell $procmux$214_gate ($mux): \scl_oe_r_gate -> \scl_oe
+Changing input A of cell $procmux$215_CMP0_gate ($eq): \phase_gate -> \phase
+Changing input A of cell $procmux$217_gate ($mux): \scl_oe_r_gate -> \scl_oe
+Changing input S of cell $procmux$217_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$226_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input B of cell $procmux$229_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$229_gate ($mux): \last_byte_gate -> \last_byte
+Changing input S of cell $procmux$237_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input B of cell $procmux$240_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$240_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$242_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input A of cell $procmux$244_gate ($pmux): \wbuf_r_gate -> \wbuf_r
+Changing input B of cell $procmux$247_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$247_gate ($mux): \last_byte_gate -> \last_byte
+Changing input B of cell $procmux$249_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$249_gate ($mux): \rw_r_gate -> \rw_r
+Changing input B of cell $procmux$252_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$252_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input B of cell $procmux$255_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$255_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$257_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input A of cell $procmux$260_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input S of cell $procmux$260_gate ($mux): \qtick_gate -> \qtick
+Changing input B of cell $procmux$263_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input A of cell $procmux$265_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input B of cell $procmux$277_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$277_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$279_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input A of cell $procmux$281_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input A of cell $procmux$283_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$283_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$286_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input A of cell $procmux$291_gate ($mux): \reg_r_gate -> \reg_r
+Changing input A of cell $procmux$293_gate ($mux): \reg_r_gate -> \reg_r
+Changing input A of cell $procmux$296_gate ($mux): \rw_r_gate -> \rw_r
+Changing input A of cell $procmux$298_gate ($mux): \rw_r_gate -> \rw_r
+Changing input A of cell $procmux$301_gate ($mux): \addr_r_gate -> \addr_r
+Changing input A of cell $procmux$303_gate ($mux): \addr_r_gate -> \addr_r
+Changing input A of cell $procmux$310_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input A of cell $procmux$312_gate ($pmux): \byte_cnt_gate -> \byte_cnt
+Changing input B of cell $procmux$315_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input S of cell $procmux$315_gate ($mux): \last_byte_gate -> \last_byte
+Changing input B of cell $procmux$318_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input S of cell $procmux$318_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input B of cell $procmux$321_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input S of cell $procmux$321_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$323_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input A of cell $procmux$326_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input S of cell $procmux$326_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$329_gate ($mux): \byte_cnt_gate -> \byte_cnt
+Changing input A of cell $procmux$338_gate ($mux): \shreg_gate -> \shreg
+Changing input B of cell $procmux$338_gate ($mux): { \shreg_gate [6:0] \sda_sync_gate [1] } -> { \shreg [6:0] \sda_sync [1] }
+Changing input A of cell $procmux$340_gate ($pmux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$343_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input B of cell $procmux$343_gate ($mux): \shreg_gate -> \shreg
+Changing input S of cell $procmux$343_gate ($mux): \last_byte_gate -> \last_byte
+Changing input A of cell $procmux$347_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input B of cell $procmux$347_gate ($mux): { \addr_r_gate 1'1 } -> { \addr_r 1'1 }
+Changing input S of cell $procmux$347_gate ($mux): \rw_r_gate -> \rw_r
+Changing input S of cell $procmux$349_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input B of cell $procmux$352_gate ($mux): \shreg_gate -> \shreg
+Changing input S of cell $procmux$352_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$354_gate ($mux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$358_gate ($mux): \wbuf_r_gate -> \wbuf_r
+Changing input B of cell $procmux$358_gate ($mux): \shreg_gate -> \shreg
+Changing input S of cell $procmux$358_gate ($mux): \rw_r_gate -> \rw_r
+Changing input B of cell $procmux$361_gate ($mux): \reg_r_gate -> \reg_r
+Changing input S of cell $procmux$361_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input B of cell $procmux$364_gate ($mux): \shreg_gate -> \shreg
+Changing input S of cell $procmux$364_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$366_gate ($mux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$370_gate ($mux): { \shreg_gate [6:0] 1'0 } -> { \shreg [6:0] 1'0 }
+Changing input B of cell $procmux$370_gate ($mux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$372_gate ($mux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$375_gate ($mux): \shreg_gate -> \shreg
+Changing input S of cell $procmux$375_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$378_gate ($mux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$384_gate ($mux): \bit_cnt_gate -> \bit_cnt
+Changing input A of cell $procmux$386_gate ($pmux): \bit_cnt_gate -> \bit_cnt
+Changing input B of cell $procmux$401_gate ($mux): \bit_cnt_gate -> \bit_cnt
+Changing input A of cell $procmux$403_gate ($mux): \bit_cnt_gate -> \bit_cnt
+Changing input A of cell $procmux$409_gate ($mux): \bit_cnt_gate -> \bit_cnt
+Changing input S of cell $procmux$409_gate ($mux): \qtick_gate -> \qtick
+Changing input B of cell $procmux$412_gate ($mux): \bit_cnt_gate -> \bit_cnt
+Changing input A of cell $procmux$414_gate ($mux): \phase_gate -> \phase
+Changing input S of cell $procmux$414_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$420_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$423_CMP0_gate ($eq): \state_gate -> \state
+Changing input S of cell $procmux$425_gate ($mux): \last_byte_gate -> \last_byte
+Changing input A of cell $procmux$427_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$429_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$431_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$433_gate ($mux): \state_gate -> \state
+Changing input S of cell $procmux$437_gate ($mux): \last_byte_gate -> \last_byte
+Changing input S of cell $procmux$441_gate ($mux): \rw_r_gate -> \rw_r
+Changing input S of cell $procmux$443_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$446_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$448_gate ($mux): \state_gate -> \state
+Changing input S of cell $procmux$452_gate ($mux): \rw_r_gate -> \rw_r
+Changing input S of cell $procmux$455_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$458_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$460_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$464_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$466_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$468_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$468_CMP1_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$469_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$471_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$472_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$474_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$475_gate ($mux): \state_gate -> \state
+Changing input S of cell $procmux$475_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$478_gate ($mux): \state_gate -> \state
+Changing input A of cell $procmux$488_gate ($mux): \ack_err_gate -> \ack_err
+Changing input B of cell $procmux$488_gate ($mux): \sda_sync_gate [1] -> \sda_sync [1]
+Changing input A of cell $procmux$490_gate ($pmux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$491_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$494_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$495_CMP0_gate ($eq): \phase_gate -> \phase
+Changing input A of cell $procmux$496_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$497_gate ($mux): \ack_err_gate -> \ack_err
+Changing input S of cell $procmux$497_gate ($mux): \qtick_gate -> \qtick
+Changing input A of cell $procmux$500_gate ($mux): \ack_err_gate -> \ack_err
+Changing input A of cell $procmux$508_gate ($mux): \rdata_gate -> \rdata
+Changing input B of cell $procmux$508_gate ($mux): \shreg_gate -> \shreg
+Changing input A of cell $procmux$510_gate ($mux): \rdata_gate -> \rdata
+Changing input A of cell $procmux$511_CMP0_gate ($eq): \phase_gate -> \phase
+Changing input A of cell $procmux$512_gate ($mux): \rdata_gate -> \rdata
+Changing input A of cell $procmux$513_CMP0_gate ($eq): \state_gate -> \state
+Changing input A of cell $procmux$514_gate ($mux): \rdata_gate -> \rdata
+Changing input S of cell $procmux$514_gate ($mux): \qtick_gate -> \qtick
+Changing input B of cell $procmux$517_gate ($mux): \rdata_gate -> \rdata
+Changing input B of cell $procmux$519_gate ($mux): \div_cnt_gate -> \div_cnt
+Changing input S of cell $procmux$519_gate ($mux): \stretch_gate -> \stretch
+Changing input S of cell $procmux$52_gate ($mux): \last_byte_gate -> \last_byte
+Changing input S of cell $procmux$60_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$63_gate ($mux): \ack_err_gate -> \ack_err
+Changing input S of cell $procmux$70_gate ($mux): \last_byte_gate -> \last_byte
+Changing input S of cell $procmux$72_gate ($mux): \rw_r_gate -> \rw_r
+Changing input S of cell $procmux$75_gate ($mux): \reg_phase_gate -> \reg_phase
+Changing input S of cell $procmux$78_gate ($mux): \ack_err_gate -> \ack_err
+Changing input S of cell $procmux$83_gate ($mux): \qtick_gate -> \qtick
+Changing input D of cell $procdff$622_gold ($sdff): { \sda_sync_gold [0] \sda_i_gold } -> { \sda_sync [0] \sda_i_gold }
+Changing input D of cell $procdff$617_gold ($sdff): { \scl_sync_gold [0] \scl_i_gold } -> { \scl_sync [0] \scl_i_gold }
+Changing input A of cell $01_rtl_goc/i2c_master.v:101$ne$1_gold ($reduce_bool): \state_gold -> \state
+Changing input A of cell $01_rtl_goc/i2c_master.v:103$eq$2_gold ($eq): \byte_cnt_gold -> \byte_cnt
+Changing input A of cell $01_rtl_goc/i2c_master.v:126$logic_not$5_gold ($logic_not): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $01_rtl_goc/i2c_master.v:126$logic_not$6_gold ($logic_not): \scl_sync_gold [1] -> \scl_sync [1]
+Changing input A of cell $01_rtl_goc/i2c_master.v:129$eq$8_gold ($eq): \div_cnt_gold -> \div_cnt
+Changing input A of cell $01_rtl_goc/i2c_master.v:129$logic_not$9_gold ($logic_not): \stretch_gold -> \stretch
+Changing input B of cell $01_rtl_goc/i2c_master.v:134$logic_or$14_gold ($logic_or): \qtick_gold -> \qtick
+Changing input A of cell $01_rtl_goc/i2c_master.v:137$add$16_gold ($add): \div_cnt_gold -> \div_cnt
+Changing input A of cell $01_rtl_goc/i2c_master.v:167$eq$19_gold ($logic_not): \state_gold -> \state
+Changing input A of cell $01_rtl_goc/i2c_master.v:187$add$24_gold ($add): \phase_gold -> \phase
+Changing input A of cell $01_rtl_goc/i2c_master.v:197$not$25_gold ($not): \shreg_gold [7] -> \shreg [7]
+Changing input A of cell $01_rtl_goc/i2c_master.v:228$not$29_gold ($not): \shreg_gold [6] -> \shreg [6]
+Changing input A of cell $01_rtl_goc/i2c_master.v:250$not$31_gold ($not): \reg_r_gold [7] -> \reg_r [7]
+Changing input A of cell $01_rtl_goc/i2c_master.v:301$not$38_gold ($not): \wbuf_r_gold [7] -> \wbuf_r [7]
+Changing input A of cell $01_rtl_goc/i2c_master.v:302$gt$39_gold ($gt): \byte_cnt_gold -> \byte_cnt
+Changing input A of cell $01_rtl_goc/i2c_master.v:320$eq$40_gold ($logic_not): \bit_cnt_gold -> \bit_cnt
+Changing input A of cell $01_rtl_goc/i2c_master.v:324$not$41_gold ($not): \last_byte_gold -> \last_byte
+Changing input A of cell $01_rtl_goc/i2c_master.v:327$sub$42_gold ($sub): \bit_cnt_gold -> \bit_cnt
+Changing input A of cell $01_rtl_goc/i2c_master.v:345$sub$43_gold ($sub): \byte_cnt_gold -> \byte_cnt
+Changing input S of cell $procmux$101_gold ($mux): \qtick_gold -> \qtick
+Changing input S of cell $procmux$111_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$118_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$120_gold ($pmux): \sda_oe_r_gold -> \sda_oe
+Changing input S of cell $procmux$123_gold ($mux): \last_byte_gold -> \last_byte
+Changing input A of cell $procmux$125_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$129_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$131_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input S of cell $procmux$135_gold ($mux): \last_byte_gold -> \last_byte
+Changing input S of cell $procmux$141_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$144_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$146_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input S of cell $procmux$150_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$153_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$156_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$158_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$164_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$167_gold ($pmux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$171_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input S of cell $procmux$171_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$181_gold ($pmux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$204_gold ($pmux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$209_gold ($mux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$210_CMP0_gold ($logic_not): \phase_gold -> \phase
+Changing input A of cell $procmux$213_gold ($mux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$214_CMP0_gold ($eq): \phase_gold -> \phase
+Changing input A of cell $procmux$216_gold ($mux): \scl_oe_r_gold -> \scl_oe
+Changing input S of cell $procmux$216_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$225_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input B of cell $procmux$228_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$228_gold ($mux): \last_byte_gold -> \last_byte
+Changing input S of cell $procmux$236_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$239_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$239_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$241_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input A of cell $procmux$243_gold ($pmux): \wbuf_r_gold -> \wbuf_r
+Changing input B of cell $procmux$246_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$246_gold ($mux): \last_byte_gold -> \last_byte
+Changing input B of cell $procmux$248_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$248_gold ($mux): \rw_r_gold -> \rw_r
+Changing input B of cell $procmux$251_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$251_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$254_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$254_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$256_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input A of cell $procmux$259_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input S of cell $procmux$259_gold ($mux): \qtick_gold -> \qtick
+Changing input B of cell $procmux$262_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input A of cell $procmux$264_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input B of cell $procmux$276_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$276_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$278_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$280_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$282_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$282_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$285_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$290_gold ($mux): \reg_r_gold -> \reg_r
+Changing input A of cell $procmux$292_gold ($mux): \reg_r_gold -> \reg_r
+Changing input A of cell $procmux$295_gold ($mux): \rw_r_gold -> \rw_r
+Changing input A of cell $procmux$297_gold ($mux): \rw_r_gold -> \rw_r
+Changing input A of cell $procmux$300_gold ($mux): \addr_r_gold -> \addr_r
+Changing input A of cell $procmux$302_gold ($mux): \addr_r_gold -> \addr_r
+Changing input A of cell $procmux$309_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input A of cell $procmux$311_gold ($pmux): \byte_cnt_gold -> \byte_cnt
+Changing input B of cell $procmux$314_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input S of cell $procmux$314_gold ($mux): \last_byte_gold -> \last_byte
+Changing input B of cell $procmux$317_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input S of cell $procmux$317_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$320_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input S of cell $procmux$320_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$322_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input A of cell $procmux$325_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input S of cell $procmux$325_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$328_gold ($mux): \byte_cnt_gold -> \byte_cnt
+Changing input A of cell $procmux$337_gold ($mux): \shreg_gold -> \shreg
+Changing input B of cell $procmux$337_gold ($mux): { \shreg_gold [6:0] \sda_sync_gold [1] } -> { \shreg [6:0] \sda_sync [1] }
+Changing input A of cell $procmux$339_gold ($pmux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$342_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input B of cell $procmux$342_gold ($mux): \shreg_gold -> \shreg
+Changing input S of cell $procmux$342_gold ($mux): \last_byte_gold -> \last_byte
+Changing input A of cell $procmux$346_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input B of cell $procmux$346_gold ($mux): { \addr_r_gold 1'1 } -> { \addr_r 1'1 }
+Changing input S of cell $procmux$346_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$348_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$351_gold ($mux): \shreg_gold -> \shreg
+Changing input S of cell $procmux$351_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$353_gold ($mux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$357_gold ($mux): \wbuf_r_gold -> \wbuf_r
+Changing input B of cell $procmux$357_gold ($mux): \shreg_gold -> \shreg
+Changing input S of cell $procmux$357_gold ($mux): \rw_r_gold -> \rw_r
+Changing input B of cell $procmux$360_gold ($mux): \reg_r_gold -> \reg_r
+Changing input S of cell $procmux$360_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$363_gold ($mux): \shreg_gold -> \shreg
+Changing input S of cell $procmux$363_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$365_gold ($mux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$369_gold ($mux): { \shreg_gold [6:0] 1'0 } -> { \shreg [6:0] 1'0 }
+Changing input B of cell $procmux$369_gold ($mux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$371_gold ($mux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$374_gold ($mux): \shreg_gold -> \shreg
+Changing input S of cell $procmux$374_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$377_gold ($mux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$383_gold ($mux): \bit_cnt_gold -> \bit_cnt
+Changing input A of cell $procmux$385_gold ($pmux): \bit_cnt_gold -> \bit_cnt
+Changing input B of cell $procmux$400_gold ($mux): \bit_cnt_gold -> \bit_cnt
+Changing input A of cell $procmux$402_gold ($mux): \bit_cnt_gold -> \bit_cnt
+Changing input A of cell $procmux$408_gold ($mux): \bit_cnt_gold -> \bit_cnt
+Changing input S of cell $procmux$408_gold ($mux): \qtick_gold -> \qtick
+Changing input B of cell $procmux$411_gold ($mux): \bit_cnt_gold -> \bit_cnt
+Changing input A of cell $procmux$413_gold ($mux): \phase_gold -> \phase
+Changing input S of cell $procmux$413_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$419_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$422_CMP0_gold ($eq): \state_gold -> \state
+Changing input S of cell $procmux$424_gold ($mux): \last_byte_gold -> \last_byte
+Changing input A of cell $procmux$426_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$428_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$430_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$432_gold ($mux): \state_gold -> \state
+Changing input S of cell $procmux$436_gold ($mux): \last_byte_gold -> \last_byte
+Changing input S of cell $procmux$440_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$442_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$445_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$447_gold ($mux): \state_gold -> \state
+Changing input S of cell $procmux$451_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$454_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$457_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$459_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$463_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$465_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$467_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$467_CMP1_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$468_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$470_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$471_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$473_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$474_gold ($mux): \state_gold -> \state
+Changing input S of cell $procmux$474_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$477_gold ($mux): \state_gold -> \state
+Changing input A of cell $procmux$489_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$490_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$493_gold ($mux): \ack_err_gold -> \ack_err
+Changing input B of cell $procmux$493_gold ($mux): \sda_sync_gold [1] -> \sda_sync [1]
+Changing input A of cell $procmux$494_CMP0_gold ($eq): \phase_gold -> \phase
+Changing input A of cell $procmux$495_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$496_gold ($mux): \ack_err_gold -> \ack_err
+Changing input S of cell $procmux$496_gold ($mux): \qtick_gold -> \qtick
+Changing input A of cell $procmux$499_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$507_gold ($mux): \rdata_gold -> \rdata
+Changing input B of cell $procmux$507_gold ($mux): \shreg_gold -> \shreg
+Changing input A of cell $procmux$509_gold ($mux): \rdata_gold -> \rdata
+Changing input S of cell $procmux$51_gold ($mux): \last_byte_gold -> \last_byte
+Changing input A of cell $procmux$510_CMP0_gold ($eq): \phase_gold -> \phase
+Changing input A of cell $procmux$511_gold ($mux): \rdata_gold -> \rdata
+Changing input A of cell $procmux$512_CMP0_gold ($eq): \state_gold -> \state
+Changing input A of cell $procmux$513_gold ($mux): \rdata_gold -> \rdata
+Changing input S of cell $procmux$513_gold ($mux): \qtick_gold -> \qtick
+Changing input B of cell $procmux$516_gold ($mux): \rdata_gold -> \rdata
+Changing input B of cell $procmux$518_gold ($mux): \div_cnt_gold -> \div_cnt
+Changing input S of cell $procmux$518_gold ($mux): \stretch_gold -> \stretch
+Changing input S of cell $procmux$59_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$62_gold ($mux): \ack_err_gold -> \ack_err
+Changing input S of cell $procmux$69_gold ($mux): \last_byte_gold -> \last_byte
+Changing input S of cell $procmux$71_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$74_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$77_gold ($mux): \ack_err_gold -> \ack_err
+Changing input S of cell $procmux$82_gold ($mux): \qtick_gold -> \qtick
+
+8. Executing HIERARCHY pass (managing design hierarchy).
+
+8.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+8.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+9. Executing EQUIV_SIMPLE pass.
+Found 84 unproven $equiv cells (28 groups) in equiv:
+  Trying to prove $equiv for \wdata_taken:
+ezsat
+ezsat
+    success!
+ Grouping SAT models for \wbuf_r:
+  Trying to prove $equiv for \wbuf_r [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \wbuf_r [7]:
+ezsat
+    success!
+  Trying to prove $equiv for \stretch:
+ezsat
+    success!
+ Grouping SAT models for \state:
+  Trying to prove $equiv for \state [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \state [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \state [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \state [3]:
+ezsat
+    success!
+ Grouping SAT models for \shreg:
+  Trying to prove $equiv for \shreg [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \shreg [7]:
+ezsat
+    success!
+ Grouping SAT models for \sda_sync:
+  Trying to prove $equiv for \sda_sync [0]:
+ezsat
+    success!
+  Trying to prove $equiv for \sda_sync [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \sda_oe_r:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \sda_oe:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \sda_in:
+ezsat
+    success!
+ Grouping SAT models for \scl_sync:
+  Trying to prove $equiv for \scl_sync [0]:
+ezsat
+    success!
+  Trying to prove $equiv for \scl_sync [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \scl_oe_r:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \scl_oe:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \scl_in:
+ezsat
+    success!
+  Trying to prove $equiv for \rw_r:
+ezsat
+ezsat
+    success!
+ Grouping SAT models for \reg_r:
+  Trying to prove $equiv for \reg_r [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r [7]:
+ezsat
+    success!
+  Trying to prove $equiv for \reg_phase:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \rdata_valid:
+ezsat
+ezsat
+    success!
+ Grouping SAT models for \rdata:
+  Trying to prove $equiv for \rdata [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \rdata [7]:
+ezsat
+    success!
+  Trying to prove $equiv for \qtick:
+ezsat
+    success!
+ Grouping SAT models for \phase:
+  Trying to prove $equiv for \phase [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \phase [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \last_byte:
+ezsat
+    success!
+  Trying to prove $equiv for \done:
+ezsat
+ezsat
+    success!
+ Grouping SAT models for \div_cnt:
+  Trying to prove $equiv for \div_cnt [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \div_cnt [7]:
+ezsat
+    success!
+ Grouping SAT models for \byte_cnt:
+  Trying to prove $equiv for \byte_cnt [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \byte_cnt [7]:
+ezsat
+    success!
+  Trying to prove $equiv for \busy:
+ezsat
+    success!
+ Grouping SAT models for \bit_cnt:
+  Trying to prove $equiv for \bit_cnt [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \bit_cnt [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \bit_cnt [2]:
+ezsat
+    success!
+ Grouping SAT models for \addr_r:
+  Trying to prove $equiv for \addr_r [0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \addr_r [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \addr_r [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \addr_r [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \addr_r [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \addr_r [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \addr_r [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \ack_err:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+Proved 83 previously unproven $equiv cells.
+
+10. Executing EQUIV_INDUCT pass.
+Found 1 unproven $equiv cells in module equiv:
+  Proving existence of base case for step 1. (26388 clauses over 9983 variables)
+  Proving induction step 1. (55181 clauses over 20718 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (55182 clauses over 20718 variables)
+  Proving induction step 2. (83975 clauses over 31453 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (83976 clauses over 31453 variables)
+  Proving induction step 3. (112769 clauses over 42188 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (112770 clauses over 42188 variables)
+  Proving induction step 4. (141563 clauses over 52923 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 5. (141564 clauses over 52923 variables)
+  Proving induction step 5. (170357 clauses over 63658 variables)
+  Proof for induction step failed. Trying to prove individual $equiv from workset.
+  Trying to prove $equiv for \ack_err: failed.
+Proved 0 previously unproven $equiv cells.
+
+11. Executing EQUIV_STATUS pass.
+Found 84 $equiv cells in equiv:
+  Of those cells 83 are proven and 1 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:260:find_same_wires$759: \ack_err_gold \ack_err_gate
+Found a total of 1 unproven $equiv cells.
+ERROR: Found 1 unproven $equiv cells in 'equiv_status -assert'.

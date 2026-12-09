@@ -1,0 +1,30 @@
+{
+  "area_um2": 4105.1872,
+  "cells": 435,
+  "cell_types": 63,
+  "ff": 76,
+  "abc_delay_ps": {
+    "tt": 2147.37,
+    "ss": 6889.18,
+    "ff": 1306.3
+  },
+  "critical_path_ss_ps": 6889.18,
+  "critical_start": "\\byte_cnt [4]",
+  "from_input": false,
+  "leakage": {
+    "tt": {
+      "value": 1.7149921205999998,
+      "unit": "nW"
+    },
+    "ss": {
+      "value": 0.095917834,
+      "unit": "nW"
+    },
+    "ff": {
+      "value": 4871.992331,
+      "unit": "nW"
+    }
+  },
+  "netlist_clean": true,
+  "passed": true
+}

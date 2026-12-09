@@ -1,0 +1,16 @@
+VCD info: dumpfile reset_probe.vcd opened for output.
+[PASS] reset makes master idle and releases both drivers
+[PASS] SCL rises after reset
+[PASS] SDA is high when slave was sending one
+RESET_OBSERVATION addr=51 stuck_expected=0 scl=1 sda=1 master_state=0 slave_state=0
+[PASS] reset makes master idle and releases both drivers
+[PASS] SCL rises after reset
+[PASS] SDA remains low because independent slave is still sending zero
+[PASS] master reset alone does not clear slave-held SDA
+RESET_OBSERVATION addr=50 stuck_expected=1 scl=1 sda=0 master_state=0 slave_state=5
+[PASS] external nine-clock bus clear releases SDA in this slave model
+[PASS] normal read succeeds after external bus clear
+[PASS] existing 15 assertions report no violations in reset experiment
+RESET_PROBE_SUMMARY checks=10 errors=0 sva=0
+RESET_PROBE_PASSED
+tb/tb_i2c_reset.sv:47: $finish called at 586110000 (1ps)

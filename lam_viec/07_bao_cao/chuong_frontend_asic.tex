@@ -1,0 +1,342 @@
+% =============================================================================
+% Chuong moi: Hoan thien luong front-end ASIC
+% Chen SAU chuong "Tong hop va trien khai tren FPGA" (chuong 5), TRUOC chuong
+% "Loi mo rong APB3". Can goi: booktabs, tabularx, listings (xem HUONG_DAN_CHEN.md).
+% So lieu lay tu luot chay tu dong lam_viec/ket_qua/ngay6 (bash chay_tat_ca.sh).
+% =============================================================================
+\chapter{Hoàn thiện luồng front-end ASIC}
+\label{chap:frontend}
+
+Các chương trước đưa lõi A tới bitstream trên FPGA. Chương này bổ sung các bước
+còn thiếu so với một luồng front-end ASIC chuẩn (11 bước, từ đặc tả tới STA trước
+layout) và đưa lõi qua thư viện chuẩn mã nguồn mở SkyWater
+\texttt{sky130\_fd\_sc\_hd}. Toàn bộ luồng chạy bằng một lệnh,
+\texttt{bash chay\_tat\_ca.sh} (12 bước, khoảng 27 phút). Script kết thúc bằng
+một bước review tự động gồm 49 mục; lượt cuối đạt 49/49.
+Công cụ mã nguồn mở được dùng:
+\begin{itemize}
+  \item OSS CAD Suite: Yosys 0.71, Icarus Verilog 14, Verilator 5.055, eqy/sby;
+  \item GCC 16.2, để Verilator biên dịch;
+  \item Python 3.13.
+\end{itemize}
+
+\section{Đặc tả có mục tiêu PPA}
+\label{sec:fe-spec}
+
+Đặc tả được viết lại thành \texttt{00\_doc/spec.md}, gồm:
+\begin{itemize}
+  \item 10 chức năng F1--F10 và bảng cổng;
+  \item hợp đồng giao tiếp phía hệ thống;
+  \item thông số thời gian bus;
+  \item ràng buộc và tiêu chí đạt của kiểm chứng;
+  \item bảng truy vết yêu cầu $\rightarrow$ test, assertion và bin coverage.
+\end{itemize}
+Mục tiêu PPA nằm trong một nguồn duy nhất,
+\texttt{00\_doc/ppa\_targets.json}. Mọi script kiểm tra đọc từ file này, không
+có con số nào viết cứng trong script (bảng~\ref{tab:fe-ppa}).
+
+\begin{table}[htbp]
+\centering
+\caption{Mục tiêu PPA và kết quả đo (ASIC sky130\_fd\_sc\_hd)}
+\label{tab:fe-ppa}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X}
+\toprule
+Chỉ tiêu & Mục tiêu & Đo được \\
+\midrule
+Diện tích cell & $\le$ 5\,000\,µm² & 4\,029\,µm² sau tổng hợp; 4\,684,5\,µm² netlist scan sau repair \\
+Số flip-flop & = 76 (bằng RTL) & 76 \\
+Tần số clock & 100\,MHz ở tt, ff; 95\,MHz ở ss & đạt cả 3 corner (mục~\ref{sec:fe-sta}) \\
+Rò rỉ (tt, 25\,°C) & $\le$ 50\,nW & 2,0\,nW (netlist scan) \\
+Công suất động (tt, 100\,MHz) & $\le$ 0,5\,mW & 0,455\,mW (hoạt động đo bằng GLS) \\
+FPGA: LUT / FF lõi & $\le$ 150 / $\le$ 100 & 89 / 76 (Vivado), 139 / 76 (Yosys) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Lint và sửa RTL}
+\label{sec:fe-lint}
+
+Lõi được lint bằng Verilator \texttt{-Wall} và \texttt{check} của Yosys ở:
+\begin{itemize}
+  \item 4 cấu hình tham số;
+  \item lõi kèm file SVA;
+  \item 2 top Basys 3.
+\end{itemize}
+Chỉ có một cảnh báo trong lõi: \texttt{WIDTHEXPAND}. Phép so sánh
+\texttt{div\_cnt == QDIV - 1} so một bộ đếm \texttt{DIV\_W} bit với một số nguyên
+32 bit. Nhóm sửa bằng một hằng có đúng độ rộng
+(\texttt{QDIV\_LAST}); thay đổi là 3 dòng thêm và 1 dòng sửa, chỉ nằm trong bộ chia tần.
+Waiver của các top demo nằm trong \texttt{waiver.vlt}, không có
+\texttt{lint\_off} nào trong mã nguồn lõi.
+
+Sửa RTL cần chứng minh không đổi hành vi:
+\begin{itemize}
+  \item kiểm tương đương hình thức RTL gốc với RTL mới bằng Yosys
+  (\texttt{equiv\_make}/\texttt{equiv\_induct}) ở 3 cấu hình QDIV 250, 2 và 1; cả 3 được
+  chứng minh;
+  \item một bản cài lỗi bị phép kiểm bắt (đối chứng âm);
+  \item chạy lại toàn bộ hồi quy trên cả hai RTL: số phép kiểm của từng seed
+  (2\,067 / 2\,060 / 2\,054) và thời điểm \texttt{\$finish} khớp với bản nộp tới từng chu kỳ.
+\end{itemize}
+
+\section{Mô hình chuẩn và scoreboard}
+\label{sec:fe-ref}
+
+Testbench cũ tự kiểm từng test. Nhóm bổ sung mô hình chuẩn
+\texttt{i2c\_ref\_model.sv} viết bằng SystemVerilog. Mô hình chỉ quan sát cổng của
+lõi và dây SCL/SDA, không đọc tín hiệu bên trong, nên dùng lại được nguyên vẹn
+cho mô phỏng netlist (mục~\ref{sec:fe-gls}).
+\begin{itemize}
+  \item \textbf{Phía host:} mỗi lệnh \texttt{start} được chốt thành một giao dịch
+  có mã số (địa chỉ, R/W, thanh ghi, số byte). Mô hình tính chuỗi sự kiện I2C mong
+  đợi trên bus.
+  \item \textbf{Phía bus:} bộ giải mã START/Sr/STOP và byte/ACK so sánh với chuỗi
+  mong đợi. Mô hình kiểm thêm:
+  \begin{itemize}
+    \item số xung \texttt{wdata\_taken}, \texttt{rdata\_valid} và giá trị \texttt{rdata};
+    \item \texttt{ack\_err} tại \texttt{done};
+    \item việc dừng đúng chỗ khi gặp NACK;
+    \item giao dịch bị huỷ khi reset.
+  \end{itemize}
+\end{itemize}
+Ở seed 1, mô hình theo dõi 147 giao dịch với 7\,045 phép so sánh và 0 sai khác.
+
+Để đo chất lượng kiểm chứng, nhóm cài 8 lỗi (mutant) vào RTL
+(bảng~\ref{tab:fe-mut}). Mô hình chuẩn bắt \textbf{8/8}; 15 assertion chỉ bắt 4/8.
+Đây là bằng chứng cho thấy mô hình chuẩn bổ sung cho assertion chứ không trùng lặp.
+
+\begin{table}[htbp]
+\centering
+\caption{Mutation testing: số lần phát hiện của từng cơ chế}
+\label{tab:fe-mut}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X r r r}
+\toprule
+Lỗi cài vào & TB (check lỗi) & SVA & Mô hình chuẩn \\
+\midrule
+M1: master ACK cả byte đọc cuối & 129 & 35 & 227 \\
+M2: bỏ qua NACK byte dữ liệu ghi & 3 & 2 & 3 \\
+M3: không ghi nhận NACK byte địa chỉ & 2 & 0 & 8 \\
+M4: byte địa chỉ đầu mang R khi đọc thanh ghi & 327 & 0 & 16 \\
+M5: buffer lấy trước thừa 1 byte & 8 & 0 & 8 \\
+M6: thiếu \texttt{rdata\_valid} byte cuối & 18 & 0 & 35 \\
+M7: \texttt{nbytes} = 1 vẫn gửi 2 byte & 65 & 105\,915 & 216 \\
+M8: đọc thanh ghi nhưng bỏ repeated START & 323 & 0 & 426 \\
+\midrule
+RTL gốc (đối chứng) & 0 & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Coverage}
+\label{sec:fe-cov}
+
+\textbf{Functional coverage.} Module \texttt{i2c\_func\_cov.sv} định nghĩa 77 bin
+chia thành 10 nhóm:
+\begin{itemize}
+  \item trạng thái FSM;
+  \item các cung chuyển trạng thái hợp lệ;
+  \item số byte ghi và đọc (0, 1, 2, 3, 16, 255);
+  \item NACK ở từng vị trí;
+  \item clock stretching ở từng trạng thái;
+  \item reset ở từng trạng thái;
+  \item mẫu dữ liệu ghi và đọc.
+\end{itemize}
+Gộp từ 7 lượt chạy, kết quả đạt \textbf{77/77 bin (100\,\%)} và không có cung chuyển
+trạng thái bất hợp lệ. Các bin reset và clock stretching ở từng trạng thái được phủ
+bằng testbench bổ sung \texttt{tb\_i2c\_cov\_extra.sv}; testbench này cũng tự kiểm bằng
+mô hình chuẩn.
+
+\textbf{Code coverage} (Verilator, gộp 3 seed và testbench bổ sung, tính theo dòng
+nguồn chứ không theo instance): line 173/173, branch 192/192, expression 43/43,
+toggle 244/244, tức \textbf{100\,\%} cả bốn loại. Có \textbf{một} điểm được waiver:
+nhánh \texttt{default} của \texttt{case(state)}. Assertion A1
+(\texttt{state} $\le$ \texttt{S\_RESTART}) đã được chứng minh hình thức bằng
+k-induction, nên nhánh này không thể chạy. Nhánh được giữ làm logic phòng vệ khi
+có lỗi mềm (SEU).
+
+\section{Ràng buộc SDC}
+\label{sec:fe-sdc}
+
+\texttt{06\_asic/constraints/i2c\_master.sdc} (phụ lục~\ref{app:sdc}) ràng buộc đủ
+19 cổng chức năng và 4 cổng scan:
+\begin{itemize}
+  \item clock 10\,ns, uncertainty setup 0,25\,ns và hold 0,10\,ns, transition 0,15\,ns;
+  \item input/output delay tối đa 3\,ns (30\,\% chu kỳ) cho các cổng đồng bộ;
+  \item false path, mỗi cái kèm lý do: \texttt{scl\_i}/\texttt{sda\_i} đi qua bộ đồng bộ 2 FF;
+  \texttt{scl\_oe}/\texttt{sda\_oe} có thông số tính bằng µs;
+  \texttt{test\_mode} là tín hiệu tĩnh;
+  \item môi trường: driver \texttt{buf\_2}, tải 17,5\,fF, max transition 1,5\,ns,
+  max fanout 16.
+\end{itemize}
+Reset \texttt{rst\_n} là bất đồng bộ khi assert nhưng đồng bộ khi nhả, nên được
+kiểm recovery/removal. Đặc tả yêu cầu \texttt{rst\_n} đến từ bộ đồng bộ reset, nên
+SDC khai báo nó được lái bởi một FF \texttt{dfrtp\_1}; trễ clk$\rightarrow$Q tính
+theo từng corner. Cách này tránh một hằng số input delay không thể đúng cho cả 3
+corner. Phía FPGA, \texttt{basys3.xdc} được bổ sung clock uncertainty, DRIVE/SLEW
+cho chân I2C và chú thích cho từng false path.
+
+\section{Tổng hợp lên sky130}
+\label{sec:fe-syn}
+
+Yosys ánh xạ lõi lên \texttt{sky130\_fd\_sc\_hd}:
+\begin{itemize}
+  \item dùng liberty corner chậm \texttt{ss\_n40C\_1v40}, ABC với mục tiêu trễ 6,75\,ns;
+  \item cấm cell \texttt{lpflow}/\texttt{probe};
+  \item gắn tie-cell cho hằng số;
+  \item giữ tên thanh ghi để LEC và GLS đối chiếu được.
+\end{itemize}
+Netlist có 430 cell, 76 FF (68 \texttt{dfrtp}, 8 \texttt{dfstp} cho các FF reset về 1),
+diện tích \textbf{4\,029\,µm²} và rò rỉ 1,67\,nW ở tt. Sau tổng hợp, bước sửa
+timing (mục~\ref{sec:fe-sta}) thêm buffer fanout và đổi cỡ cell.
+
+\section{Kiểm chứng netlist: LEC và GLS}
+\label{sec:fe-gls}
+
+\textbf{LEC.} Mỗi cell sky130 được Yosys đọc với hàm logic lấy từ liberty. Sau đó
+\texttt{equiv\_make}/\texttt{equiv\_simple}/\texttt{equiv\_induct} chứng minh
+RTL tương đương netlist: \textbf{81/81} điểm so sánh được chứng minh, 0 điểm chưa
+chứng minh. Đối chứng âm: đổi một cell \texttt{a21oi\_1} thành \texttt{a21o\_1};
+LEC báo không tương đương. LEC được chạy cho cả netlist sau repair và netlist scan
+(scan tắt).
+
+\textbf{GLS.} Testbench T1--T21 chạy trực tiếp trên netlist, với mô hình chức năng
+của cell sky130 (zero-delay). Mô hình chuẩn và monitor thời gian UM10204 vẫn hoạt
+động. Ba lượt chạy đều đạt (seed 1 đầy đủ; seed 42 và 2026 phần lõi). Ở seed 1,
+netlist cho đúng 147 giao dịch và 7\,045 phép so sánh như RTL. Số phép kiểm là
+2\,066 so với 2\,067; phép kiểm thiếu là của file SVA, vốn không gắn được vào netlist.
+Ở vài giao dịch có clock stretching, netlist và RTL lệch nhau 1 chu kỳ clk. Lý do
+là SCL do slave thả trùng đúng cạnh clk, nên bộ đồng bộ 2 FF lấy giá trị cũ hay mới
+đều hợp lệ; tiêu chí GLS vì vậy là đúng chức năng, không đòi trùng từng chu kỳ.
+
+\section{DFT: scan chain và ATPG}
+\label{sec:fe-dft}
+
+\textbf{Chèn scan.}
+\begin{itemize}
+  \item 76 FF được thay bằng scan FF (\texttt{sdfrtp}/\texttt{sdfstp}), nối thành
+  một chuỗi \texttt{scan\_in} $\rightarrow$ \texttt{scan\_out}.
+  \item Thêm \texttt{scan\_en} và \texttt{test\_mode}. Khi \texttt{test\_mode} = 1,
+  reset bất đồng bộ bị khoá ở gốc cây reset
+  (\texttt{rst\_n\_dft = rst\_n | test\_mode}), để reset không phá dữ liệu đang shift.
+  \item LEC chứng minh netlist scan, ở chế độ chức năng (scan tắt), vẫn tương đương
+  RTL (81/81).
+\end{itemize}
+
+\textbf{ATPG stuck-at} (\texttt{06\_asic/dft/atpg.py}, tự viết):
+\begin{itemize}
+  \item mô phỏng lỗi song song theo bit với 4\,096 mẫu ngẫu nhiên phát hiện 2\,027
+  lỗi;
+  \item PODEM nhắm vào các lỗi còn lại và chứng minh 21 lỗi là dư thừa (không
+  thể kiểm);
+  \item cuối cùng nén còn 162 mẫu.
+\end{itemize}
+Kết quả là \textbf{fault coverage 99,28\,\%} và \textbf{test coverage 100\,\%}
+(2\,905/2\,926 lỗi). Vector được kiểm độc lập trên netlist scan bằng mô phỏng
+Icarus với mô hình cell sky130:
+\begin{itemize}
+  \item chain test 76/76;
+  \item 162 mẫu với 14\,818 phép so sánh, 0 sai;
+  \item đối chứng âm: netlist scan cài lỗi bị bộ vector phát hiện (47 sai).
+\end{itemize}
+
+\section{STA trước layout ở 3 corner}
+\label{sec:fe-sta}
+
+Máy của nhóm không có OpenSTA, nên STA được viết bằng Python
+(\texttt{06\_asic/sta/sta.py}):
+\begin{itemize}
+  \item tra bảng NLDM của liberty theo tải thật, nội suy song tuyến, theo hướng
+  unate của cung;
+  \item kiểm setup/hold, recovery/removal, cổng ra có output delay, false path;
+  \item kiểm DRV: max transition, max capacitance, max fanout.
+\end{itemize}
+Giả định: clock lý tưởng (trước CTS) và không có tải dây (trước layout).
+Mức tin cậy:
+\begin{itemize}
+  \item trễ cell khớp tra tay bảng liberty;
+  \item phần tổ hợp của đường găng khớp ABC (6,78 so với 6,89\,ns);
+  \item hai lỗi của chính STA đã được phát hiện và sửa trong quá trình làm.
+\end{itemize}
+STA này chưa được đối chiếu với công cụ công nghiệp.
+
+Lượt STA đầu tiên ở 100\,MHz cho thấy:
+\begin{itemize}
+  \item corner \texttt{ss\_n40C\_1v40} thiếu 0,42\,ns setup;
+  \item \texttt{rst\_n} có fanout 76, vượt giới hạn 16.
+\end{itemize}
+Ngân sách 1\,ns cho clk$\rightarrow$Q và setup đặt ở bước tổng hợp là quá lạc
+quan, vì riêng clk$\rightarrow$Q của \texttt{dfstp} ở ss đã là 2,3\,ns. Nhóm viết
+thêm \texttt{repair.py}, một bước sửa timing tham lam. Mỗi nước đi chỉ được giữ
+khi STA cả 3 corner tốt hơn:
+\begin{itemize}
+  \item chèn buffer fanout;
+  \item tăng cỡ cell;
+  \item đổi FF set thành inv + FF reset + inv, vì clk$\rightarrow$Q cạnh lên của
+  \texttt{dfstp} ở ss là 2,61\,ns so với khoảng 1,4\,ns của \texttt{dfrtp}.
+\end{itemize}
+
+Netlist scan vẫn thiếu 0,39\,ns ở 100\,MHz tại ss. Nguyên nhân là mux scan nằm
+trước D làm setup cạnh xuống tăng lên 2,12\,ns. Hai cách khác đã thử đều xấu hơn:
+\begin{itemize}
+  \item phân rã cổng 4 đầu vào: $-$0,51\,ns;
+  \item scan kiểu mux rời: $-$0,52\,ns.
+\end{itemize}
+Nhóm chọn \textbf{mục tiêu theo corner}: 100\,MHz ở tt và ff, 95\,MHz ở ss. Corner
+ss chạy ở 1,40\,V, dưới dải 1,8\,V\,$\pm$\,10\,\%. Ở 95\,MHz, SCL còn 95\,kHz;
+mọi thông số UM10204 là giới hạn tối thiểu nên vẫn đạt. Kết quả trên netlist scan
+(bản signoff) ở bảng~\ref{tab:fe-sta}.
+
+\begin{table}[htbp]
+\centering
+\caption{STA netlist scan sau repair (ns)}
+\label{tab:fe-sta}
+\begin{tabular}{l c r r r r c}
+\toprule
+Corner & Mục tiêu & Setup & Hold & Recovery & Removal & DRV \\
+\midrule
+tt\_025C\_1v80 & 100\,MHz & +5,260 & +0,147 & +9,103 & +0,387 & 0 \\
+ss\_n40C\_1v40 & 95\,MHz  & +0,023 & +0,437 & +7,859 & +1,345 & 0 \\
+ff\_100C\_1v95 & 100\,MHz & +5,743 & +0,100 & +9,323 & +0,246 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Công suất.} Với giả định 10\,\% net đổi trạng thái mỗi chu kỳ ($\alpha$ =
+0,1), công suất động ở tt là 0,580\,mW, vượt mục tiêu 0,5\,mW. Nhóm thay giả định
+này bằng hệ số hoạt động đo được:
+\begin{itemize}
+  \item một module sinh tự động (\texttt{gen\_act\_probe.py}) đếm số lần đổi trạng
+  thái của từng net trong 7,1 triệu chu kỳ GLS, tương tự SAIF;
+  \item hệ số hoạt động trung bình là 0,026;
+  \item công suất động ở tt là \textbf{0,455\,mW}, phần lớn là công suất nội của
+  chân clock 76 FF;
+  \item mô phỏng zero-delay đếm cả glitch nên con số hơi bi quan.
+\end{itemize}
+
+\section{Tổng kết luồng}
+\label{sec:fe-tong}
+
+Bảng~\ref{tab:fe-11} đối chiếu 11 bước front-end trước và sau đợt hoàn thiện.
+
+\begin{table}[htbp]
+\centering
+\caption{11 bước front-end: bản nộp và sau hoàn thiện}
+\label{tab:fe-11}
+\begin{tabularx}{\linewidth}{r >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\# & Bước & Bản nộp & Sau hoàn thiện \\
+\midrule
+1 & Đặc tả & Có, chưa có PPA & \texttt{spec.md} + \texttt{ppa\_targets.json}, truy vết yêu cầu \\
+2 & Kiến trúc / RTL & Có & Lint 0 cảnh báo, tương đương RTL gốc \\
+3 & Mô hình hành vi & Không & Mô hình chuẩn SV, bắt 8/8 mutant \\
+4 & Kiểm chứng mô phỏng & Có & Thêm scoreboard, testbench bổ sung \\
+5 & Lint, coverage & Không & Functional 77/77, code 100\,\% \\
+6 & Formal & Có (QDIV 1, 2) & Giữ nguyên, chạy lại trên RTL mới \\
+7 & SDC & Chỉ XDC & SDC đủ cổng, XDC bổ sung \\
+8 & Tổng hợp & FPGA & Thêm sky130, 4\,029\,µm² \\
+9 & DFT & Không & Full scan, FC 99,28\,\%, TC 100\,\% \\
+10 & LEC / GLS & Không & LEC 81/81, GLS 3 lượt đạt \\
+11 & STA nhiều corner & Chỉ Vivado 1 corner & 3 corner sky130, 0 vi phạm \\
+\bottomrule
+\end{tabularx}
+\end{table}

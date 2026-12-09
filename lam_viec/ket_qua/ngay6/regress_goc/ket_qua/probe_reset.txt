@@ -1,0 +1,1 @@
+PASS probe_reset : RESET_PROBE_PASSED (2s)

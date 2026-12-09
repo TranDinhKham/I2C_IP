@@ -1,0 +1,2 @@
+04_synth/src/basys3_top.v:85: Warning: Yosys has only limited support for tri-state logic at the moment.
+Warning: Replacing memory \rbuf with list of registers. See 04_synth/src/basys3_top_reg.v:124

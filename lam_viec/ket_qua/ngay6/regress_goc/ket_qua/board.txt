@@ -1,0 +1,1 @@
+PASS board : BOARD TEST PASSED (10 kiem tra) (1s)

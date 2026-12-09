@@ -1,0 +1,1 @@
+PASS control_timing_VD_DAT : monitor bat duoc loi cai vao (0s)

@@ -1,0 +1,17 @@
+
+================ TONG KET (1589s) ================
+DAT   1. Kiem tra cong cu (1s)
+DAT   2. Lint (Verilator -Wall + Yosys) (7s)
+DAT   3. Tuong duong RTL goc vs moi (5s)
+DAT   4. Tong hop Yosys Artix-7 (48s)
+DAT   5. Tong hop ASIC sky130 + PPA (20s)
+DAT   6. LEC RTL <-> netlist sky130 (15s)
+DAT   7. Regression + GLS + DFT (838s)
+DAT   8. STA 3 corner (chuc nang + scan) (204s)
+DAT   9. Mutation (mo hinh chuan bat loi) (293s)
+DAT   10. Functional coverage (0s)
+DAT   11. Code coverage (Verilator) (158s)
+DAT   12. Review tu dong (0s)
+REVIEW PASSED (49/49)
+Bao cao review: ket_qua/ngay6/BAO_CAO_REVIEW.md
+KET QUA CUOI: TAT CA DAT
