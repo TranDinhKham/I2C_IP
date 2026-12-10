@@ -1,0 +1,1969 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+185 (git sha1 0511be530, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+[TCL: yosys -import] Command name collision: found pre-existing command `cd' -> skip.
+[TCL: yosys -import] Command name collision: found pre-existing command `eval' -> skip.
+[TCL: yosys -import] Command name collision: found pre-existing command `exec' -> skip.
+[TCL: yosys -import] Command name collision: found pre-existing command `read' -> skip.
+[TCL: yosys -import] Command name collision: found pre-existing command `trace' -> skip.
+
+1. Executing Liberty frontend: D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\lib\sky130_fd_sc_hd__tt_025C_1v80.lib
+Imported 428 cell types from liberty file.
+
+2. Executing Verilog-2005 frontend: rtl/i2c_master.v
+Parsing Verilog input from `rtl/i2c_master.v' to AST representation.
+Storing AST representation for module `$abstract\i2c_master'.
+Successfully finished Verilog frontend.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+4. Executing AST frontend in derive mode using pre-parsed AST for module `\i2c_master'.
+Generating RTLIL representation for module `\i2c_master'.
+
+4.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+4.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removing unused module `$abstract\i2c_master'.
+Removed 1 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $rtl/i2c_master.v:143$proc$17 in module i2c_master.
+Marked 2 switch rules as full_case in process $rtl/i2c_master.v:131$proc$11 in module i2c_master.
+Marked 1 switch rules as full_case in process $rtl/i2c_master.v:109$proc$3 in module i2c_master.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+Found async reset \rst_n in `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+Found async reset \rst_n in `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+     1/1: $0\div_cnt[7:0]
+Creating decoders for process `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$527' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$532' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$537' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$542' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$547' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$552' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$557' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$562' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$567' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$572' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$577' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$582' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$587' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$592' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$597' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$602' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$607' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+  created $adff cell `$procdff$612' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+  created $adff cell `$procdff$617' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+  created $adff cell `$procdff$622' with positive edge clock and positive level reset.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+Removing empty process `i2c_master.$rtl/i2c_master.v:143$proc$17'.
+Found and cleaned up 2 empty switches in `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+Removing empty process `i2c_master.$rtl/i2c_master.v:131$proc$11'.
+Removing empty process `i2c_master.$rtl/i2c_master.v:109$proc$3'.
+Cleaned up 28 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~67 debug messages>
+
+6. Executing SYNTH pass.
+
+6.1. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+6.1.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+6.2. Executing PROC pass (convert processes to netlists).
+
+6.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+6.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+6.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+6.2.4. Executing PROC_INIT pass (extract init attributes).
+
+6.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+6.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+6.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+6.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+6.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+6.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+6.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+6.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.3. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+6.4. Executing FLATTEN pass (flatten design).
+
+6.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.6. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 28 unused cells and 175 unused wires.
+<suppressed ~29 debug messages>
+
+6.8. Executing OPT pass (performing simple optimizations).
+
+6.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 319 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 224 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 220 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~297 debug messages>
+Removed a total of 99 cells.
+
+6.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $procmux$273: \reg_phase -> 1'0
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+6.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+  Optimizing cells in module \i2c_master.
+Performed a total of 1 changes.
+
+6.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 219 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 205 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 202 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~51 debug messages>
+Removed a total of 17 cells.
+
+6.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 113 unused wires.
+<suppressed ~1 debug messages>
+
+6.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~202 debug messages>
+
+6.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+    New ctrl vector for $pmux cell $procmux$489: $auto$opt_reduce.cc:137:opt_pmux$624
+    New ctrl vector for $pmux cell $procmux$181: { $auto$opt_reduce.cc:137:opt_pmux$628 $auto$opt_reduce.cc:137:opt_pmux$626 $procmux$170_CMP }
+    New ctrl vector for $pmux cell $procmux$385: { $auto$opt_reduce.cc:137:opt_pmux$632 $auto$opt_reduce.cc:137:opt_pmux$630 }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$625: { $procmux$166_CMP $procmux$160_CMP $procmux$148_CMP $procmux$127_CMP $procmux$100_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$629: { $procmux$166_CMP $procmux$100_CMP }
+  Optimizing cells in module \i2c_master.
+Performed a total of 5 changes.
+
+6.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.8.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.8.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~180 debug messages>
+
+6.8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.8.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.8.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.8.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.8.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.8.23. Finished fast OPT passes. (There is nothing left to do.)
+
+6.9. Executing OPT pass (performing simple optimizations).
+
+6.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~180 debug messages>
+
+6.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$547 ($adff) from module i2c_master (D = $0\ack_err[0:0], Q = \ack_err).
+Adding EN signal on $procdff$587 ($adff) from module i2c_master (D = \reg_addr, Q = \reg_r).
+Adding EN signal on $procdff$602 ($adff) from module i2c_master (D = $0\scl_oe_r[0:0], Q = \scl_oe_r).
+Adding EN signal on $procdff$612 ($adff) from module i2c_master (D = $0\div_cnt[7:0], Q = \div_cnt).
+Adding EN signal on $procdff$582 ($adff) from module i2c_master (D = \rw, Q = \rw_r).
+Adding EN signal on $procdff$567 ($adff) from module i2c_master (D = $0\shreg[7:0], Q = \shreg).
+Adding EN signal on $procdff$557 ($adff) from module i2c_master (D = $0\phase[1:0], Q = \phase).
+Adding EN signal on $procdff$577 ($adff) from module i2c_master (D = \slave_addr, Q = \addr_r).
+Adding EN signal on $procdff$592 ($adff) from module i2c_master (D = $0\reg_phase[0:0], Q = \reg_phase).
+Adding EN signal on $procdff$562 ($adff) from module i2c_master (D = $procmux$385_Y, Q = \bit_cnt).
+Adding EN signal on $procdff$597 ($adff) from module i2c_master (D = $0\wbuf_r[7:0], Q = \wbuf_r).
+Adding EN signal on $procdff$532 ($adff) from module i2c_master (D = \shreg, Q = \rdata).
+Adding EN signal on $procdff$572 ($adff) from module i2c_master (D = $0\byte_cnt[7:0], Q = \byte_cnt).
+Adding EN signal on $procdff$552 ($adff) from module i2c_master (D = $0\state[3:0], Q = \state).
+Adding EN signal on $procdff$607 ($adff) from module i2c_master (D = $0\sda_oe_r[0:0], Q = \sda_oe_r).
+
+6.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 13 unused cells and 13 unused wires.
+<suppressed ~14 debug messages>
+
+6.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~19 debug messages>
+
+6.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~163 debug messages>
+
+6.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 281 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 248 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~99 debug messages>
+Removed a total of 33 cells.
+
+6.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 33 unused wires.
+<suppressed ~1 debug messages>
+
+6.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~163 debug messages>
+
+6.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 248 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.9.23. Finished fast OPT passes. (There is nothing left to do.)
+
+6.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$rtl/i2c_master.v:103$eq$2 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$rtl/i2c_master.v:187$add$24 ($add).
+Removed top 1 bits (of 4) from mux cell i2c_master.$rtl/i2c_master.v:225$ternary$28 ($mux).
+Removed top 3 bits (of 4) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$653 ($ne).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$655 ($ne).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$662 ($ne).
+Removed top 6 bits (of 8) from port B of cell i2c_master.$rtl/i2c_master.v:302$gt$39 ($gt).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$rtl/i2c_master.v:327$sub$42 ($sub).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$rtl/i2c_master.v:345$sub$43 ($sub).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$682 ($ne).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$703 ($ne).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$716 ($ne).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$720 ($ne).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$737 ($ne).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$778 ($ne).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$780 ($ne).
+Removed top 1 bits (of 3) from port B of cell i2c_master.$auto$simple.cc:214:make_patterns_logic$819 ($ne).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$428_CMP0 ($eq).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$451 ($mux).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$454 ($mux).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$467_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$467_CMP1 ($eq).
+Removed top 3 bits (of 4) from port B of cell i2c_master.$procmux$473_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$490_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$procmux$494_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$495_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$512_CMP0 ($eq).
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$454_Y.
+Removed top 1 bits (of 4) from wire i2c_master.$rtl/i2c_master.v:225$ternary$28_Y.
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$451_Y.
+
+6.11. Executing PEEPOPT pass (run peephole optimizers).
+
+6.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+6.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module i2c_master:
+  creating $macc model for $rtl/i2c_master.v:345$sub$43 ($sub).
+  creating $macc model for $rtl/i2c_master.v:327$sub$42 ($sub).
+  creating $macc model for $rtl/i2c_master.v:187$add$24 ($add).
+  creating $macc model for $rtl/i2c_master.v:137$add$16 ($add).
+  creating $alu model for $macc $rtl/i2c_master.v:137$add$16.
+  creating $alu model for $macc $rtl/i2c_master.v:187$add$24.
+  creating $alu model for $macc $rtl/i2c_master.v:327$sub$42.
+  creating $alu model for $macc $rtl/i2c_master.v:345$sub$43.
+  creating $alu model for $rtl/i2c_master.v:302$gt$39 ($gt): new $alu
+  creating $alu model for $rtl/i2c_master.v:103$eq$2 ($eq): merged with $rtl/i2c_master.v:345$sub$43.
+  creating $alu cell for $rtl/i2c_master.v:302$gt$39: $auto$alumacc.cc:578:replace_alu$826
+  creating $alu cell for $rtl/i2c_master.v:345$sub$43, $rtl/i2c_master.v:103$eq$2: $auto$alumacc.cc:578:replace_alu$837
+  creating $alu cell for $rtl/i2c_master.v:327$sub$42: $auto$alumacc.cc:578:replace_alu$842
+  creating $alu cell for $rtl/i2c_master.v:187$add$24: $auto$alumacc.cc:578:replace_alu$845
+  creating $alu cell for $rtl/i2c_master.v:137$add$16: $auto$alumacc.cc:578:replace_alu$848
+  created 5 $alu and 0 $macc cells.
+
+6.14. Executing SHARE pass (SAT-based resource sharing).
+
+6.15. Executing OPT pass (performing simple optimizations).
+
+6.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~2 debug messages>
+
+6.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 252 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~163 debug messages>
+
+6.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 252 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+6.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~163 debug messages>
+
+6.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 252 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.15.16. Finished fast OPT passes. (There is nothing left to do.)
+
+6.16. Executing MEMORY pass.
+
+6.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+6.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+6.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+6.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+6.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+6.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+6.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+6.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+6.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.18. Executing OPT pass (performing simple optimizations).
+
+6.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~92 debug messages>
+
+6.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 184 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 182 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+6.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:337:slice$755 ($adffe) from module i2c_master (D = $0\byte_cnt[7:0], Q = \byte_cnt).
+
+6.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 72 unused wires.
+<suppressed ~1 debug messages>
+
+6.18.5. Rerunning OPT passes. (Removed registers in this run.)
+
+6.18.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~2 debug messages>
+
+6.18.7. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 183 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.18.8. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.18.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+6.18.10. Finished fast OPT passes.
+
+6.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+6.20. Executing OPT pass (performing simple optimizations).
+
+6.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 183 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~76 debug messages>
+
+6.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+    New input vector for $reduce_and cell $auto$simple.cc:231:make_patterns_logic$857: { $auto$simple.cc:213:make_patterns_logic$768 $auto$simple.cc:213:make_patterns_logic$764 $auto$simple.cc:213:make_patterns_logic$760 $auto$simple.cc:213:make_patterns_logic$683 $auto$simple.cc:213:make_patterns_logic$669 $auto$simple.cc:213:make_patterns_logic$854 $auto$simple.cc:213:make_patterns_logic$636 $auto$simple.cc:213:make_patterns_logic$634 }
+    Consolidated identical input bits for $mux cell $procmux$451:
+      Old ports: A=2'00, B=2'10, Y=$auto$wreduce.cc:514:run$824 [1:0]
+      New ports: A=1'0, B=1'1, Y=$auto$wreduce.cc:514:run$824 [1]
+      New connections: $auto$wreduce.cc:514:run$824 [0] = 1'0
+    Consolidated identical input bits for $mux cell $procmux$440:
+      Old ports: A=4'0100, B=4'1001, Y=$procmux$440_Y
+      New ports: A=2'10, B=2'01, Y={ $procmux$440_Y [2] $procmux$440_Y [0] }
+      New connections: { $procmux$440_Y [3] $procmux$440_Y [1] } = { $procmux$440_Y [0] 1'0 }
+    Consolidated identical input bits for $mux cell $procmux$436:
+      Old ports: A=4'0100, B=4'1000, Y=$procmux$436_Y
+      New ports: A=2'01, B=2'10, Y=$procmux$436_Y [3:2]
+      New connections: $procmux$436_Y [1:0] = 2'00
+    Consolidated identical input bits for $mux cell $procmux$424:
+      Old ports: A=4'0110, B=4'1000, Y=$procmux$424_Y
+      New ports: A=2'01, B=2'10, Y={ $procmux$424_Y [3] $procmux$424_Y [1] }
+      New connections: { $procmux$424_Y [2] $procmux$424_Y [0] } = { $procmux$424_Y [1] 1'0 }
+    New ctrl vector for $pmux cell $procmux$421: { $procmux$127_CMP $procmux$100_CMP $procmux$148_CMP $procmux$160_CMP $procmux$166_CTRL $procmux$211_CMP $procmux$170_CMP }
+    Consolidated identical input bits for $mux cell $rtl/i2c_master.v:225$ternary$28:
+      Old ports: A=3'101, B=3'011, Y=$auto$wreduce.cc:514:run$823 [2:0]
+      New ports: A=2'10, B=2'01, Y=$auto$wreduce.cc:514:run$823 [2:1]
+      New connections: $auto$wreduce.cc:514:run$823 [0] = 1'1
+  Optimizing cells in module \i2c_master.
+    Consolidated identical input bits for $mux cell $procmux$454:
+      Old ports: A=$auto$wreduce.cc:514:run$824 [1:0], B=2'00, Y=$auto$wreduce.cc:514:run$822 [1:0]
+      New ports: A=$auto$wreduce.cc:514:run$824 [1], B=1'0, Y=$auto$wreduce.cc:514:run$822 [1]
+      New connections: $auto$wreduce.cc:514:run$822 [0] = 1'0
+    Consolidated identical input bits for $mux cell $procmux$442:
+      Old ports: A=$procmux$436_Y, B=$procmux$440_Y, Y=$procmux$442_Y
+      New ports: A={ $procmux$436_Y [3:2] 1'0 }, B={ $procmux$440_Y [0] $procmux$440_Y [2] $procmux$440_Y [0] }, Y={ $procmux$442_Y [3:2] $procmux$442_Y [0] }
+      New connections: $procmux$442_Y [1] = 1'0
+  Optimizing cells in module \i2c_master.
+    Consolidated identical input bits for $mux cell $procmux$457:
+      Old ports: A={ 2'01 $auto$wreduce.cc:514:run$822 [1:0] }, B=4'1000, Y=$procmux$457_Y
+      New ports: A={ 2'01 $auto$wreduce.cc:514:run$822 [1] }, B=3'100, Y=$procmux$457_Y [3:1]
+      New connections: $procmux$457_Y [0] = 1'0
+    Consolidated identical input bits for $mux cell $procmux$445:
+      Old ports: A=$procmux$442_Y, B=4'1000, Y=$procmux$445_Y
+      New ports: A={ $procmux$442_Y [3:2] $procmux$442_Y [0] }, B=3'100, Y={ $procmux$445_Y [3:2] $procmux$445_Y [0] }
+      New connections: $procmux$445_Y [1] = 1'0
+  Optimizing cells in module \i2c_master.
+Performed a total of 11 changes.
+
+6.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 183 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 182 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+6.20.6. Executing OPT_SHARE pass.
+    Found cells that share an operand and can be merged by moving the $pmux $procmux$120 in front of them:
+        $procmux$144
+        $procmux$156
+
+    Found cells that share an operand and can be merged by moving the $pmux $procmux$66 in front of them:
+        $procmux$64
+        $procmux$79
+
+6.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 1 unused cells and 6 unused wires.
+<suppressed ~2 debug messages>
+
+6.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~3 debug messages>
+
+6.20.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~77 debug messages>
+
+6.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+    New ctrl vector for $pmux cell $procmux$120: { $procmux$110_CMP $procmux$127_CMP $procmux$100_CMP $auto$opt_reduce.cc:137:opt_pmux$865 $procmux$166_CTRL }
+    New ctrl vector for $pmux cell $procmux$66: $auto$opt_reduce.cc:137:opt_pmux$867
+  Optimizing cells in module \i2c_master.
+Performed a total of 2 changes.
+
+6.20.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 182 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 180 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+6.20.14. Executing OPT_SHARE pass.
+
+6.20.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+6.20.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~1 debug messages>
+
+6.20.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.20.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~75 debug messages>
+
+6.20.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+6.20.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 180 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+6.20.22. Executing OPT_SHARE pass.
+
+6.20.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.20.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+6.20.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+6.20.26. Finished fast OPT passes. (There is nothing left to do.)
+
+6.21. Executing TECHMAP pass (map to technology primitives).
+
+6.21.1. Executing Verilog-2005 frontend: D:\I2C_IP\tools\oss-cad-suite\bin\../share/yosys/techmap.v
+Parsing Verilog input from `D:\I2C_IP\tools\oss-cad-suite\bin\../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+6.21.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $mux.
+Using template $paramod$10ed987432f06055e5279101f9ec60a49861b43c\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $or.
+Using template $paramod$403a3c2fa431a154c52a6a5429d7a6260b5d144f\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $pmux.
+Using template $paramod$b8c0a997bce700f23568a5ada79cc6781d1f5ca0\_90_alu for cells of type $alu.
+Using template $paramod$175e67c02b86e96b1288b9dc100122520d7240d8\_90_alu for cells of type $alu.
+Using template $paramod$c3cd1564c35d873179656addd6052d7ea8b6d991\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $adff.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000111 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000111 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~888 debug messages>
+
+6.22. Executing OPT pass (performing simple optimizations).
+
+6.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~482 debug messages>
+
+6.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 748 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 663 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 646 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 645 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~309 debug messages>
+Removed a total of 103 cells.
+
+6.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 25 unused cells and 478 unused wires.
+<suppressed ~26 debug messages>
+
+6.22.5. Finished fast OPT passes.
+
+6.23. Executing ABC pass (technology mapping using ABC).
+
+6.23.1. Summary of detected clock domains:
+  23 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$642, arst=!\rst_n, srst={ }
+  30 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$658, arst=!\rst_n, srst={ }
+  49 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$710, arst=!\rst_n, srst={ }
+  37 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$820, arst=!\rst_n, srst={ }
+  42 cells in clk=\clk, en=$auto$simple.cc:213:make_patterns_logic$661, arst=!\rst_n, srst={ }
+  91 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$856, arst=!\rst_n, srst={ }
+  94 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$691, arst=!\rst_n, srst={ }
+  18 cells in clk=\clk, en=$auto$simple.cc:213:make_patterns_logic$636, arst=!\rst_n, srst={ }
+  41 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$645, arst=!\rst_n, srst={ }
+  35 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$723, arst=!\rst_n, srst={ }
+  23 cells in clk=\clk, en={ }, arst=!\rst_n, srst={ }
+  52 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$748, arst=!\rst_n, srst={ }
+  14 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$753, arst=!\rst_n, srst={ }
+  71 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$797, arst=!\rst_n, srst={ }
+
+6.23.2. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$642, asynchronously reset by !\rst_n
+
+6.23.3. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$658, asynchronously reset by !\rst_n
+
+6.23.4. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$710, asynchronously reset by !\rst_n
+
+6.23.5. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$820, asynchronously reset by !\rst_n
+
+6.23.6. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:213:make_patterns_logic$661, asynchronously reset by !\rst_n
+
+6.23.7. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$856, asynchronously reset by !\rst_n
+
+6.23.8. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$691, asynchronously reset by !\rst_n
+
+6.23.9. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:213:make_patterns_logic$636, asynchronously reset by !\rst_n
+
+6.23.10. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$645, asynchronously reset by !\rst_n
+
+6.23.11. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$723, asynchronously reset by !\rst_n
+
+6.23.12. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, asynchronously reset by !\rst_n
+
+6.23.13. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$748, asynchronously reset by !\rst_n
+
+6.23.14. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$753, asynchronously reset by !\rst_n
+
+6.23.15. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$797, asynchronously reset by !\rst_n
+
+6.23.15.1. Executed ABC.
+Extracted 22 gates and 45 wires to a netlist network with 21 inputs and 17 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        4
+ABC RESULTS:            ANDNOT cells:        6
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:               NOT cells:        3
+ABC RESULTS:                OR cells:        6
+ABC RESULTS:        internal signals:        7
+ABC RESULTS:           input signals:       21
+ABC RESULTS:          output signals:       17
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 29 gates and 44 wires to a netlist network with 14 inputs and 7 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        5
+ABC RESULTS:              NAND cells:        4
+ABC RESULTS:               NOR cells:        2
+ABC RESULTS:               NOT cells:        3
+ABC RESULTS:                OR cells:        5
+ABC RESULTS:             ORNOT cells:        1
+ABC RESULTS:        internal signals:       23
+ABC RESULTS:           input signals:       14
+ABC RESULTS:          output signals:        7
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 48 gates and 105 wires to a netlist network with 56 inputs and 40 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        5
+ABC RESULTS:            ANDNOT cells:        4
+ABC RESULTS:               MUX cells:       25
+ABC RESULTS:              NAND cells:        5
+ABC RESULTS:               NOR cells:        2
+ABC RESULTS:               NOT cells:        4
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:             ORNOT cells:        3
+ABC RESULTS:        internal signals:        9
+ABC RESULTS:           input signals:       56
+ABC RESULTS:          output signals:       40
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 36 gates and 66 wires to a netlist network with 28 inputs and 7 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       14
+ABC RESULTS:            ANDNOT cells:        4
+ABC RESULTS:              NAND cells:        7
+ABC RESULTS:               NOR cells:        3
+ABC RESULTS:               NOT cells:        3
+ABC RESULTS:                OR cells:        6
+ABC RESULTS:        internal signals:       31
+ABC RESULTS:           input signals:       28
+ABC RESULTS:          output signals:        7
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 34 gates and 46 wires to a netlist network with 11 inputs and 16 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        6
+ABC RESULTS:            ANDNOT cells:        9
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:               NOR cells:       11
+ABC RESULTS:               NOT cells:        4
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:              XNOR cells:        1
+ABC RESULTS:        internal signals:       19
+ABC RESULTS:           input signals:       11
+ABC RESULTS:          output signals:       16
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 83 gates and 115 wires to a netlist network with 30 inputs and 22 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       10
+ABC RESULTS:            ANDNOT cells:        6
+ABC RESULTS:               MUX cells:        8
+ABC RESULTS:              NAND cells:        5
+ABC RESULTS:               NOR cells:        7
+ABC RESULTS:               NOT cells:        7
+ABC RESULTS:                OR cells:        9
+ABC RESULTS:              XNOR cells:        6
+ABC RESULTS:        internal signals:       63
+ABC RESULTS:           input signals:       30
+ABC RESULTS:          output signals:       22
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 86 gates and 141 wires to a netlist network with 54 inputs and 21 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       32
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:              NAND cells:       32
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:               NOT cells:        4
+ABC RESULTS:                OR cells:       20
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:        internal signals:       66
+ABC RESULTS:           input signals:       54
+ABC RESULTS:          output signals:       21
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 16 gates and 28 wires to a netlist network with 11 inputs and 9 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:            ANDNOT cells:        3
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:               NOR cells:        2
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:        internal signals:        8
+ABC RESULTS:           input signals:       11
+ABC RESULTS:          output signals:        9
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 25 gates and 58 wires to a netlist network with 31 inputs and 25 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        2
+ABC RESULTS:            ANDNOT cells:        3
+ABC RESULTS:               MUX cells:       17
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:       31
+ABC RESULTS:          output signals:       25
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 32 gates and 48 wires to a netlist network with 15 inputs and 8 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        4
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:              NAND cells:        6
+ABC RESULTS:               NOR cells:        4
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        3
+ABC RESULTS:               XOR cells:        1
+ABC RESULTS:        internal signals:       25
+ABC RESULTS:           input signals:       15
+ABC RESULTS:          output signals:        8
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 16 gates and 32 wires to a netlist network with 15 inputs and 7 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        7
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:              NAND cells:        3
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:       10
+ABC RESULTS:           input signals:       15
+ABC RESULTS:          output signals:        7
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 44 gates and 97 wires to a netlist network with 53 inputs and 23 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       13
+ABC RESULTS:               MUX cells:       24
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        6
+ABC RESULTS:        internal signals:       21
+ABC RESULTS:           input signals:       53
+ABC RESULTS:          output signals:       23
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 6 gates and 11 wires to a netlist network with 5 inputs and 4 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:        5
+ABC RESULTS:          output signals:        4
+Removing temp directory.
+
+6.23.15.1. Executed ABC.
+Extracted 67 gates and 101 wires to a netlist network with 32 inputs and 20 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+6.23.15.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       18
+ABC RESULTS:            ANDNOT cells:        6
+ABC RESULTS:              NAND cells:       12
+ABC RESULTS:               NOR cells:        6
+ABC RESULTS:               NOT cells:        4
+ABC RESULTS:                OR cells:       10
+ABC RESULTS:             ORNOT cells:        3
+ABC RESULTS:        internal signals:       49
+ABC RESULTS:           input signals:       32
+ABC RESULTS:          output signals:       20
+Removing temp directory.
+Removing global temp directory.
+
+6.24. Executing OPT pass (performing simple optimizations).
+
+6.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~1 debug messages>
+
+6.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 573 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 569 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~12 debug messages>
+Removed a total of 4 cells.
+
+6.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 762 unused wires.
+<suppressed ~2 debug messages>
+
+6.24.5. Finished fast OPT passes.
+
+6.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `i2c_master'. Setting top module to i2c_master.
+
+6.25.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+6.25.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+6.26. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      491 wires
+      619 wire bits
+       38 public wires
+      121 public wire bits
+       19 ports
+       53 port bits
+      569 cells
+       43   $_ANDNOT_
+      122   $_AND_
+       65   $_DFFE_PN0P_
+        4   $_DFFE_PN1P_
+        3   $_DFF_PN0_
+        4   $_DFF_PN1_
+       78   $_MUX_
+       76   $_NAND_
+       40   $_NOR_
+       42   $_NOT_
+       13   $_ORNOT_
+       71   $_OR_
+        7   $_XNOR_
+        1   $_XOR_
+
+6.27. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+7. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      491 wires
+      619 wire bits
+       38 public wires
+      121 public wire bits
+       19 ports
+       53 port bits
+      569 cells
+       43   $_ANDNOT_
+      122   $_AND_
+       65   $_DFFE_PN0P_
+        4   $_DFFE_PN1P_
+        3   $_DFF_PN0_
+        4   $_DFF_PN1_
+       78   $_MUX_
+       76   $_NAND_
+       40   $_NOR_
+       42   $_NOT_
+       13   $_ORNOT_
+       71   $_OR_
+        7   $_XNOR_
+        1   $_XOR_
+
+8. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from liberty file).
+  cell sky130_fd_sc_hd__dfxtp_1 (noninv, pins=3, area=20.02) is a direct match for cell type $_DFF_P_.
+  cell sky130_fd_sc_hd__dfrtn_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_NN0_.
+  cell sky130_fd_sc_hd__dfrtp_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_PN0_.
+  cell sky130_fd_sc_hd__dfstp_1 (noninv, pins=4, area=26.28) is a direct match for cell type $_DFF_PN1_.
+  cell sky130_fd_sc_hd__edfxtp_1 (noninv, pins=4, area=30.03) is a direct match for cell type $_DFFE_PP_.
+  cell sky130_fd_sc_hd__dfbbn_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_NNN_.
+  cell sky130_fd_sc_hd__dfbbp_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_PNN_.
+  cell sky130_fd_sc_hd__dlxtn_1 (noninv, pins=3, area=15.01) is a direct match for cell type $_DLATCH_N_.
+  cell sky130_fd_sc_hd__dlxtp_1 (noninv, pins=3, area=15.01) is a direct match for cell type $_DLATCH_P_.
+  cell sky130_fd_sc_hd__dlrtn_1 (noninv, pins=4, area=17.52) is a direct match for cell type $_DLATCH_NN0_.
+  cell sky130_fd_sc_hd__dlrtp_1 (noninv, pins=4, area=16.27) is a direct match for cell type $_DLATCH_PN0_.
+  final dff/dlatch cell mappings:
+    unmapped dff/dlatch cell: $_DFF_N_
+    \sky130_fd_sc_hd__dfxtp_1 _DFF_P_ (.CLK( C), .D( D), .Q( Q));
+    \sky130_fd_sc_hd__dfrtn_1 _DFF_NN0_ (.CLK_N( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DFF_NN1_
+    unmapped dff/dlatch cell: $_DFF_NP0_
+    unmapped dff/dlatch cell: $_DFF_NP1_
+    \sky130_fd_sc_hd__dfrtp_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    \sky130_fd_sc_hd__dfstp_1 _DFF_PN1_ (.CLK( C), .D( D), .Q( Q), .SET_B( R));
+    unmapped dff/dlatch cell: $_DFF_PP0_
+    unmapped dff/dlatch cell: $_DFF_PP1_
+    unmapped dff/dlatch cell: $_DFFE_NN_
+    unmapped dff/dlatch cell: $_DFFE_NP_
+    unmapped dff/dlatch cell: $_DFFE_PN_
+    \sky130_fd_sc_hd__edfxtp_1 _DFFE_PP_ (.CLK( C), .D( D), .DE( E), .Q( Q));
+    \sky130_fd_sc_hd__dfbbn_1 _DFFSR_NNN_ (.CLK_N( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff/dlatch cell: $_DFFSR_NNP_
+    unmapped dff/dlatch cell: $_DFFSR_NPN_
+    unmapped dff/dlatch cell: $_DFFSR_NPP_
+    \sky130_fd_sc_hd__dfbbp_1 _DFFSR_PNN_ (.CLK( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff/dlatch cell: $_DFFSR_PNP_
+    unmapped dff/dlatch cell: $_DFFSR_PPN_
+    unmapped dff/dlatch cell: $_DFFSR_PPP_
+    \sky130_fd_sc_hd__dlxtn_1 _DLATCH_N_ (.D( D), .GATE_N( E), .Q( Q));
+    \sky130_fd_sc_hd__dlxtp_1 _DLATCH_P_ (.D( D), .GATE( E), .Q( Q));
+    \sky130_fd_sc_hd__dlrtn_1 _DLATCH_NN0_ (.D( D), .GATE_N( E), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DLATCH_NN1_
+    unmapped dff/dlatch cell: $_DLATCH_NP0_
+    unmapped dff/dlatch cell: $_DLATCH_NP1_
+    \sky130_fd_sc_hd__dlrtp_1 _DLATCH_PN0_ (.D( D), .GATE( E), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DLATCH_PN1_
+    unmapped dff/dlatch cell: $_DLATCH_PP0_
+    unmapped dff/dlatch cell: $_DLATCH_PP1_
+    unmapped dff/dlatch cell: $_DLATCHSR_NNN_
+    unmapped dff/dlatch cell: $_DLATCHSR_NNP_
+    unmapped dff/dlatch cell: $_DLATCHSR_NPN_
+    unmapped dff/dlatch cell: $_DLATCHSR_NPP_
+    unmapped dff/dlatch cell: $_DLATCHSR_PNN_
+    unmapped dff/dlatch cell: $_DLATCHSR_PNP_
+    unmapped dff/dlatch cell: $_DLATCHSR_PPN_
+    unmapped dff/dlatch cell: $_DLATCHSR_PPP_
+
+8.1. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by the target).
+<suppressed ~24 debug messages>
+Mapping DFF/DLATCH cells in module `\i2c_master':
+  mapped 68 $_DFF_PN0_ cells to \sky130_fd_sc_hd__dfrtp_1 cells.
+  mapped 8 $_DFF_PN1_ cells to \sky130_fd_sc_hd__dfstp_1 cells.
+
+9. Executing OPT pass (performing simple optimizations).
+
+9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 638 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 638 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+9.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+9.9. Finished fast OPT passes. (There is nothing left to do.)
+
+10. Executing ABC pass (technology mapping using ABC).
+
+10.1. Summary of detected clock domains:
+  638 cells in clk={ }, en={ }, arst={ }, srst={ }
+
+10.2. Extracting gate netlist of module `\i2c_master' to `<abc-temp-dir>/input.blif'..
+Warning: ABC: merged SCL conversion failed, falling back to liberty format
+ABC: conversion output:
+'D:\I2C_IP\tools\oss-cad-suite\bin\yosys-abc" -c "read_lib' is not recognized as an internal or external command,
+
+operable program or batch file.
+
+Warning: ABC: Merged scl conversion failed, using liberty format
+No matching clock domain found. Not extracting any FF cells.
+
+10.2.1. Executed ABC.
+Extracted 562 gates and 667 wires to a netlist network with 105 inputs and 73 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -X *lpflow* -X *probe* -X *decap* -X *fill* -X *tap* -X *dlygate* -X *dlymetal* -X *clkdlybuf* -X *clkbuf* -X *clkinv* -w D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\lib\sky130_fd_sc_hd__tt_025C_1v80.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.06 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkbuf_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkbuf_16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkbuf_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkbuf_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkbuf_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s15_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s15_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s18_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s18_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s25_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s25_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s50_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkdlybuf4s50_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinv_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinv_16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinv_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinv_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinv_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinvlp_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__clkinvlp_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_6" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfbbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfbbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfsbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfsbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfstp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfstp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfstp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxtp_4".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__diode_2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlclkp_1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlclkp_2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlclkp_4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtn_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtn_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlygate4sd1_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlygate4sd2_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlygate4sd3_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlymetal6s2s_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlymetal6s4s_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlymetal6s6s_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_8".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__edfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__edfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_0".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_8".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_bleeder_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkbufkapwr_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkbufkapwr_16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkbufkapwr_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkbufkapwr_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkbufkapwr_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkinvkapwr_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkinvkapwr_16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkinvkapwr_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkinvkapwr_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_clkinvkapwr_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_12" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_3" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_6" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_inputiso0n_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_inputiso0p_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_inputiso1n_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_inputiso1p_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__lpflow_inputisolatch_1".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_isobufsrc_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_isobufsrc_16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_isobufsrc_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_isobufsrc_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_isobufsrc_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_isobufsrckapwr_16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__probe_p_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__probec_p_8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfbbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfbbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfsbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfsbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfstp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfstp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfstp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxtp_4".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__sdlclkp_1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__sdlclkp_2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__sdlclkp_4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\lib\sky130_fd_sc_hd__tt_025C_1v80.lib" has 279 cells (149 skipped: 63 seq; 13 tri-state; 7 no func; 66 dont_use; 0 with 2 outputs; 0 with 3+ outputs).  Time =     0.48 sec
+ABC: Memory =   16.05 MB. Time =     0.48 sec
+ABC: Warning: Detected 9 multi-output cells (for example, "sky130_fd_sc_hd__fa_1").
+ABC: + read_constr -v D:\I2C_IP\i2c_hoang/asic/out/4_synth/abc.constr 
+ABC: Setting driving cell to be "sky130_fd_sc_hd__buf_2".
+ABC: Setting output load to be 0.010000.
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + retime -o -D 10000 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf -D 10000 
+ABC: Warning: Relaxing user-specified delay target from 10000.00 to 10000.00.
+ABC: Warning: Relaxing user-specified delay target from 10000.00 to 10000.00.
+ABC: Warning: Relaxing user-specified delay target from 10000.00 to 10000.00.
+ABC: Warning: Relaxing user-specified delay target from 10000.00 to 10000.00.
+ABC: Warning: Relaxing user-specified delay target from 10000.00 to 10000.00.
+ABC: + &put 
+ABC: + buffer 
+ABC: + upsize -D 10000 
+ABC: Current delay (2824.21 ps) does not exceed the target delay (10000.00 ps). Upsizing is not performed.
+ABC: + dnsize -D 10000 
+ABC: + stime -p 
+ABC: WireLoad = "none"  Gates =    325 (  7.7 %)   Cap =  4.5 ff (  3.3 %)   Area =     1848.02 ( 88.3 %)   Delay =  2827.32 ps  (  4.9 %)               
+ABC: Path  0 --      24 : 0    1 pi                       A =   0.00  Df =  10.7   -1.6 ps  S =  25.0 ps  Cin =  0.0 ff  Cout =   2.2 ff  Cmax =   0.0 ff  G =    0  
+ABC: Path  1 --     182 : 1   10 sky130_fd_sc_hd__buf_1   A =   3.75  Df = 242.2  -75.4 ps  S = 274.3 ps  Cin =  2.1 ff  Cout =  22.8 ff  Cmax = 130.0 ff  G = 1046  
+ABC: Path  2 --     183 : 2    1 sky130_fd_sc_hd__or2_2   A =   6.26  Df = 478.1  -74.2 ps  S =  51.4 ps  Cin =  1.5 ff  Cout =   2.2 ff  Cmax = 299.4 ff  G =  144  
+ABC: Path  3 --     184 : 1    6 sky130_fd_sc_hd__buf_1   A =   3.75  Df = 615.1  -40.9 ps  S = 181.5 ps  Cin =  2.1 ff  Cout =  14.7 ff  Cmax = 130.0 ff  G =  664  
+ABC: Path  4 --     185 : 3    8 sky130_fd_sc_hd__nor3_1  A =   5.00  Df =1075.6 -365.2 ps  S = 579.0 ps  Cin =  2.4 ff  Cout =  19.0 ff  Cmax =  52.2 ff  G =  765  
+ABC: Path  5 --     189 : 1    4 sky130_fd_sc_hd__inv_1   A =   3.75  Df =1231.8 -398.8 ps  S = 139.9 ps  Cin =  2.3 ff  Cout =   9.4 ff  Cmax = 181.3 ff  G =  393  
+ABC: Path  6 --     245 : 2    7 sky130_fd_sc_hd__nand2_1 A =   3.75  Df =1409.8 -457.7 ps  S = 159.4 ps  Cin =  2.3 ff  Cout =  15.9 ff  Cmax = 166.6 ff  G =  650  
+ABC: Path  7 --     246 : 2    2 sky130_fd_sc_hd__nor2_1  A =   3.75  Df =1472.9 -396.6 ps  S = 105.2 ps  Cin =  2.4 ff  Cout =   4.2 ff  Cmax =  86.1 ff  G =  166  
+ABC: Path  8 --     315 : 3    2 sky130_fd_sc_hd__or3_1   A =   6.26  Df =1844.9 -629.2 ps  S =  73.7 ps  Cin =  1.5 ff  Cout =   4.4 ff  Cmax = 167.6 ff  G =  269  
+ABC: Path  9 --     317 : 4    8 sky130_fd_sc_hd__nor4_1  A =   6.26  Df =2497.9 -823.1 ps  S = 782.6 ps  Cin =  2.4 ff  Cout =  18.2 ff  Cmax =  36.6 ff  G =  733  
+ABC: Path 10 --     492 : 2    1 sky130_fd_sc_hd__nand2_1 A =   3.75  Df =2602.0 -844.9 ps  S = 109.7 ps  Cin =  2.3 ff  Cout =   2.5 ff  Cmax = 166.6 ff  G =  103  
+ABC: Path 11 --     494 : 4    1 sky130_fd_sc_hd__a22o_1  A =   8.76  Df =2827.3 -136.9 ps  S =  37.4 ps  Cin =  2.4 ff  Cout =   0.0 ff  Cmax = 159.3 ff  G =    0  
+ABC: Start-point = pi23 (\state [3]).  End-point = po70 ($auto$rtlil.cc:3444:MuxGate$2677).
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+10.2.2. Re-integrating ABC results.
+ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21o_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       40
+ABC RESULTS:   sky130_fd_sc_hd__a221oi_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__a22o_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        6
+ABC RESULTS:   sky130_fd_sc_hd__a32o_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a41oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__and2_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__and3_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__and3b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__buf_1 cells:       17
+ABC RESULTS:   sky130_fd_sc_hd__inv_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__mux2_2 cells:       32
+ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       61
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:        6
+ABC RESULTS:   sky130_fd_sc_hd__nand3b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       38
+ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:       15
+ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       35
+ABC RESULTS:   sky130_fd_sc_hd__o21bai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o22a_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o22ai_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__o311ai_0 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o31ai_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__o32ai_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__o41ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__or2_2 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__or4_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        1
+ABC RESULTS:        internal signals:      489
+ABC RESULTS:           input signals:      105
+ABC RESULTS:          output signals:       73
+Removing temp directory.
+Removing global temp directory.
+
+11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 632 unused wires.
+<suppressed ~5 debug messages>
+
+12. Executing SETUNDEF pass (replace undef values with defined constants).
+
+13. Executing HILOMAP pass (mapping to constant drivers).
+
+14. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+15. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~2 debug messages>
+
+16. Executing INSBUF pass (insert buffer cells for connected wires).
+
+17. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+18. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      405        - wires
+      439        - wire bits
+       81        - public wires
+      115        - public wire bits
+       19        - ports
+       53        - port bits
+      401 3.76E+03 cells
+        1    7.507   sky130_fd_sc_hd__a211oi_1
+        1    7.507   sky130_fd_sc_hd__a21o_1
+       40  200.192   sky130_fd_sc_hd__a21oi_1
+        8   70.067   sky130_fd_sc_hd__a221oi_1
+        3   26.275   sky130_fd_sc_hd__a22o_1
+        6   37.536   sky130_fd_sc_hd__a31oi_1
+        1    10.01   sky130_fd_sc_hd__a32o_1
+        1    8.758   sky130_fd_sc_hd__a41oi_1
+        2   12.512   sky130_fd_sc_hd__and2_1
+        2   12.512   sky130_fd_sc_hd__and3_1
+        1    8.758   sky130_fd_sc_hd__and3b_1
+       17   63.811   sky130_fd_sc_hd__buf_1
+       68  1.7E+03   sky130_fd_sc_hd__dfrtp_1
+        8  210.202   sky130_fd_sc_hd__dfstp_1
+        8   30.029   sky130_fd_sc_hd__inv_1
+       32  360.346   sky130_fd_sc_hd__mux2_2
+        1    10.01   sky130_fd_sc_hd__mux2i_1
+       61   228.97   sky130_fd_sc_hd__nand2_1
+        6   30.029   sky130_fd_sc_hd__nand3_1
+        1    7.507   sky130_fd_sc_hd__nand3b_1
+        2   12.512   sky130_fd_sc_hd__nand4_1
+       38  142.637   sky130_fd_sc_hd__nor2_1
+        4   25.024   sky130_fd_sc_hd__nor2b_1
+       15   75.072   sky130_fd_sc_hd__nor3_1
+        4   30.029   sky130_fd_sc_hd__nor3b_1
+        4   25.024   sky130_fd_sc_hd__nor4_1
+        2   15.014   sky130_fd_sc_hd__o21a_1
+       35  175.168   sky130_fd_sc_hd__o21ai_0
+        1    7.507   sky130_fd_sc_hd__o21bai_1
+        2   17.517   sky130_fd_sc_hd__o22a_1
+        4   25.024   sky130_fd_sc_hd__o22ai_1
+        1    8.758   sky130_fd_sc_hd__o311ai_0
+        5   37.536   sky130_fd_sc_hd__o31ai_1
+        3   26.275   sky130_fd_sc_hd__o32ai_1
+        1    8.758   sky130_fd_sc_hd__o41ai_1
+        4   25.024   sky130_fd_sc_hd__or2_2
+        3   18.768   sky130_fd_sc_hd__or3_1
+        3   22.522   sky130_fd_sc_hd__or4_1
+        1    8.758   sky130_fd_sc_hd__xnor2_1
+        1    8.758   sky130_fd_sc_hd__xor2_1
+
+   Chip area for module '\i2c_master': 3759.856000
+     of which used for sequential elements: 1911.833600 (50.85%)
+
+19. Executing Verilog backend.
+Dumping module `\i2c_master'.
+
+Warnings: 2 unique messages, 2 total
+End of script. Logfile hash: 3c453528ae
+Yosys 0.71+185 (git sha1 0511be530, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 1% 32x opt_expr (0 sec), 1% 27x opt_clean (0 sec), ...

@@ -1,0 +1,1070 @@
+//      // verilator_coverage annotation
+        //==============================================================================
+        // File      : i2c_master.v
+        // Mo ta     : Loi IP I2C Master (single master), dia chi 7-bit
+        //             - Tao dieu kien START / STOP / repeated START
+        //             - Ghi/doc nhieu byte (1..255 byte moi giao dich)
+        //             - Che do truy cap thanh ghi (use_reg = 1):
+        //                 Ghi: S | ADDR+W | A | REG | A | D0 | A | ... | Dn | A | P
+        //                 Doc: S | ADDR+W | A | REG | A | Sr | ADDR+R | A | D0 | A | ... | Dn | NA | P
+        //             - Che do truc tiep (use_reg = 0):
+        //                 Ghi: S | ADDR+W | A | D0 | A | ... | P
+        //                 Doc: S | ADDR+R | A | D0 | A | ... | Dn | NA | P
+        //             - Bao loi khi slave khong tra ACK (ack_err = 1) va dung giao dich
+        //             - Ho tro clock stretching (slave giu SCL o muc thap)
+        //   (S = START, Sr = repeated START, P = STOP, A = ACK, NA = NACK)
+        //
+        // Ghi chu   : Chan SCL/SDA duoc tach thanh _i (doc ve) va _oe (keo xuong 0).
+        //             Cong 3 trang thai (open-drain) dat o module top:
+        //                 assign sda = sda_oe ? 1'b0 : 1'bz;
+        //
+        // Cach dua du lieu ghi nhieu byte:
+        //   - Truoc khi start: dat byte dau tien len wdata (IP chot ngay luc start).
+        //   - IP co 1 thanh ghi dem (wbuf_r). Moi khi IP chot wdata vao wbuf_r,
+        //     wdata_taken = 1 trong 1 chu ky clk -> dat byte ke tiep len wdata.
+        //     Thoi gian de chuan bi byte moi ~ 1 byte I2C (90 us @100kHz).
+        // Cach nhan du lieu doc nhieu byte:
+        //   - Moi byte doc xong: rdata cap nhat va rdata_valid = 1 trong 1 chu ky clk.
+        //==============================================================================
+        `timescale 1ns/1ps
+        module i2c_master #(
+            parameter integer SYS_CLK_HZ = 100_000_000, // positive signed 32-bit Hz
+            parameter integer I2C_HZ     = 100_000      // nominal SCL, Standard-mode
+        )(
+ 58692183     input  wire       clk,
++58692183  point: type=toggle comment=clk:0->1 hier=tb_i2c_master.dut
++58692180  point: type=toggle comment=clk:1->0 hier=tb_i2c_master.dut
+%000006     input  wire       rst_n,          // reset tich cuc muc thap
+-000006  point: type=toggle comment=rst_n:0->1 hier=tb_i2c_master.dut
+-000003  point: type=toggle comment=rst_n:1->0 hier=tb_i2c_master.dut
+        
+            // ---- giao tiep phia he thong ----
+ 000447     input  wire       start,          // xung bat dau giao dich (chi nhan khi !busy)
++000447  point: type=toggle comment=start:0->1 hier=tb_i2c_master.dut
++000447  point: type=toggle comment=start:1->0 hier=tb_i2c_master.dut
+ 000207     input  wire       rw,             // 0: ghi, 1: doc
++000207  point: type=toggle comment=rw:0->1 hier=tb_i2c_master.dut
++000207  point: type=toggle comment=rw:1->0 hier=tb_i2c_master.dut
+~000018     input  wire [6:0] slave_addr,     // dia chi slave 7-bit
+-000009  point: type=toggle comment=slave_addr[0]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=slave_addr[0]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=slave_addr[1]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=slave_addr[1]:1->0 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=slave_addr[2]:0->1 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=slave_addr[2]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=slave_addr[3]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=slave_addr[3]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=slave_addr[4]:0->1 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=slave_addr[4]:1->0 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=slave_addr[5]:0->1 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=slave_addr[5]:1->0 hier=tb_i2c_master.dut
++000018  point: type=toggle comment=slave_addr[6]:0->1 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=slave_addr[6]:1->0 hier=tb_i2c_master.dut
+ 000012     input  wire       use_reg,        // 1: gui dia chi thanh ghi truoc du lieu
++000012  point: type=toggle comment=use_reg:0->1 hier=tb_i2c_master.dut
++000012  point: type=toggle comment=use_reg:1->0 hier=tb_i2c_master.dut
+~000010     input  wire [7:0] reg_addr,       // dia chi thanh ghi (khi use_reg = 1)
+-000009  point: type=toggle comment=reg_addr[0]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=reg_addr[0]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=reg_addr[1]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=reg_addr[1]:1->0 hier=tb_i2c_master.dut
+-000004  point: type=toggle comment=reg_addr[2]:0->1 hier=tb_i2c_master.dut
+-000004  point: type=toggle comment=reg_addr[2]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_addr[3]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_addr[3]:1->0 hier=tb_i2c_master.dut
++000010  point: type=toggle comment=reg_addr[4]:0->1 hier=tb_i2c_master.dut
++000010  point: type=toggle comment=reg_addr[4]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_addr[5]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_addr[5]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_addr[6]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_addr[6]:1->0 hier=tb_i2c_master.dut
+-000007  point: type=toggle comment=reg_addr[7]:0->1 hier=tb_i2c_master.dut
+-000007  point: type=toggle comment=reg_addr[7]:1->0 hier=tb_i2c_master.dut
+~000044     input  wire [7:0] nbytes,         // so byte du lieu (0 duoc hieu la 1)
++000044  point: type=toggle comment=nbytes[0]:0->1 hier=tb_i2c_master.dut
++000041  point: type=toggle comment=nbytes[0]:1->0 hier=tb_i2c_master.dut
++000037  point: type=toggle comment=nbytes[1]:0->1 hier=tb_i2c_master.dut
++000037  point: type=toggle comment=nbytes[1]:1->0 hier=tb_i2c_master.dut
++000016  point: type=toggle comment=nbytes[2]:0->1 hier=tb_i2c_master.dut
++000016  point: type=toggle comment=nbytes[2]:1->0 hier=tb_i2c_master.dut
++000036  point: type=toggle comment=nbytes[3]:0->1 hier=tb_i2c_master.dut
++000036  point: type=toggle comment=nbytes[3]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=nbytes[4]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=nbytes[4]:1->0 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=nbytes[5]:0->1 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=nbytes[5]:1->0 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=nbytes[6]:0->1 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=nbytes[6]:1->0 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=nbytes[7]:0->1 hier=tb_i2c_master.dut
+-000006  point: type=toggle comment=nbytes[7]:1->0 hier=tb_i2c_master.dut
+ 001350     input  wire [7:0] wdata,          // byte can ghi
++001350  point: type=toggle comment=wdata[0]:0->1 hier=tb_i2c_master.dut
++001350  point: type=toggle comment=wdata[0]:1->0 hier=tb_i2c_master.dut
++000812  point: type=toggle comment=wdata[1]:0->1 hier=tb_i2c_master.dut
++000809  point: type=toggle comment=wdata[1]:1->0 hier=tb_i2c_master.dut
++000472  point: type=toggle comment=wdata[2]:0->1 hier=tb_i2c_master.dut
++000472  point: type=toggle comment=wdata[2]:1->0 hier=tb_i2c_master.dut
++000366  point: type=toggle comment=wdata[3]:0->1 hier=tb_i2c_master.dut
++000366  point: type=toggle comment=wdata[3]:1->0 hier=tb_i2c_master.dut
++000260  point: type=toggle comment=wdata[4]:0->1 hier=tb_i2c_master.dut
++000260  point: type=toggle comment=wdata[4]:1->0 hier=tb_i2c_master.dut
++000249  point: type=toggle comment=wdata[5]:0->1 hier=tb_i2c_master.dut
++000246  point: type=toggle comment=wdata[5]:1->0 hier=tb_i2c_master.dut
++000219  point: type=toggle comment=wdata[6]:0->1 hier=tb_i2c_master.dut
++000216  point: type=toggle comment=wdata[6]:1->0 hier=tb_i2c_master.dut
++000214  point: type=toggle comment=wdata[7]:0->1 hier=tb_i2c_master.dut
++000214  point: type=toggle comment=wdata[7]:1->0 hier=tb_i2c_master.dut
+ 002871     output reg        wdata_taken,    // xung: IP da lay wdata, dua byte tiep theo
++002871  point: type=toggle comment=wdata_taken:0->1 hier=tb_i2c_master.dut
++002871  point: type=toggle comment=wdata_taken:1->0 hier=tb_i2c_master.dut
+ 001225     output reg  [7:0] rdata,          // byte doc ve
++001225  point: type=toggle comment=rdata[0]:0->1 hier=tb_i2c_master.dut
++001225  point: type=toggle comment=rdata[0]:1->0 hier=tb_i2c_master.dut
++000658  point: type=toggle comment=rdata[1]:0->1 hier=tb_i2c_master.dut
++000655  point: type=toggle comment=rdata[1]:1->0 hier=tb_i2c_master.dut
++000361  point: type=toggle comment=rdata[2]:0->1 hier=tb_i2c_master.dut
++000361  point: type=toggle comment=rdata[2]:1->0 hier=tb_i2c_master.dut
++000222  point: type=toggle comment=rdata[3]:0->1 hier=tb_i2c_master.dut
++000222  point: type=toggle comment=rdata[3]:1->0 hier=tb_i2c_master.dut
++000143  point: type=toggle comment=rdata[4]:0->1 hier=tb_i2c_master.dut
++000143  point: type=toggle comment=rdata[4]:1->0 hier=tb_i2c_master.dut
++000117  point: type=toggle comment=rdata[5]:0->1 hier=tb_i2c_master.dut
++000117  point: type=toggle comment=rdata[5]:1->0 hier=tb_i2c_master.dut
++000088  point: type=toggle comment=rdata[6]:0->1 hier=tb_i2c_master.dut
++000085  point: type=toggle comment=rdata[6]:1->0 hier=tb_i2c_master.dut
++000094  point: type=toggle comment=rdata[7]:0->1 hier=tb_i2c_master.dut
++000091  point: type=toggle comment=rdata[7]:1->0 hier=tb_i2c_master.dut
+ 002844     output reg        rdata_valid,    // xung: rdata vua co byte moi
++002844  point: type=toggle comment=rdata_valid:0->1 hier=tb_i2c_master.dut
++002844  point: type=toggle comment=rdata_valid:1->0 hier=tb_i2c_master.dut
+ 000444     output wire       busy,           // 1: dang thuc hien giao dich
++000444  point: type=toggle comment=busy:0->1 hier=tb_i2c_master.dut
++000444  point: type=toggle comment=busy:1->0 hier=tb_i2c_master.dut
+ 000441     output reg        done,           // xung 1 chu ky clk khi giao dich ket thuc
++000441  point: type=toggle comment=done:0->1 hier=tb_i2c_master.dut
++000441  point: type=toggle comment=done:1->0 hier=tb_i2c_master.dut
+ 000021     output reg        ack_err,        // 1: slave tra NACK (giu den lan start tiep)
++000021  point: type=toggle comment=ack_err:0->1 hier=tb_i2c_master.dut
++000021  point: type=toggle comment=ack_err:1->0 hier=tb_i2c_master.dut
+        
+            // ---- chan I2C ----
+ 057996     input  wire       scl_i,
++057996  point: type=toggle comment=scl_i:0->1 hier=tb_i2c_master.dut
++057993  point: type=toggle comment=scl_i:1->0 hier=tb_i2c_master.dut
+ 057990     output wire       scl_oe,         // 1: keo SCL xuong 0, 0: tha (pull-up keo len 1)
++057990  point: type=toggle comment=scl_oe:0->1 hier=tb_i2c_master.dut
++057990  point: type=toggle comment=scl_oe:1->0 hier=tb_i2c_master.dut
+ 018105     input  wire       sda_i,
++018105  point: type=toggle comment=sda_i:0->1 hier=tb_i2c_master.dut
++018102  point: type=toggle comment=sda_i:1->0 hier=tb_i2c_master.dut
+ 011502     output wire       sda_oe          // 1: keo SDA xuong 0, 0: tha
++011502  point: type=toggle comment=sda_oe:0->1 hier=tb_i2c_master.dut
++011502  point: type=toggle comment=sda_oe:1->0 hier=tb_i2c_master.dut
+        );
+        
+            //--------------------------------------------------------------------------
+            // Moi chu ky SCL duoc chia thanh 4 phan tu (quarter): Q0..Q3
+            //   Q0, Q3 : SCL = 0  (SDA chi duoc doi o cuoi Q3 - giua muc thap)
+            //   Q1, Q2 : SCL = 1  (lay mau SDA o cuoi Q1 - giua muc cao)
+            //--------------------------------------------------------------------------
+            // Avoid the product 4*I2C_HZ, which can overflow. For positive
+            // integers floor(floor(SYS/I2C)/4) == floor(SYS/(4*I2C)). Guard zero first.
+            localparam integer QDIV = (I2C_HZ > 0) ? (SYS_CLK_HZ / I2C_HZ) / 4 : 0;
+            generate
+                if (SYS_CLK_HZ <= 0 || I2C_HZ <= 0 || QDIV < 1) begin : g_invalid_parameters
+                    initial $fatal(1, "I2C_CONFIG_REJECTED: positive SYS_CLK_HZ/I2C_HZ and QDIV >= 1 required");
+                end
+            endgenerate
+            // Do rong bo dem chia tan tu tinh theo QDIV (250 -> 8 bit) de tiet kiem FF
+            localparam integer DIV_W = (QDIV > 1) ? $clog2(QDIV) : 1;
+        
+            // Cac trang thai cua FSM
+            localparam [3:0] S_IDLE      = 4'd0,
+                             S_START     = 4'd1,
+                             S_ADDR      = 4'd2,
+                             S_ADDR_ACK  = 4'd3,
+                             S_WRITE     = 4'd4,
+                             S_WRITE_ACK = 4'd5,
+                             S_READ      = 4'd6,
+                             S_READ_ACK  = 4'd7,
+                             S_STOP      = 4'd8,
+                             S_RESTART   = 4'd9;
+        
+ 006828     reg [3:0]  state;
++006828  point: type=toggle comment=state[0]:0->1 hier=tb_i2c_master.dut
++006828  point: type=toggle comment=state[0]:1->0 hier=tb_i2c_master.dut
++000525  point: type=toggle comment=state[1]:0->1 hier=tb_i2c_master.dut
++000525  point: type=toggle comment=state[1]:1->0 hier=tb_i2c_master.dut
++000510  point: type=toggle comment=state[2]:0->1 hier=tb_i2c_master.dut
++000510  point: type=toggle comment=state[2]:1->0 hier=tb_i2c_master.dut
++000522  point: type=toggle comment=state[3]:0->1 hier=tb_i2c_master.dut
++000522  point: type=toggle comment=state[3]:1->0 hier=tb_i2c_master.dut
+ 117024     reg [1:0]  phase;          // quarter hien tai trong 1 bit
++117024  point: type=toggle comment=phase[0]:0->1 hier=tb_i2c_master.dut
++117024  point: type=toggle comment=phase[0]:1->0 hier=tb_i2c_master.dut
++058512  point: type=toggle comment=phase[1]:0->1 hier=tb_i2c_master.dut
++058512  point: type=toggle comment=phase[1]:1->0 hier=tb_i2c_master.dut
+ 025542     reg [2:0]  bit_cnt;        // dem bit 7 -> 0
++025542  point: type=toggle comment=bit_cnt[0]:0->1 hier=tb_i2c_master.dut
++025539  point: type=toggle comment=bit_cnt[0]:1->0 hier=tb_i2c_master.dut
++012774  point: type=toggle comment=bit_cnt[1]:0->1 hier=tb_i2c_master.dut
++012771  point: type=toggle comment=bit_cnt[1]:1->0 hier=tb_i2c_master.dut
++006387  point: type=toggle comment=bit_cnt[2]:0->1 hier=tb_i2c_master.dut
++006384  point: type=toggle comment=bit_cnt[2]:1->0 hier=tb_i2c_master.dut
+ 012573     reg [7:0]  shreg;          // thanh ghi dich
++007381  point: type=toggle comment=shreg[0]:0->1 hier=tb_i2c_master.dut
++007381  point: type=toggle comment=shreg[0]:1->0 hier=tb_i2c_master.dut
++008044  point: type=toggle comment=shreg[1]:0->1 hier=tb_i2c_master.dut
++008044  point: type=toggle comment=shreg[1]:1->0 hier=tb_i2c_master.dut
++008722  point: type=toggle comment=shreg[2]:0->1 hier=tb_i2c_master.dut
++008722  point: type=toggle comment=shreg[2]:1->0 hier=tb_i2c_master.dut
++009719  point: type=toggle comment=shreg[3]:0->1 hier=tb_i2c_master.dut
++009719  point: type=toggle comment=shreg[3]:1->0 hier=tb_i2c_master.dut
++010429  point: type=toggle comment=shreg[4]:0->1 hier=tb_i2c_master.dut
++010429  point: type=toggle comment=shreg[4]:1->0 hier=tb_i2c_master.dut
++011529  point: type=toggle comment=shreg[5]:0->1 hier=tb_i2c_master.dut
++011529  point: type=toggle comment=shreg[5]:1->0 hier=tb_i2c_master.dut
++012292  point: type=toggle comment=shreg[6]:0->1 hier=tb_i2c_master.dut
++012292  point: type=toggle comment=shreg[6]:1->0 hier=tb_i2c_master.dut
++012573  point: type=toggle comment=shreg[7]:0->1 hier=tb_i2c_master.dut
++012570  point: type=toggle comment=shreg[7]:1->0 hier=tb_i2c_master.dut
+ 002709     reg [7:0]  byte_cnt;       // so byte du lieu con lai (ke ca byte dang xu ly)
++002709  point: type=toggle comment=byte_cnt[0]:0->1 hier=tb_i2c_master.dut
++002706  point: type=toggle comment=byte_cnt[0]:1->0 hier=tb_i2c_master.dut
++001394  point: type=toggle comment=byte_cnt[1]:0->1 hier=tb_i2c_master.dut
++001394  point: type=toggle comment=byte_cnt[1]:1->0 hier=tb_i2c_master.dut
++000677  point: type=toggle comment=byte_cnt[2]:0->1 hier=tb_i2c_master.dut
++000677  point: type=toggle comment=byte_cnt[2]:1->0 hier=tb_i2c_master.dut
++000362  point: type=toggle comment=byte_cnt[3]:0->1 hier=tb_i2c_master.dut
++000362  point: type=toggle comment=byte_cnt[3]:1->0 hier=tb_i2c_master.dut
++000148  point: type=toggle comment=byte_cnt[4]:0->1 hier=tb_i2c_master.dut
++000148  point: type=toggle comment=byte_cnt[4]:1->0 hier=tb_i2c_master.dut
++000072  point: type=toggle comment=byte_cnt[5]:0->1 hier=tb_i2c_master.dut
++000072  point: type=toggle comment=byte_cnt[5]:1->0 hier=tb_i2c_master.dut
++000036  point: type=toggle comment=byte_cnt[6]:0->1 hier=tb_i2c_master.dut
++000036  point: type=toggle comment=byte_cnt[6]:1->0 hier=tb_i2c_master.dut
++000018  point: type=toggle comment=byte_cnt[7]:0->1 hier=tb_i2c_master.dut
++000018  point: type=toggle comment=byte_cnt[7]:1->0 hier=tb_i2c_master.dut
+~000021     reg [6:0]  addr_r;         // luu lai cac tham so khi bat dau
+-000009  point: type=toggle comment=addr_r[0]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=addr_r[0]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=addr_r[1]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=addr_r[1]:1->0 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=addr_r[2]:0->1 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=addr_r[2]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=addr_r[3]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=addr_r[3]:1->0 hier=tb_i2c_master.dut
++000012  point: type=toggle comment=addr_r[4]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=addr_r[4]:1->0 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=addr_r[5]:0->1 hier=tb_i2c_master.dut
++000015  point: type=toggle comment=addr_r[5]:1->0 hier=tb_i2c_master.dut
++000021  point: type=toggle comment=addr_r[6]:0->1 hier=tb_i2c_master.dut
++000018  point: type=toggle comment=addr_r[6]:1->0 hier=tb_i2c_master.dut
+ 000207     reg        rw_r;
++000207  point: type=toggle comment=rw_r:0->1 hier=tb_i2c_master.dut
++000207  point: type=toggle comment=rw_r:1->0 hier=tb_i2c_master.dut
+~000010     reg [7:0]  reg_r;
+-000009  point: type=toggle comment=reg_r[0]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=reg_r[0]:1->0 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=reg_r[1]:0->1 hier=tb_i2c_master.dut
+-000009  point: type=toggle comment=reg_r[1]:1->0 hier=tb_i2c_master.dut
+-000004  point: type=toggle comment=reg_r[2]:0->1 hier=tb_i2c_master.dut
+-000004  point: type=toggle comment=reg_r[2]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_r[3]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_r[3]:1->0 hier=tb_i2c_master.dut
++000010  point: type=toggle comment=reg_r[4]:0->1 hier=tb_i2c_master.dut
++000010  point: type=toggle comment=reg_r[4]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_r[5]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_r[5]:1->0 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_r[6]:0->1 hier=tb_i2c_master.dut
+-000008  point: type=toggle comment=reg_r[6]:1->0 hier=tb_i2c_master.dut
+-000007  point: type=toggle comment=reg_r[7]:0->1 hier=tb_i2c_master.dut
+-000007  point: type=toggle comment=reg_r[7]:1->0 hier=tb_i2c_master.dut
+ 000159     reg        reg_phase;      // 1: byte dang gui la dia chi thanh ghi
++000159  point: type=toggle comment=reg_phase:0->1 hier=tb_i2c_master.dut
++000159  point: type=toggle comment=reg_phase:1->0 hier=tb_i2c_master.dut
+ 001236     reg [7:0]  wbuf_r;         // thanh ghi dem du lieu ghi
++001236  point: type=toggle comment=wbuf_r[0]:0->1 hier=tb_i2c_master.dut
++001233  point: type=toggle comment=wbuf_r[0]:1->0 hier=tb_i2c_master.dut
++000668  point: type=toggle comment=wbuf_r[1]:0->1 hier=tb_i2c_master.dut
++000665  point: type=toggle comment=wbuf_r[1]:1->0 hier=tb_i2c_master.dut
++000367  point: type=toggle comment=wbuf_r[2]:0->1 hier=tb_i2c_master.dut
++000367  point: type=toggle comment=wbuf_r[2]:1->0 hier=tb_i2c_master.dut
++000227  point: type=toggle comment=wbuf_r[3]:0->1 hier=tb_i2c_master.dut
++000224  point: type=toggle comment=wbuf_r[3]:1->0 hier=tb_i2c_master.dut
++000145  point: type=toggle comment=wbuf_r[4]:0->1 hier=tb_i2c_master.dut
++000145  point: type=toggle comment=wbuf_r[4]:1->0 hier=tb_i2c_master.dut
++000121  point: type=toggle comment=wbuf_r[5]:0->1 hier=tb_i2c_master.dut
++000118  point: type=toggle comment=wbuf_r[5]:1->0 hier=tb_i2c_master.dut
++000091  point: type=toggle comment=wbuf_r[6]:0->1 hier=tb_i2c_master.dut
++000088  point: type=toggle comment=wbuf_r[6]:1->0 hier=tb_i2c_master.dut
++000093  point: type=toggle comment=wbuf_r[7]:0->1 hier=tb_i2c_master.dut
++000093  point: type=toggle comment=wbuf_r[7]:1->0 hier=tb_i2c_master.dut
+ 057990     reg        scl_oe_r, sda_oe_r;
++057990  point: type=toggle comment=scl_oe_r:0->1 hier=tb_i2c_master.dut
++057990  point: type=toggle comment=scl_oe_r:1->0 hier=tb_i2c_master.dut
++011502  point: type=toggle comment=sda_oe_r:0->1 hier=tb_i2c_master.dut
++011502  point: type=toggle comment=sda_oe_r:1->0 hier=tb_i2c_master.dut
+ 29255700     reg [DIV_W-1:0] div_cnt;
++29255700  point: type=toggle comment=div_cnt[0]:0->1 hier=tb_i2c_master.dut
++29255700  point: type=toggle comment=div_cnt[0]:1->0 hier=tb_i2c_master.dut
++14510826  point: type=toggle comment=div_cnt[1]:0->1 hier=tb_i2c_master.dut
++14510826  point: type=toggle comment=div_cnt[1]:1->0 hier=tb_i2c_master.dut
++7255413  point: type=toggle comment=div_cnt[2]:0->1 hier=tb_i2c_master.dut
++7255413  point: type=toggle comment=div_cnt[2]:1->0 hier=tb_i2c_master.dut
++3744729  point: type=toggle comment=div_cnt[3]:0->1 hier=tb_i2c_master.dut
++3744729  point: type=toggle comment=div_cnt[3]:1->0 hier=tb_i2c_master.dut
++1872366  point: type=toggle comment=div_cnt[4]:0->1 hier=tb_i2c_master.dut
++1872366  point: type=toggle comment=div_cnt[4]:1->0 hier=tb_i2c_master.dut
++936183  point: type=toggle comment=div_cnt[5]:0->1 hier=tb_i2c_master.dut
++936183  point: type=toggle comment=div_cnt[5]:1->0 hier=tb_i2c_master.dut
++468090  point: type=toggle comment=div_cnt[6]:0->1 hier=tb_i2c_master.dut
++468090  point: type=toggle comment=div_cnt[6]:1->0 hier=tb_i2c_master.dut
++234045  point: type=toggle comment=div_cnt[7]:0->1 hier=tb_i2c_master.dut
++234045  point: type=toggle comment=div_cnt[7]:1->0 hier=tb_i2c_master.dut
+        
+            assign scl_oe = scl_oe_r;
+            assign sda_oe = sda_oe_r;
+            assign busy   = (state != S_IDLE);
+        
+ 000161     wire last_byte = (byte_cnt == 8'd1);
++000161  point: type=toggle comment=last_byte:0->1 hier=tb_i2c_master.dut
++000158  point: type=toggle comment=last_byte:1->0 hier=tb_i2c_master.dut
+        
+            //--------------------------------------------------------------------------
+            // Dong bo tin hieu vao (2 flip-flop) de tranh metastability
+            //--------------------------------------------------------------------------
+ 057996     reg [1:0] scl_sync, sda_sync;
++057996  point: type=toggle comment=scl_sync[0]:0->1 hier=tb_i2c_master.dut
++057993  point: type=toggle comment=scl_sync[0]:1->0 hier=tb_i2c_master.dut
++057996  point: type=toggle comment=scl_sync[1]:0->1 hier=tb_i2c_master.dut
++057993  point: type=toggle comment=scl_sync[1]:1->0 hier=tb_i2c_master.dut
++018105  point: type=toggle comment=sda_sync[0]:0->1 hier=tb_i2c_master.dut
++018102  point: type=toggle comment=sda_sync[0]:1->0 hier=tb_i2c_master.dut
++018105  point: type=toggle comment=sda_sync[1]:0->1 hier=tb_i2c_master.dut
++018102  point: type=toggle comment=sda_sync[1]:1->0 hier=tb_i2c_master.dut
+ 58692183     always @(posedge clk or negedge rst_n) begin
++58692183  point: type=line comment=block hier=tb_i2c_master.dut
+ 58692141         if (!rst_n) begin
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
++000042  point: type=expr comment=(rst_n==0) => 1 hier=tb_i2c_master.dut
++58692141  point: type=expr comment=(rst_n==1) => 0 hier=tb_i2c_master.dut
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             scl_sync <= 2'b11;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             sda_sync <= 2'b11;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 58692141         end else begin
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+ 58692141             scl_sync <= {scl_sync[0], scl_i};
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+ 58692141             sda_sync <= {sda_sync[0], sda_i};
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+                end
+            end
+ 057996     wire scl_in = scl_sync[1];
++057996  point: type=toggle comment=scl_in:0->1 hier=tb_i2c_master.dut
++057993  point: type=toggle comment=scl_in:1->0 hier=tb_i2c_master.dut
+ 018105     wire sda_in = sda_sync[1];
++018105  point: type=toggle comment=sda_in:0->1 hier=tb_i2c_master.dut
++018102  point: type=toggle comment=sda_in:1->0 hier=tb_i2c_master.dut
+        
+            //--------------------------------------------------------------------------
+            // Bo chia tan so tao xung qtick (moi 1/4 chu ky SCL)
+            // Clock stretching: master da tha SCL nhung SCL van = 0 -> slave dang giu,
+            // dung bo dem lai cho den khi SCL len 1.
+            //--------------------------------------------------------------------------
+ 29647569     wire stretch = (!scl_oe_r) && (!scl_in);
++057993  point: type=toggle comment=stretch:0->1 hier=tb_i2c_master.dut
++057993  point: type=toggle comment=stretch:1->0 hier=tb_i2c_master.dut
++29647569  point: type=expr comment=(scl_in==1) => 0 hier=tb_i2c_master.dut
++166947  point: type=expr comment=(scl_oe_r==0 && scl_in==0) => 1 hier=tb_i2c_master.dut
++28993650  point: type=expr comment=(scl_oe_r==1) => 0 hier=tb_i2c_master.dut
+            // Gate the FSM tick as well as the counter: QDIV=1 has div_cnt==0 always.
+            // Once synchronized SCL is high, resume the pending quarter/sample.
+ 58458141     wire qtick   = (div_cnt == QDIV - 1) && !stretch;
++234045  point: type=toggle comment=qtick:0->1 hier=tb_i2c_master.dut
++234045  point: type=toggle comment=qtick:1->0 hier=tb_i2c_master.dut
++58458141  point: type=expr comment=((div_cnt == (QDIV - 32'sh1))==0) => 0 hier=tb_i2c_master.dut
++234045  point: type=expr comment=((div_cnt == (QDIV - 32'sh1))==1 && stretch==0) => 1 hier=tb_i2c_master.dut
++166947  point: type=expr comment=(stretch==1) => 0 hier=tb_i2c_master.dut
+        
+ 58692183     always @(posedge clk or negedge rst_n) begin
++58692183  point: type=line comment=block hier=tb_i2c_master.dut
+ 58692141         if (!rst_n)
++000042  point: type=expr comment=(rst_n==0) => 1 hier=tb_i2c_master.dut
++58692141  point: type=expr comment=(rst_n==1) => 0 hier=tb_i2c_master.dut
++000042  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000042  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000042             div_cnt <= {DIV_W{1'b0}};
++000042  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000042  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 58444293         else if (state == S_IDLE || qtick)
++247848  point: type=branch comment=elsif hier=tb_i2c_master.dut
++247848  point: type=line comment=elsif hier=tb_i2c_master.dut
++58444293  point: type=expr comment=((state == S_IDLE)==0 && qtick==0) => 0 hier=tb_i2c_master.dut
++013803  point: type=expr comment=((state == S_IDLE)==1) => 1 hier=tb_i2c_master.dut
++234045  point: type=expr comment=(qtick==1) => 1 hier=tb_i2c_master.dut
+ 247848             div_cnt <= {DIV_W{1'b0}};
++247848  point: type=branch comment=elsif hier=tb_i2c_master.dut
++247848  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 58277352         else if (!stretch)
++58277352  point: type=branch comment=if hier=tb_i2c_master.dut
++58277352  point: type=line comment=if hier=tb_i2c_master.dut
++166941  point: type=branch comment=else hier=tb_i2c_master.dut
++166941  point: type=line comment=else hier=tb_i2c_master.dut
++58277352  point: type=expr comment=(stretch==0) => 1 hier=tb_i2c_master.dut
++166941  point: type=expr comment=(stretch==1) => 0 hier=tb_i2c_master.dut
+ 58277352             div_cnt <= div_cnt + 1'b1;
++58277352  point: type=branch comment=if hier=tb_i2c_master.dut
++58277352  point: type=line comment=if hier=tb_i2c_master.dut
+            end
+        
+            //--------------------------------------------------------------------------
+            // FSM chinh. Moi hanh dong xay ra tai cuoi mot quarter (khi qtick = 1)
+            //--------------------------------------------------------------------------
+ 58692183     always @(posedge clk or negedge rst_n) begin
++58692183  point: type=line comment=block hier=tb_i2c_master.dut
+ 58692141         if (!rst_n) begin
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
++000042  point: type=expr comment=(rst_n==0) => 1 hier=tb_i2c_master.dut
++58692141  point: type=expr comment=(rst_n==1) => 0 hier=tb_i2c_master.dut
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             state       <= S_IDLE;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             phase       <= 2'd0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             bit_cnt     <= 3'd7;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             shreg       <= 8'h00;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             byte_cnt    <= 8'd1;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             addr_r      <= 7'd0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             rw_r        <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             reg_r       <= 8'h00;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             reg_phase   <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             wbuf_r      <= 8'h00;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             rdata       <= 8'h00;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             rdata_valid <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             wdata_taken <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             scl_oe_r    <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             sda_oe_r    <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             done        <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 000042             ack_err     <= 1'b0;
++000042  point: type=branch comment=if hier=tb_i2c_master.dut
++000042  point: type=line comment=if hier=tb_i2c_master.dut
+ 58692141         end else begin
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+ 58692141             done        <= 1'b0;
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+ 58692141             rdata_valid <= 1'b0;
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+ 58692141             wdata_taken <= 1'b0;
++58692141  point: type=branch comment=else hier=tb_i2c_master.dut
++58692141  point: type=line comment=else hier=tb_i2c_master.dut
+        
+ 013803             if (state == S_IDLE) begin
++013803  point: type=branch comment=elsif hier=tb_i2c_master.dut
++013803  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 013803                 scl_oe_r <= 1'b0;              // bus ranh: tha ca 2 duong
++013803  point: type=branch comment=elsif hier=tb_i2c_master.dut
++013803  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 013803                 sda_oe_r <= 1'b0;
++013803  point: type=branch comment=elsif hier=tb_i2c_master.dut
++013803  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 013803                 phase    <= 2'd0;
++013803  point: type=branch comment=elsif hier=tb_i2c_master.dut
++013803  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 013359                 if (start) begin
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
++013359  point: type=branch comment=else hier=tb_i2c_master.dut
++013359  point: type=line comment=else hier=tb_i2c_master.dut
+ 000444                     addr_r    <= slave_addr;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
+ 000444                     rw_r      <= rw;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
+ 000444                     reg_r     <= reg_addr;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
+ 000444                     reg_phase <= use_reg;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
+ 000444                     byte_cnt  <= (nbytes == 8'd0) ? 8'd1 : nbytes;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
++000393  point: type=expr comment=((nbytes == 8'h0)==0) => 0 hier=tb_i2c_master.dut
++000051  point: type=expr comment=((nbytes == 8'h0)==1) => 1 hier=tb_i2c_master.dut
++000051  point: type=branch comment=cond_then hier=tb_i2c_master.dut
++000393  point: type=branch comment=cond_else hier=tb_i2c_master.dut
+                            // co thanh ghi -> byte dia chi dau tien luon la ghi (W)
+ 000444                     shreg     <= {slave_addr, (use_reg ? 1'b0 : rw)};
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
++000282  point: type=expr comment=(use_reg==0) => 0 hier=tb_i2c_master.dut
++000162  point: type=expr comment=(use_reg==1) => 1 hier=tb_i2c_master.dut
+ 000228                     if (!rw) begin                 // giao dich ghi: chot byte dau
++000228  point: type=branch comment=if hier=tb_i2c_master.dut
++000228  point: type=line comment=if hier=tb_i2c_master.dut
++000216  point: type=branch comment=else hier=tb_i2c_master.dut
++000216  point: type=line comment=else hier=tb_i2c_master.dut
++000228  point: type=expr comment=(rw==0) => 1 hier=tb_i2c_master.dut
++000216  point: type=expr comment=(rw==1) => 0 hier=tb_i2c_master.dut
+ 000228                         wbuf_r      <= wdata;
++000228  point: type=branch comment=if hier=tb_i2c_master.dut
++000228  point: type=line comment=if hier=tb_i2c_master.dut
+ 000228                         wdata_taken <= 1'b1;
++000228  point: type=branch comment=if hier=tb_i2c_master.dut
++000228  point: type=line comment=if hier=tb_i2c_master.dut
+                            end
+ 000444                     ack_err   <= 1'b0;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
+ 000444                     state     <= S_START;
++000444  point: type=branch comment=if hier=tb_i2c_master.dut
++000444  point: type=line comment=if hier=tb_i2c_master.dut
+                        end
+ 58444293             end else if (qtick) begin
++234045  point: type=branch comment=if hier=tb_i2c_master.dut
++234045  point: type=line comment=if hier=tb_i2c_master.dut
++58444293  point: type=branch comment=else hier=tb_i2c_master.dut
++58444293  point: type=line comment=else hier=tb_i2c_master.dut
+ 234045                 phase <= phase + 2'd1;
++234045  point: type=branch comment=if hier=tb_i2c_master.dut
++234045  point: type=line comment=if hier=tb_i2c_master.dut
+        
+ 234045                 case (state)
++234045  point: type=branch comment=if hier=tb_i2c_master.dut
++234045  point: type=line comment=if hier=tb_i2c_master.dut
+                        //------------------------------------------------------------
+                        // START: SDA 1->0 trong khi SCL = 1
+ 002100                 S_START: begin
++002100  point: type=branch comment=case hier=tb_i2c_master.dut
++002100  point: type=line comment=case hier=tb_i2c_master.dut
+ 002100                     case (phase)
++002100  point: type=branch comment=case hier=tb_i2c_master.dut
++002100  point: type=line comment=case hier=tb_i2c_master.dut
+ 000525                         2'd0: sda_oe_r <= 1'b1;            // SDA xuong -> START
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
+ 000525                         2'd2: scl_oe_r <= 1'b1;            // SCL xuong
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
+ 000525                         2'd3: begin                        // dat bit dau tien (MSB)
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
+ 000525                             sda_oe_r <= ~shreg[7];
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
++000024  point: type=expr comment=(shreg[7]==0) => 1 hier=tb_i2c_master.dut
++000501  point: type=expr comment=(shreg[7]==1) => 0 hier=tb_i2c_master.dut
+ 000525                             bit_cnt  <= 3'd7;
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
+ 000525                             state    <= S_ADDR;
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
+                                end
+ 000525                         default: ;
++000525  point: type=branch comment=case hier=tb_i2c_master.dut
++000525  point: type=line comment=case hier=tb_i2c_master.dut
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // Repeated START: dang o SCL = 0, SDA = 1 -> tha SCL len 1
+                        // roi chuyen sang S_START de tao canh xuong SDA
+ 000324                 S_RESTART: begin
++000324  point: type=branch comment=case hier=tb_i2c_master.dut
++000324  point: type=line comment=case hier=tb_i2c_master.dut
+ 000324                     case (phase)
++000324  point: type=branch comment=case hier=tb_i2c_master.dut
++000324  point: type=line comment=case hier=tb_i2c_master.dut
+ 000081                         2'd0: scl_oe_r <= 1'b0;            // SCL len
++000081  point: type=branch comment=case hier=tb_i2c_master.dut
++000081  point: type=line comment=case hier=tb_i2c_master.dut
+ 000081                         2'd3: state    <= S_START;
++000081  point: type=branch comment=case hier=tb_i2c_master.dut
++000081  point: type=line comment=case hier=tb_i2c_master.dut
+ 000162                         default: ;
++000162  point: type=branch comment=case hier=tb_i2c_master.dut
++000162  point: type=line comment=case hier=tb_i2c_master.dut
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // Gui 8 bit (dia chi + R/W, dia chi thanh ghi, du lieu), MSB truoc
+ 113313                 S_ADDR, S_WRITE: begin
++113313  point: type=branch comment=case hier=tb_i2c_master.dut
++113313  point: type=line comment=case hier=tb_i2c_master.dut
+ 113313                     case (phase)
++113313  point: type=branch comment=case hier=tb_i2c_master.dut
++113313  point: type=line comment=case hier=tb_i2c_master.dut
+ 028329                         2'd0: scl_oe_r <= 1'b0;            // SCL len
++028329  point: type=branch comment=case hier=tb_i2c_master.dut
++028329  point: type=line comment=case hier=tb_i2c_master.dut
+ 028329                         2'd2: scl_oe_r <= 1'b1;            // SCL xuong
++028329  point: type=branch comment=case hier=tb_i2c_master.dut
++028329  point: type=line comment=case hier=tb_i2c_master.dut
+ 028326                         2'd3: begin
++028326  point: type=branch comment=case hier=tb_i2c_master.dut
++028326  point: type=line comment=case hier=tb_i2c_master.dut
+ 024786                             if (bit_cnt == 3'd0) begin
++003540  point: type=branch comment=if hier=tb_i2c_master.dut
++003540  point: type=line comment=if hier=tb_i2c_master.dut
++024786  point: type=branch comment=else hier=tb_i2c_master.dut
++024786  point: type=line comment=else hier=tb_i2c_master.dut
+ 003540                                 sda_oe_r <= 1'b0;          // tha SDA cho slave ACK
++003540  point: type=branch comment=if hier=tb_i2c_master.dut
++003540  point: type=line comment=if hier=tb_i2c_master.dut
+ 003540                                 state    <= (state == S_ADDR) ? S_ADDR_ACK : S_WRITE_ACK;
++003540  point: type=branch comment=if hier=tb_i2c_master.dut
++003540  point: type=line comment=if hier=tb_i2c_master.dut
++003018  point: type=expr comment=((state == S_ADDR)==0) => 0 hier=tb_i2c_master.dut
++000522  point: type=expr comment=((state == S_ADDR)==1) => 1 hier=tb_i2c_master.dut
++000522  point: type=branch comment=cond_then hier=tb_i2c_master.dut
++003018  point: type=branch comment=cond_else hier=tb_i2c_master.dut
+ 024786                             end else begin
++024786  point: type=branch comment=else hier=tb_i2c_master.dut
++024786  point: type=line comment=else hier=tb_i2c_master.dut
+ 024786                                 shreg    <= {shreg[6:0], 1'b0};
++024786  point: type=branch comment=else hier=tb_i2c_master.dut
++024786  point: type=line comment=else hier=tb_i2c_master.dut
+ 024786                                 sda_oe_r <= ~shreg[6];     // bit ke tiep
++024786  point: type=branch comment=else hier=tb_i2c_master.dut
++024786  point: type=line comment=else hier=tb_i2c_master.dut
++013158  point: type=expr comment=(shreg[6]==0) => 1 hier=tb_i2c_master.dut
++011628  point: type=expr comment=(shreg[6]==1) => 0 hier=tb_i2c_master.dut
+ 024786                                 bit_cnt  <= bit_cnt - 3'd1;
++024786  point: type=branch comment=else hier=tb_i2c_master.dut
++024786  point: type=line comment=else hier=tb_i2c_master.dut
+                                    end
+                                end
+ 028329                         default: ;
++028329  point: type=branch comment=case hier=tb_i2c_master.dut
++028329  point: type=line comment=case hier=tb_i2c_master.dut
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // Nhan ACK sau byte dia chi
+ 002088                 S_ADDR_ACK: begin
++002088  point: type=branch comment=case hier=tb_i2c_master.dut
++002088  point: type=line comment=case hier=tb_i2c_master.dut
+ 002088                     case (phase)
++002088  point: type=branch comment=case hier=tb_i2c_master.dut
++002088  point: type=line comment=case hier=tb_i2c_master.dut
+ 000522                         2'd0: scl_oe_r <= 1'b0;
++000522  point: type=branch comment=case hier=tb_i2c_master.dut
++000522  point: type=line comment=case hier=tb_i2c_master.dut
+ 000522                         2'd1: ack_err  <= sda_in;          // 0 = ACK, 1 = NACK
++000522  point: type=branch comment=case hier=tb_i2c_master.dut
++000522  point: type=line comment=case hier=tb_i2c_master.dut
+ 000522                         2'd2: scl_oe_r <= 1'b1;
++000522  point: type=branch comment=case hier=tb_i2c_master.dut
++000522  point: type=line comment=case hier=tb_i2c_master.dut
+ 000522                         2'd3: begin
++000522  point: type=branch comment=case hier=tb_i2c_master.dut
++000522  point: type=line comment=case hier=tb_i2c_master.dut
+ 000522                             bit_cnt <= 3'd7;
++000522  point: type=branch comment=case hier=tb_i2c_master.dut
++000522  point: type=line comment=case hier=tb_i2c_master.dut
+ 000012                             if (ack_err) begin             // khong co slave tra loi
++000012  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000012  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000012                                 sda_oe_r <= 1'b1;          // chuan bi STOP
++000012  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000012  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000012                                 state    <= S_STOP;
++000012  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000012  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000159                             end else if (reg_phase) begin  // gui dia chi thanh ghi
++000159  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000159  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000159                                 shreg    <= reg_r;
++000159  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000159  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000159                                 sda_oe_r <= ~reg_r[7];
++000159  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000159  point: type=line comment=elsif hier=tb_i2c_master.dut
++000027  point: type=expr comment=(reg_r[7]==0) => 1 hier=tb_i2c_master.dut
++000132  point: type=expr comment=(reg_r[7]==1) => 0 hier=tb_i2c_master.dut
+ 000159                                 state    <= S_WRITE;
++000159  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000159  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000207                             end else if (rw_r == 1'b0) begin   // byte du lieu dau
++000144  point: type=branch comment=if hier=tb_i2c_master.dut
++000144  point: type=line comment=if hier=tb_i2c_master.dut
++000207  point: type=branch comment=else hier=tb_i2c_master.dut
++000207  point: type=line comment=else hier=tb_i2c_master.dut
+ 000144                                 shreg    <= wbuf_r;
++000144  point: type=branch comment=if hier=tb_i2c_master.dut
++000144  point: type=line comment=if hier=tb_i2c_master.dut
+ 000144                                 sda_oe_r <= ~wbuf_r[7];
++000144  point: type=branch comment=if hier=tb_i2c_master.dut
++000144  point: type=line comment=if hier=tb_i2c_master.dut
++000079  point: type=expr comment=(wbuf_r[7]==0) => 1 hier=tb_i2c_master.dut
++000065  point: type=expr comment=(wbuf_r[7]==1) => 0 hier=tb_i2c_master.dut
+ 000114                                 if (!last_byte) begin          // con byte -> lay tiep
++000030  point: type=branch comment=if hier=tb_i2c_master.dut
++000030  point: type=line comment=if hier=tb_i2c_master.dut
++000114  point: type=branch comment=else hier=tb_i2c_master.dut
++000114  point: type=line comment=else hier=tb_i2c_master.dut
++000030  point: type=expr comment=(last_byte==0) => 1 hier=tb_i2c_master.dut
++000114  point: type=expr comment=(last_byte==1) => 0 hier=tb_i2c_master.dut
+ 000030                                     wbuf_r      <= wdata;
++000030  point: type=branch comment=if hier=tb_i2c_master.dut
++000030  point: type=line comment=if hier=tb_i2c_master.dut
+ 000030                                     wdata_taken <= 1'b1;
++000030  point: type=branch comment=if hier=tb_i2c_master.dut
++000030  point: type=line comment=if hier=tb_i2c_master.dut
+                                        end
+ 000144                                 state    <= S_WRITE;
++000144  point: type=branch comment=if hier=tb_i2c_master.dut
++000144  point: type=line comment=if hier=tb_i2c_master.dut
+ 000207                             end else begin
++000207  point: type=branch comment=else hier=tb_i2c_master.dut
++000207  point: type=line comment=else hier=tb_i2c_master.dut
+ 000207                                 sda_oe_r <= 1'b0;          // tha SDA de slave gui data
++000207  point: type=branch comment=else hier=tb_i2c_master.dut
++000207  point: type=line comment=else hier=tb_i2c_master.dut
+ 000207                                 state    <= S_READ;
++000207  point: type=branch comment=else hier=tb_i2c_master.dut
++000207  point: type=line comment=else hier=tb_i2c_master.dut
+                                    end
+                                end
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // Nhan ACK sau byte ghi (dia chi thanh ghi hoac du lieu)
+ 012072                 S_WRITE_ACK: begin
++012072  point: type=branch comment=case hier=tb_i2c_master.dut
++012072  point: type=line comment=case hier=tb_i2c_master.dut
+ 012072                     case (phase)
++012072  point: type=branch comment=case hier=tb_i2c_master.dut
++012072  point: type=line comment=case hier=tb_i2c_master.dut
+ 003018                         2'd0: scl_oe_r <= 1'b0;
++003018  point: type=branch comment=case hier=tb_i2c_master.dut
++003018  point: type=line comment=case hier=tb_i2c_master.dut
+ 003018                         2'd1: ack_err  <= sda_in;
++003018  point: type=branch comment=case hier=tb_i2c_master.dut
++003018  point: type=line comment=case hier=tb_i2c_master.dut
+ 003018                         2'd2: scl_oe_r <= 1'b1;
++003018  point: type=branch comment=case hier=tb_i2c_master.dut
++003018  point: type=line comment=case hier=tb_i2c_master.dut
+ 003018                         2'd3: begin
++003018  point: type=branch comment=case hier=tb_i2c_master.dut
++003018  point: type=line comment=case hier=tb_i2c_master.dut
+ 003018                             bit_cnt <= 3'd7;
++003018  point: type=branch comment=case hier=tb_i2c_master.dut
++003018  point: type=line comment=case hier=tb_i2c_master.dut
+%000009                             if (ack_err) begin             // slave tu choi -> dung
+-000009  point: type=branch comment=elsif hier=tb_i2c_master.dut
+-000009  point: type=line comment=elsif hier=tb_i2c_master.dut
+%000009                                 sda_oe_r <= 1'b1;
+-000009  point: type=branch comment=elsif hier=tb_i2c_master.dut
+-000009  point: type=line comment=elsif hier=tb_i2c_master.dut
+%000009                                 state    <= S_STOP;
+-000009  point: type=branch comment=elsif hier=tb_i2c_master.dut
+-000009  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000156                             end else if (reg_phase) begin
++000156  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000156  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000156                                 reg_phase <= 1'b0;
++000156  point: type=branch comment=elsif hier=tb_i2c_master.dut
++000156  point: type=line comment=elsif hier=tb_i2c_master.dut
+ 000081                                 if (rw_r) begin            // doc thanh ghi -> Sr
++000081  point: type=branch comment=if hier=tb_i2c_master.dut
++000081  point: type=line comment=if hier=tb_i2c_master.dut
++000075  point: type=branch comment=else hier=tb_i2c_master.dut
++000075  point: type=line comment=else hier=tb_i2c_master.dut
+ 000081                                     shreg    <= {addr_r, 1'b1};
++000081  point: type=branch comment=if hier=tb_i2c_master.dut
++000081  point: type=line comment=if hier=tb_i2c_master.dut
+ 000081                                     sda_oe_r <= 1'b0;      // SDA = 1 truoc khi SCL len
++000081  point: type=branch comment=if hier=tb_i2c_master.dut
++000081  point: type=line comment=if hier=tb_i2c_master.dut
+ 000081                                     state    <= S_RESTART;
++000081  point: type=branch comment=if hier=tb_i2c_master.dut
++000081  point: type=line comment=if hier=tb_i2c_master.dut
+ 000075                                 end else begin             // ghi thanh ghi -> byte du lieu dau
++000075  point: type=branch comment=else hier=tb_i2c_master.dut
++000075  point: type=line comment=else hier=tb_i2c_master.dut
+ 000075                                     shreg    <= wbuf_r;
++000075  point: type=branch comment=else hier=tb_i2c_master.dut
++000075  point: type=line comment=else hier=tb_i2c_master.dut
+ 000075                                     sda_oe_r <= ~wbuf_r[7];
++000075  point: type=branch comment=else hier=tb_i2c_master.dut
++000075  point: type=line comment=else hier=tb_i2c_master.dut
++000037  point: type=expr comment=(wbuf_r[7]==0) => 1 hier=tb_i2c_master.dut
++000038  point: type=expr comment=(wbuf_r[7]==1) => 0 hier=tb_i2c_master.dut
+ 000049                                     if (!last_byte) begin
++000049  point: type=branch comment=if hier=tb_i2c_master.dut
++000049  point: type=line comment=if hier=tb_i2c_master.dut
++000026  point: type=branch comment=else hier=tb_i2c_master.dut
++000026  point: type=line comment=else hier=tb_i2c_master.dut
++000049  point: type=expr comment=(last_byte==0) => 1 hier=tb_i2c_master.dut
++000026  point: type=expr comment=(last_byte==1) => 0 hier=tb_i2c_master.dut
+ 000049                                         wbuf_r      <= wdata;
++000049  point: type=branch comment=if hier=tb_i2c_master.dut
++000049  point: type=line comment=if hier=tb_i2c_master.dut
+ 000049                                         wdata_taken <= 1'b1;
++000049  point: type=branch comment=if hier=tb_i2c_master.dut
++000049  point: type=line comment=if hier=tb_i2c_master.dut
+                                            end
+ 000075                                     state    <= S_WRITE;
++000075  point: type=branch comment=else hier=tb_i2c_master.dut
++000075  point: type=line comment=else hier=tb_i2c_master.dut
+                                        end
+ 002640                             end else if (last_byte) begin
++000213  point: type=branch comment=if hier=tb_i2c_master.dut
++000213  point: type=line comment=if hier=tb_i2c_master.dut
++002640  point: type=branch comment=else hier=tb_i2c_master.dut
++002640  point: type=line comment=else hier=tb_i2c_master.dut
+ 000213                                 sda_oe_r <= 1'b1;
++000213  point: type=branch comment=if hier=tb_i2c_master.dut
++000213  point: type=line comment=if hier=tb_i2c_master.dut
+ 000213                                 state    <= S_STOP;
++000213  point: type=branch comment=if hier=tb_i2c_master.dut
++000213  point: type=line comment=if hier=tb_i2c_master.dut
+ 002640                             end else begin                 // byte du lieu ke tiep
++002640  point: type=branch comment=else hier=tb_i2c_master.dut
++002640  point: type=line comment=else hier=tb_i2c_master.dut
+ 002640                                 byte_cnt <= byte_cnt - 8'd1;
++002640  point: type=branch comment=else hier=tb_i2c_master.dut
++002640  point: type=line comment=else hier=tb_i2c_master.dut
+ 002640                                 shreg    <= wbuf_r;
++002640  point: type=branch comment=else hier=tb_i2c_master.dut
++002640  point: type=line comment=else hier=tb_i2c_master.dut
+ 002640                                 sda_oe_r <= ~wbuf_r[7];
++002640  point: type=branch comment=else hier=tb_i2c_master.dut
++002640  point: type=line comment=else hier=tb_i2c_master.dut
++001329  point: type=expr comment=(wbuf_r[7]==0) => 1 hier=tb_i2c_master.dut
++001311  point: type=expr comment=(wbuf_r[7]==1) => 0 hier=tb_i2c_master.dut
+ 002564                                 if (byte_cnt > 8'd2) begin // sau byte nay van con byte
++002564  point: type=branch comment=if hier=tb_i2c_master.dut
++002564  point: type=line comment=if hier=tb_i2c_master.dut
++000076  point: type=branch comment=else hier=tb_i2c_master.dut
++000076  point: type=line comment=else hier=tb_i2c_master.dut
+ 002564                                     wbuf_r      <= wdata;
++002564  point: type=branch comment=if hier=tb_i2c_master.dut
++002564  point: type=line comment=if hier=tb_i2c_master.dut
+ 002564                                     wdata_taken <= 1'b1;
++002564  point: type=branch comment=if hier=tb_i2c_master.dut
++002564  point: type=line comment=if hier=tb_i2c_master.dut
+                                        end
+ 002640                                 state    <= S_WRITE;
++002640  point: type=branch comment=else hier=tb_i2c_master.dut
++002640  point: type=line comment=else hier=tb_i2c_master.dut
+                                    end
+                                end
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // Doc 8 bit tu slave
+ 091008                 S_READ: begin
++091008  point: type=branch comment=case hier=tb_i2c_master.dut
++091008  point: type=line comment=case hier=tb_i2c_master.dut
+ 091008                     case (phase)
++091008  point: type=branch comment=case hier=tb_i2c_master.dut
++091008  point: type=line comment=case hier=tb_i2c_master.dut
+ 022752                         2'd0: scl_oe_r <= 1'b0;
++022752  point: type=branch comment=case hier=tb_i2c_master.dut
++022752  point: type=line comment=case hier=tb_i2c_master.dut
+ 022752                         2'd1: shreg    <= {shreg[6:0], sda_in};   // lay mau
++022752  point: type=branch comment=case hier=tb_i2c_master.dut
++022752  point: type=line comment=case hier=tb_i2c_master.dut
+ 022752                         2'd2: scl_oe_r <= 1'b1;
++022752  point: type=branch comment=case hier=tb_i2c_master.dut
++022752  point: type=line comment=case hier=tb_i2c_master.dut
+ 022752                         2'd3: begin
++022752  point: type=branch comment=case hier=tb_i2c_master.dut
++022752  point: type=line comment=case hier=tb_i2c_master.dut
+ 019908                             if (bit_cnt == 3'd0) begin
++002844  point: type=branch comment=if hier=tb_i2c_master.dut
++002844  point: type=line comment=if hier=tb_i2c_master.dut
++019908  point: type=branch comment=else hier=tb_i2c_master.dut
++019908  point: type=line comment=else hier=tb_i2c_master.dut
+ 002844                                 rdata       <= shreg;
++002844  point: type=branch comment=if hier=tb_i2c_master.dut
++002844  point: type=line comment=if hier=tb_i2c_master.dut
+ 002844                                 rdata_valid <= 1'b1;
++002844  point: type=branch comment=if hier=tb_i2c_master.dut
++002844  point: type=line comment=if hier=tb_i2c_master.dut
+                                        // con byte -> ACK (keo SDA), byte cuoi -> NACK (tha)
+ 002844                                 sda_oe_r    <= ~last_byte;
++002844  point: type=branch comment=if hier=tb_i2c_master.dut
++002844  point: type=line comment=if hier=tb_i2c_master.dut
++002637  point: type=expr comment=(last_byte==0) => 1 hier=tb_i2c_master.dut
++000207  point: type=expr comment=(last_byte==1) => 0 hier=tb_i2c_master.dut
+ 002844                                 state       <= S_READ_ACK;
++002844  point: type=branch comment=if hier=tb_i2c_master.dut
++002844  point: type=line comment=if hier=tb_i2c_master.dut
+ 019908                             end else begin
++019908  point: type=branch comment=else hier=tb_i2c_master.dut
++019908  point: type=line comment=else hier=tb_i2c_master.dut
+ 019908                                 bit_cnt  <= bit_cnt - 3'd1;
++019908  point: type=branch comment=else hier=tb_i2c_master.dut
++019908  point: type=line comment=else hier=tb_i2c_master.dut
+                                    end
+                                end
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // Master gui ACK (con doc tiep) hoac NACK (byte cuoi)
+ 011376                 S_READ_ACK: begin
++011376  point: type=branch comment=case hier=tb_i2c_master.dut
++011376  point: type=line comment=case hier=tb_i2c_master.dut
+ 011376                     case (phase)
++011376  point: type=branch comment=case hier=tb_i2c_master.dut
++011376  point: type=line comment=case hier=tb_i2c_master.dut
+ 002844                         2'd0: scl_oe_r <= 1'b0;
++002844  point: type=branch comment=case hier=tb_i2c_master.dut
++002844  point: type=line comment=case hier=tb_i2c_master.dut
+ 002844                         2'd2: scl_oe_r <= 1'b1;
++002844  point: type=branch comment=case hier=tb_i2c_master.dut
++002844  point: type=line comment=case hier=tb_i2c_master.dut
+ 002844                         2'd3: begin
++002844  point: type=branch comment=case hier=tb_i2c_master.dut
++002844  point: type=line comment=case hier=tb_i2c_master.dut
+ 002844                             bit_cnt <= 3'd7;
++002844  point: type=branch comment=case hier=tb_i2c_master.dut
++002844  point: type=line comment=case hier=tb_i2c_master.dut
+ 002637                             if (last_byte) begin
++000207  point: type=branch comment=if hier=tb_i2c_master.dut
++000207  point: type=line comment=if hier=tb_i2c_master.dut
++002637  point: type=branch comment=else hier=tb_i2c_master.dut
++002637  point: type=line comment=else hier=tb_i2c_master.dut
+ 000207                                 sda_oe_r <= 1'b1;
++000207  point: type=branch comment=if hier=tb_i2c_master.dut
++000207  point: type=line comment=if hier=tb_i2c_master.dut
+ 000207                                 state    <= S_STOP;
++000207  point: type=branch comment=if hier=tb_i2c_master.dut
++000207  point: type=line comment=if hier=tb_i2c_master.dut
+ 002637                             end else begin
++002637  point: type=branch comment=else hier=tb_i2c_master.dut
++002637  point: type=line comment=else hier=tb_i2c_master.dut
+ 002637                                 byte_cnt <= byte_cnt - 8'd1;
++002637  point: type=branch comment=else hier=tb_i2c_master.dut
++002637  point: type=line comment=else hier=tb_i2c_master.dut
+ 002637                                 sda_oe_r <= 1'b0;          // tha SDA cho slave
++002637  point: type=branch comment=else hier=tb_i2c_master.dut
++002637  point: type=line comment=else hier=tb_i2c_master.dut
+ 002637                                 state    <= S_READ;
++002637  point: type=branch comment=else hier=tb_i2c_master.dut
++002637  point: type=line comment=else hier=tb_i2c_master.dut
+                                    end
+                                end
+ 002844                         default: ;
++002844  point: type=branch comment=case hier=tb_i2c_master.dut
++002844  point: type=line comment=case hier=tb_i2c_master.dut
+                            endcase
+                        end
+        
+                        //------------------------------------------------------------
+                        // STOP: SDA 0->1 trong khi SCL = 1
+ 001764                 S_STOP: begin
++001764  point: type=branch comment=case hier=tb_i2c_master.dut
++001764  point: type=line comment=case hier=tb_i2c_master.dut
+ 001764                     case (phase)
++001764  point: type=branch comment=case hier=tb_i2c_master.dut
++001764  point: type=line comment=case hier=tb_i2c_master.dut
+ 000441                         2'd0: scl_oe_r <= 1'b0;            // SCL len
++000441  point: type=branch comment=case hier=tb_i2c_master.dut
++000441  point: type=line comment=case hier=tb_i2c_master.dut
+ 000441                         2'd2: sda_oe_r <= 1'b0;            // SDA len -> STOP
++000441  point: type=branch comment=case hier=tb_i2c_master.dut
++000441  point: type=line comment=case hier=tb_i2c_master.dut
+ 000441                         2'd3: begin
++000441  point: type=branch comment=case hier=tb_i2c_master.dut
++000441  point: type=line comment=case hier=tb_i2c_master.dut
+ 000441                             done  <= 1'b1;
++000441  point: type=branch comment=case hier=tb_i2c_master.dut
++000441  point: type=line comment=case hier=tb_i2c_master.dut
+ 000441                             state <= S_IDLE;
++000441  point: type=branch comment=case hier=tb_i2c_master.dut
++000441  point: type=line comment=case hier=tb_i2c_master.dut
+                                end
+ 000441                         default: ;
++000441  point: type=branch comment=case hier=tb_i2c_master.dut
++000441  point: type=line comment=case hier=tb_i2c_master.dut
+                            endcase
+                        end
+        
+%000000                 default: state <= S_IDLE;
+-000000  point: type=branch comment=case hier=tb_i2c_master.dut
+-000000  point: type=line comment=case hier=tb_i2c_master.dut
+                        endcase
+                    end
+                end
+            end
+        
+            //--------------------------------------------------------------------------
+            // Gan bo kiem tra SVA (chi khi mo phong/kiem chung, khong anh huong tong hop)
+            //--------------------------------------------------------------------------
+        `ifdef I2C_ASSERT
+            i2c_master_sva u_sva (
+                .clk         (clk),
+                .rst_n       (rst_n),
+                .state       (state),
+                .scl_oe      (scl_oe_r),
+                .sda_oe      (sda_oe_r),
+                .busy        (busy),
+                .done        (done),
+                .ack_err     (ack_err),
+                .rdata_valid (rdata_valid),
+                .wdata_taken (wdata_taken),
+                .addr_r      (addr_r),
+                .rw_r        (rw_r),
+                .reg_r       (reg_r),
+                .byte_cnt    (byte_cnt)
+            );
+        `endif
+        
+        endmodule
+        

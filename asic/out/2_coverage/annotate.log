@@ -1,0 +1,13 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\verilator_coverage_bin.exe --annotate D:\I2C_IP\i2c_hoang\asic\out\_work\cov_annotate --annotate-points D:\I2C_IP\i2c_hoang\asic\out\2_coverage\coverage_seed1.dat D:\I2C_IP\i2c_hoang\asic\out\2_coverage\coverage_seed42.dat D:\I2C_IP\i2c_hoang\asic\out\2_coverage\coverage_seed2026.dat
+Coverage Summary:
+  line      :  88.9% (523/588)
+  toggle    :  84.4% (809/958)
+  branch    :  83.1% (330/397)
+  expr      :  66.4% (235/354)
+  fsm_state :   0.0% (  0/ 15)
+  fsm_arc   :   0.0% (  0/  0)
+Annotation Summary:
+  lines with all attached points covered : 48.3%  (432/894)
+See lines with '%00' in D:\I2C_IP\i2c_hoang\asic\out\_work\cov_annotate
+
+[rc=0, 0.0 s]

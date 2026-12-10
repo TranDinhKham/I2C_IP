@@ -1,0 +1,29 @@
+
+7. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      491 wires
+      619 wire bits
+       38 public wires
+      121 public wire bits
+       19 ports
+       53 port bits
+      569 cells
+       43   $_ANDNOT_
+      122   $_AND_
+       65   $_DFFE_PN0P_
+        4   $_DFFE_PN1P_
+        3   $_DFF_PN0_
+        4   $_DFF_PN1_
+       78   $_MUX_
+       76   $_NAND_
+       40   $_NOR_
+       42   $_NOT_
+       13   $_ORNOT_
+       71   $_OR_
+        7   $_XNOR_
+        1   $_XOR_
+

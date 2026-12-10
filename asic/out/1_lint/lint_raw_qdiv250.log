@@ -1,0 +1,10 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\verilator_bin.exe --lint-only -Wall rtl/i2c_master.v --top-module i2c_master
+%Warning-WIDTHEXPAND: rtl\i2c_master.v:129:29: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'div_cnt' generates 8 bits.
+                                             : ... note: In instance 'i2c_master'
+  129 |     wire qtick   = (div_cnt == QDIV - 1) && !stretch;
+      |                             ^~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.055
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+
+[rc=1, 0.1 s]

@@ -1,0 +1,3 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\iverilog.exe -g2012 -DFUNCTIONAL -DUNIT_DELAY=#0.1 -DI2C_ASSERT -DSCAN_NETLIST -o D:\I2C_IP\i2c_hoang\asic\out\_work\gate_scan.vvp D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\verilog\primitives.v D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\verilog\sky130_fd_sc_hd.v D:\I2C_IP\i2c_hoang\asic\out\_work\gate_scan.v asic/gate_shim.sv rtl/i2c_master_sva.sv tb/i2c_slave_model.sv tb/tb_i2c_master.sv
+
+[rc=0, 0.4 s]

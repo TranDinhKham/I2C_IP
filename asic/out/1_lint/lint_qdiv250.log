@@ -1,0 +1,6 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\verilator_bin.exe --lint-only -Wall asic/lint_waiver.vlt rtl/i2c_master.v --top-module i2c_master
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-475-g098158e4a (mod)
+- Verilator: Built from 0.051 MB sources in 3 modules, into 0.071 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.015 s (elab=0.002, cvt=0.006, bld=0.000); cpu 0.000 s on 1 threads; allocated 15.418 MB
+
+[rc=0, 0.0 s]

@@ -1,0 +1,4 @@
+$ C:\Users\User\AppData\Local\Programs\Python\Python311\python.exe -I asic/scan_insert.py D:\I2C_IP\i2c_hoang\asic\out\4_synth\i2c_master_sky130.v D:\I2C_IP\i2c_hoang\asic\out\5_scan\i2c_master_sky130_scan.v D:\I2C_IP\i2c_hoang\asic\out\5_scan\scan_chain.txt
+scan_insert: 76 FF -> chuoi scan, ghi D:\I2C_IP\i2c_hoang\asic\out\5_scan\i2c_master_sky130_scan.v
+
+[rc=0, 0.1 s]

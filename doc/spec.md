@@ -281,3 +281,20 @@ Danh sách do nhóm duyệt ngày 04/12/2026. Nhóm A là yêu cầu cốt lõi 
 | LIM-05 | Timing bus đo trong mô phỏng số với pull-up lý tưởng; không có thời gian sườn, điện dung, nhiễu |
 | LIM-06 | Mô phỏng timing sau route (SDF) chưa hoàn tất. Không nạp và đo trên board thật (phạm vi đã chốt dùng mô phỏng mức board) |
 | LIM-07 | Chưa kiểm Vivado từ chối cấu hình tham số sai |
+
+## 8. Luồng ASIC front-end (bổ sung 12/2026)
+
+Các mục tiêu dưới đây được đặt **sau** khi đồ án đã nộp (12/2026), khi bổ sung luồng front-end ASIC cho lõi A trên thư viện Sky130 HD. Chúng không thuộc danh sách nghiệm thu ở mục 7. RTL không đổi (SHA256 `f7b87e1f…`). Chi tiết cách làm và log: [ke_hoach_bo_sung_front_end.md](ke_hoach_bo_sung_front_end.md); kết quả máy đọc: `asic/out/summary.json`.
+
+| Mã | Mục tiêu | Ngưỡng | Đạt được | Trạng thái |
+|---|---|---|---|---|
+| ASIC-01 | Lint Verilator `-Wall` sạch ở QDIV 250/2/1 | 0 cảnh báo chưa xét | 1 cảnh báo `WIDTHEXPAND` đã xét, miễn trừ có lý do; 0 còn lại | Đạt |
+| ASIC-02 | Code coverage của `i2c_master.v` (gộp 3 seed) | ≥ 95 %, mọi điểm chưa phủ có giải thích | 99,6 % (446/448); chỉ nhánh `default` FSM không thể đạt (A1) | Đạt |
+| ASIC-03 | Tổng hợp Sky130 HD, clock 100 MHz | Không latch, `check` 0 lỗi | 401 cell, 76 FF, 3759,9 µm² | Đạt |
+| ASIC-04 | Chèn scan, 1 chuỗi | Mọi FF có trong chuỗi; test chuỗi PASS | 76/76 FF, 4250,3 µm² (+13,0 %), 336 kiểm tra PASS | Đạt |
+| ASIC-05 | Netlist chạy T1–T21 như RTL | Cùng số kiểm tra PASS, SVA 0 | 2067 / 2060 / 2054 (seed 1 / 42 / 2026) | Đạt |
+| ASIC-06 | Tương đương RTL ↔ netlist (có và không scan) | Mọi điểm được chứng minh | 77/77 cả hai | Đạt |
+| ASIC-07 | STA trước layout, setup ở ss và hold ở ff | Slack ≥ 0 | Setup +2,678 ns (ss), hold +0,147 ns (ff); Fmax ≈ 137 MHz | Đạt |
+| ASIC-08 | Công suất ở tt, 100 MHz | Báo cáo được (chưa đặt ngưỡng) | ≈ 0,32 mW theo VCD mô phỏng netlist | Ghi nhận |
+
+Giới hạn: chưa có ATPG, mô phỏng SDF và sửa design rule cho các net fanout lớn (`rst_n`, `scan_en`). Đây là việc của back-end, nằm ngoài phạm vi.

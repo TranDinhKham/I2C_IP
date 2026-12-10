@@ -1,0 +1,4 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\yosys.exe -q -l D:\I2C_IP\i2c_hoang\asic\out\7_lec\lec_neg_mutant.full.log D:\I2C_IP\i2c_hoang\asic\out\7_lec\lec_neg_mutant.ys
+ERROR: Found 10 unproven $equiv cells in 'equiv_status -assert'.
+
+[rc=1, 13.1 s]

@@ -1,0 +1,35 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\verilator_bin.exe --lint-only -Wall asic/lint_waiver.vlt rtl/i2c_master.v fpga/debounce.v fpga/basys3_top_reg.v --top-module basys3_top_reg
+%Warning-PINCONNECTEMPTY: fpga\basys3_top_reg.v:58:84: Instance pin connected by name with empty reference: 'btn_level'
+   58 |     debounce #(.CNT_MAX(DB_CNT)) u_db_c (.clk(clk), .rst_n(rst_n), .btn_in(btnC), .btn_level(), .btn_pulse(pulse_c));
+      |                                                                                    ^~~~~~~~~
+                          ... For warning description see https://verilator.org/warn/PINCONNECTEMPTY?v=5.055
+                          ... Use "/* verilator lint_off PINCONNECTEMPTY */" and lint_on around source to disable this message.
+%Warning-PINCONNECTEMPTY: fpga\basys3_top_reg.v:59:84: Instance pin connected by name with empty reference: 'btn_level'
+   59 |     debounce #(.CNT_MAX(DB_CNT)) u_db_l (.clk(clk), .rst_n(rst_n), .btn_in(btnL), .btn_level(), .btn_pulse(pulse_l));
+      |                                                                                    ^~~~~~~~~
+%Warning-PINCONNECTEMPTY: fpga\basys3_top_reg.v:60:84: Instance pin connected by name with empty reference: 'btn_level'
+   60 |     debounce #(.CNT_MAX(DB_CNT)) u_db_r (.clk(clk), .rst_n(rst_n), .btn_in(btnR), .btn_level(), .btn_pulse(pulse_r));
+      |                                                                                    ^~~~~~~~~
+%Warning-PROCASSINIT: fpga\basys3_top_reg.v:47:26: Procedural assignment to declaration with initial value: 'rst_sync'
+                                                 : ... note: In instance 'basys3_top_reg'
+                                                 : ... Location of variable initialization
+   47 |     reg [1:0] rst_sync = 2'b00;
+      |                          ^~~~~
+                      fpga\basys3_top_reg.v:49:19: ... Location of variable process write
+                                                 : ... Perhaps should initialize instead using a reset in this process
+   49 |         if (btnU) rst_sync <= 2'b00;
+      |                   ^~~~~~~~
+                      ... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.055
+                      ... Use "/* verilator lint_off PROCASSINIT */" and lint_on around source to disable this message.
+%Warning-SYNCASYNCNET: fpga\basys3_top_reg.v:47:15: Signal flopped as both synchronous and async: 'basys3_top_reg.rst_sync'
+                       fpga\basys3_top_reg.v:47:15: ... Location of async usage
+   47 |     reg [1:0] rst_sync = 2'b00;
+      |               ^~~~~~~~
+                       fpga\basys3_top_reg.v:50:32: ... Location of sync usage
+   50 |         else      rst_sync <= {rst_sync[0], 1'b1};
+      |                                ^~~~~~~~
+                       ... For warning description see https://verilator.org/warn/SYNCASYNCNET?v=5.055
+                       ... Use "/* verilator lint_off SYNCASYNCNET */" and lint_on around source to disable this message.
+%Error: Exiting due to 5 warning(s)
+
+[rc=1, 0.0 s]

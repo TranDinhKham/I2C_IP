@@ -1,0 +1,14 @@
+$ C:\Users\User\AppData\Local\Programs\Python\Python311\python.exe -I asic/cov_summary.py D:\I2C_IP\i2c_hoang\asic\out\2_coverage\coverage_seed1.dat D:\I2C_IP\i2c_hoang\asic\out\2_coverage\coverage_seed42.dat D:\I2C_IP\i2c_hoang\asic\out\2_coverage\coverage_seed2026.dat --file i2c_master.v --hier tb_i2c_master.dut --list
+Coverage cho i2c_master.v (hier tb_i2c_master.dut), gop 3 lan chay
+loai           phu    tong    ti le
+toggle         244     244   100.0%
+line            79      80    98.8%
+branch          80      81    98.8%
+expr            43      43   100.0%
+TONG           446     448    99.6%
+
+Diem chua phu (count = 0):
+  branch  dong  368  case  [tb_i2c_master.dut]
+  line    dong  368  case  [tb_i2c_master.dut]
+
+[rc=0, 0.1 s]

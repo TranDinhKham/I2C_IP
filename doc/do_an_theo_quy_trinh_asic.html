@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồ án I2C Master nhìn theo quy trình thiết kế ASIC</title>
+<style>
+:root{
+  --bg:#f6f5f1; --paper:#ffffff; --ink:#1c2330; --muted:#596273; --line:#e2ded4; --soft:#f2f0ea;
+  --accent:#1f5fa8;
+  --done:#156c43; --done-bg:#e2f2e9;
+  --fpga:#1d5aa0; --fpga-bg:#e5eef9;
+  --part:#8f5300; --part-bg:#fcefd8;
+  --na:#555d68;  --na-bg:#eceef1;
+  --slide:#44489c; --slide-bg:#eef0fb;
+  --warn:#a8281c; --warn-bg:#fcebe9;
+  --key:#6f5200; --key-bg:#fff7dc;
+  --code-bg:#f4f3ef;
+  --mono: Consolas, "Cascadia Mono", "DejaVu Sans Mono", Menlo, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1260px;margin:0 auto;padding:0 20px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:22px 6px 22px 0;font-size:14px}
+nav.toc .brand{font-weight:700;font-size:15px;line-height:1.35;margin:0 0 6px}
+nav.toc .brand small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+nav.toc .part{margin:16px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+nav.toc a{display:block;padding:4px 10px;border-left:3px solid transparent;color:var(--ink);text-decoration:none;border-radius:0 6px 6px 0;line-height:1.4}
+nav.toc a:hover{background:var(--soft)}
+nav.toc a.active{border-left-color:var(--accent);background:#e9eff8;color:var(--accent);font-weight:600}
+main{padding:22px 0 64px;min-width:0}
+header.hero{padding:26px 30px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:22px}
+.hero h1{font-size:30px;line-height:1.25;margin:0 0 10px}
+.hero .lead{font-size:17.5px;color:#2f3846;margin:0 0 14px}
+.meta{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 30px;margin:0 0 22px;scroll-margin-top:12px}
+section h2{font-size:24px;line-height:1.3;margin:0 0 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+section h3{font-size:19px;margin:28px 0 8px;line-height:1.35}
+section h4{font-size:16px;margin:20px 0 6px}
+.partlabel{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px 4px}
+.no{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 9px;border-radius:18px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}
+.pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 11px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.pill.done{color:var(--done);background:var(--done-bg)}
+.pill.fpga{color:var(--fpga);background:var(--fpga-bg)}
+.pill.part{color:var(--part);background:var(--part-bg)}
+.pill.na{color:var(--na);background:var(--na-bg)}
+td .pill{font-size:11px;padding:2px 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.callout{border-radius:10px;padding:14px 18px;border-left:4px solid;margin:14px 0}
+.grid2 .callout{margin:0}
+.callout>h4{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.callout p{margin:6px 0}
+.callout ul,.callout ol{margin:6px 0;padding-left:20px}
+.callout li{margin:3px 0}
+.callout.slide{background:var(--slide-bg);border-color:var(--slide)} .callout.slide>h4{color:var(--slide)}
+.callout.proj{background:var(--done-bg);border-color:var(--done)} .callout.proj>h4{color:var(--done)}
+.callout.gap{background:var(--part-bg);border-color:var(--part)} .callout.gap>h4{color:var(--part)}
+.callout.key{background:var(--key-bg);border-color:#c9a227} .callout.key>h4{color:var(--key)}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn)} .callout.warn>h4{color:var(--warn)}
+.callout.loop{background:#f3f0fb;border-color:#7a5bc0} .callout.loop>h4{color:#5b3fa0}
+.callout.add{background:#e3f3f1;border-color:#0d7068} .callout.add>h4{color:#0d7068}
+.pill.asic{color:#0d7068;background:#d6eeeb}
+tr.sub td{background:#f7fbfa}
+.cite{font-size:.84em;color:var(--slide);font-weight:600;white-space:nowrap}
+.note{font-size:13.5px;color:var(--muted)}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--soft);font-weight:600;border-bottom:2px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+td.nowrap{white-space:nowrap}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.ln{color:#9aa0aa;user-select:none}
+.cm{color:#6b7480;font-style:italic}
+.kw{color:#7a3e9d;font-weight:600}
+.hl{background:#fff1b8}
+.ok{color:var(--done);font-weight:700}
+.bad{color:var(--warn);font-weight:700}
+figure{margin:18px 0}
+figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:10px 0;background:#fcfcfa}
+details[open]{background:#fff}
+summary{cursor:pointer;font-weight:600}
+details>*:not(summary){margin-top:8px}
+details ol,details ul{padding-left:22px}
+ol.steps>li{margin:6px 0}
+footer{font-size:13.5px;color:var(--muted);padding:8px 4px 0}
+footer ul{padding-left:20px}
+
+/* sơ đồ quy trình */
+.flowsvg,.stasvg{width:100%;height:auto;display:block}
+.flowsvg text,.stasvg text{font-family:inherit}
+.flowsvg .band-fe{fill:#edf2fa}
+.flowsvg .band-be{fill:#f4efe4}
+.flowsvg .bandlabel{font-size:12.5px;font-weight:700;letter-spacing:.06em;fill:var(--muted)}
+.flowsvg .box{fill:#fff;stroke:#c8c2b4;stroke-width:1.2}
+.flowsvg .box.gate{stroke:var(--slide);stroke-width:2}
+.flowsvg a:hover .box,.flowsvg a:focus .box{stroke:var(--accent);stroke-width:2.6}
+.flowsvg .t{font-size:15px;font-weight:600;fill:var(--ink)}
+.flowsvg .s{font-size:12.5px;fill:var(--muted)}
+.flowsvg .lt{font-size:13px;font-weight:700;fill:var(--ink)}
+.flowsvg .p-done{fill:var(--done-bg)} .flowsvg .p-fpga{fill:var(--fpga-bg)} .flowsvg .p-part{fill:var(--part-bg)} .flowsvg .p-na{fill:var(--na-bg)}
+.flowsvg .pt{font-size:11px;font-weight:700;letter-spacing:.03em;text-anchor:middle}
+.flowsvg .pt-done{fill:var(--done)} .flowsvg .pt-fpga{fill:var(--fpga)} .flowsvg .pt-part{fill:var(--part)} .flowsvg .pt-na{fill:var(--na)}
+.flowsvg .arr{stroke:#7b8390;stroke-width:1.6;fill:none}
+.flowsvg .handoff{stroke:var(--accent);stroke-width:2;fill:none}
+.flowsvg .loopln{stroke:var(--slide);stroke-width:1.4;stroke-dasharray:4 3;fill:none}
+.flowsvg .ah-gray{fill:#7b8390} .flowsvg .ah-blue{fill:var(--accent)} .flowsvg .ah-slide{fill:var(--slide)}
+.flowsvg .gl{fill:var(--slide)}
+
+/* sơ đồ đường găng */
+.stasvg .sbox{fill:#fff;stroke:#9aa3b0;stroke-width:1.3}
+.stasvg .sbox.ff{fill:#eef3fb;stroke:#1d5aa0}
+.stasvg .sbox.lut{fill:#fdf3e3;stroke:#b07a2a}
+.stasvg .sbox.clk{fill:#f1f1f4;stroke:#7b8390}
+.stasvg .bt{font-size:13px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.stasvg .bs{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+.stasvg .dl{font-size:11.5px;fill:#8f5300;text-anchor:middle}
+.stasvg .dlc{font-size:11.5px;fill:#1d5aa0;text-anchor:middle}
+.stasvg .wire{stroke:#5b6472;stroke-width:1.5;fill:none}
+.stasvg .clkw{stroke:#1d5aa0;stroke-width:1.5;fill:none;stroke-dasharray:5 3}
+.stasvg .seg-clk{fill:#dbe6f5} .stasvg .seg-cq{fill:#f7d9a8} .stasvg .seg-data{fill:#efb15f} .stasvg .seg-req{fill:#cfe9d9}
+.stasvg .segt{font-size:11.5px;fill:var(--ink);text-anchor:middle}
+.stasvg .rl{font-size:12px;font-weight:700;fill:var(--ink)}
+.stasvg .mark{stroke:#1c2330;stroke-width:1.1;stroke-dasharray:3 3}
+.stasvg .slack{stroke:var(--done);stroke-width:1.8}
+.stasvg .slackt{font-size:12.5px;font-weight:700;fill:var(--done);text-anchor:middle}
+.stasvg .ml{font-size:11.5px;fill:var(--ink)}
+.stasvg .axis{stroke:#7b8390;stroke-width:1}
+.stasvg .tick{font-size:11px;fill:var(--muted);text-anchor:middle}
+.stasvg .ah-gray{fill:#5b6472} .stasvg .ah-blue{fill:#1d5aa0} .stasvg .ah-green{fill:var(--done)}
+
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .grid2{grid-template-columns:1fr}
+  section,header.hero{padding:20px 18px}
+  .hero h1{font-size:25px}
+}
+@media print{
+  nav.toc{display:none}
+  .layout{display:block;padding:0}
+  body{background:#fff}
+  section,header.hero{border:none;padding:0 0 10px;margin:0 0 14px}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Mục lục">
+  <p class="brand">Đồ án I2C Master<br>theo quy trình ASIC<small>Tài liệu tự học · cập nhật 10/12/2026</small></p>
+  <a href="#doc-nhanh">Đọc trong 2 phút</a>
+  <p class="part">A · Bức tranh lớn</p>
+  <a href="#quy-trinh">Quy trình ASIC trong bài giảng</a>
+  <a href="#asic-fpga">ASIC và FPGA</a>
+  <a href="#i2c">I2C tối thiểu để đọc đồ án</a>
+  <p class="part">B · Front-end</p>
+  <a href="#b1">1 · Đặc tả</a>
+  <a href="#b2">2 · Kiến trúc, sơ đồ khối</a>
+  <a href="#b3">3 · Mô tả RTL</a>
+  <a href="#b4">4 · Kiểm chứng chức năng</a>
+  <a href="#b5">5 · Ràng buộc thời gian</a>
+  <a href="#b6">6 · Tổng hợp mạch</a>
+  <a href="#b7">7 · Chèn scan (DFT)</a>
+  <a href="#b8">8 · Kiểm chứng netlist, STA</a>
+  <a href="#asic-fe">Luồng ASIC front-end (mới)</a>
+  <p class="part">C · Back-end</p>
+  <a href="#backend">9–12 · Back-end và bản FPGA</a>
+  <p class="part">D · Tổng kết</p>
+  <a href="#loi-b">Lõi B nằm ở đâu</a>
+  <a href="#con-thieu">Còn thiếu gì</a>
+  <a href="#on-tap">Câu hỏi ôn tập trong slide</a>
+  <a href="#tu-kiem-tra">Tự kiểm tra</a>
+  <a href="#thuat-ngu">Thuật ngữ</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <h1>Đồ án I2C Master nhìn theo quy trình thiết kế ASIC</h1>
+  <p class="lead">Đi lần lượt từng bước của quy trình trong bộ bài giảng «Giới thiệu qui trình thiết kế ASIC». Ở mỗi bước: bài giảng yêu cầu gì, đồ án đã làm gì (file nào, công cụ nào, kết quả bao nhiêu), và còn thiếu gì.</p>
+  <div class="meta">
+    <span><b>Đồ án:</b> Thiết kế và kiểm chứng lõi IP I2C Master trên FPGA sử dụng Verilog/SystemVerilog — Nhóm 11, môn Thiết kế vi mạch số và lõi IP. Tài liệu này nói chủ yếu về <b>lõi A</b> (lõi chính); lõi B có mục riêng ở cuối.</span>
+    <span><b>Ký hiệu nguồn:</b> [GT] Giới thiệu qui trình thiết kế Asic · [TB] Testbench · [TB14] TESTBENCH_2014 · [TH] Tổng hợp mạch · [STA] Phân tích thời gian tĩnh · [BE] Qui trình thiết kế Back-End. Số slide là số in trên slide.</span>
+    <span><b>Số liệu:</b> lấy từ <a href="bao_cao_do_an.md">báo cáo</a>, <a href="spec.md">đặc tả</a>, mã nguồn và report Vivado trong <code>evidence/</code>. Khi viết tài liệu này không chạy lại công cụ nào.</span>
+    <span><b>Cập nhật 10/12/2026:</b> thêm kết quả <b>luồng ASIC front-end trên thư viện Sky130</b> mà nhóm vừa chạy (lint, coverage, SDC, tổng hợp, scan, mô phỏng netlist, kiểm tra tương đương, STA 3 corner, công suất). Số liệu đọc từ <code>asic/out/summary.json</code> (lượt chạy 10/12/2026 14:01, kết luận <code>ASIC_FRONTEND_PASSED</code>) và đã đối chiếu với log gốc trong <code>asic/out/</code>. Chi tiết cách làm: <a href="ke_hoach_bo_sung_front_end.md">ke_hoach_bo_sung_front_end.md</a>; bản viết cho báo cáo: <a href="bao_cao_do_an.md">bao_cao_do_an.md</a> chương 6 (lõi B chuyển thành chương 7).</span>
+    <span><b>Cách đọc:</b> đọc Phần A trước để có bức tranh chung. Mỗi bước ở Phần B, C có cùng bốn ô: <i>Bài giảng</i> (tím), <i>Đồ án</i> (xanh lá), <i>Còn thiếu</i> (cam), <i>Ghi nhớ</i> (vàng). Ô thứ năm <i>Đã bổ sung</i> (xanh ngọc) là phần mới của luồng ASIC.</span>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section id="doc-nhanh">
+  <h2>Đọc trong 2 phút</h2>
+  <p>Đồ án làm một <b>lõi IP I2C Master</b>: một khối phần cứng nhận lệnh kiểu "ghi (hoặc đọc) N byte với thiết bị có địa chỉ X", rồi tự tạo tín hiệu SCL/SDA đúng chuẩn I2C. Nhờ nó, logic trong FPGA nói chuyện được với EEPROM, cảm biến, RTC.</p>
+  <p>Bài giảng chia quy trình ASIC thành hai nửa. <b>Front-end</b> đi từ đặc tả tới netlist cổng logic đã kiểm chứng. <b>Back-end</b> đi từ netlist tới layout rồi tới chip. Đồ án làm kỹ nhất ở khâu <b>kiểm chứng</b>. Lúc nộp, những bước cần thư viện công nghệ thật (tổng hợp, đặt và đi dây) được làm trên chip FPGA Artix-7: Vivado tổng hợp ra LUT và flip-flop, đặt và đi dây trên chip, phân tích timing sau đi dây, rồi tạo file bitstream.</p>
+  <p><b>Mới (10/12/2026):</b> nhóm đã đi nốt phần front-end còn thiếu theo đúng bài giảng, trên thư viện cell chuẩn mã nguồn mở <b>SkyWater Sky130</b> (130 nm): lint, code coverage, SDC đầy đủ, tổng hợp ra netlist cell chuẩn, chèn scan, mô phỏng lại netlist, kiểm tra tương đương RTL ↔ netlist, STA 3 corner và công suất. RTL không sửa một dòng nào. Vậy bây giờ <b>front-end ASIC đã gần đủ</b> (chỉ thiếu ATPG); back-end ASIC vẫn ngoài phạm vi, bản tương đương vẫn là luồng FPGA.</p>
+  <p>Sơ đồ dưới là toàn bộ quy trình trong slide, tô màu theo mức đồ án đã làm. Bấm vào một ô để tới phần giải thích của bước đó.</p>
+
+  <figure>
+  <svg class="flowsvg" viewBox="0 0 960 660" role="img" aria-labelledby="flowT flowD">
+    <title id="flowT">Quy trình ASIC 12 bước và trạng thái của đồ án</title>
+    <desc id="flowD">Cột trái là 8 bước front-end, cột phải là 4 bước back-end. Bước 1 đến 6 và bước 8 đã làm (bước 5, 6, 8 làm cả trên FPGA và trên thư viện Sky130); bước 7 làm một phần (đã chèn scan, chưa ATPG); bước 9, 10, 12 làm bản tương đương trên FPGA; bước 11 làm một phần.</desc>
+    <defs>
+      <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-gray"/></marker>
+      <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-blue"/></marker>
+      <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-slide"/></marker>
+    </defs>
+
+    <rect x="16" y="40" width="460" height="600" rx="14" class="band-fe"/>
+    <text x="32" y="30" class="bandlabel">FRONT-END · [GT] SLIDE 14–15</text>
+    <rect x="500" y="40" width="444" height="312" rx="14" class="band-be"/>
+    <text x="516" y="30" class="bandlabel">BACK-END · [GT] SLIDE 16</text>
+
+    <!-- mũi tên giữa các ô front-end -->
+    <line x1="248" y1="112" x2="248" y2="127" class="arr" marker-end="url(#ahg)"/>
+    <line x1="248" y1="184" x2="248" y2="199" class="arr" marker-end="url(#ahg)"/>
+    <line x1="248" y1="256" x2="248" y2="271" class="arr" marker-end="url(#ahg)"/>
+    <line x1="248" y1="328" x2="248" y2="343" class="arr" marker-end="url(#ahg)"/>
+    <line x1="248" y1="400" x2="248" y2="415" class="arr" marker-end="url(#ahg)"/>
+    <line x1="248" y1="472" x2="248" y2="487" class="arr" marker-end="url(#ahg)"/>
+    <line x1="248" y1="544" x2="248" y2="559" class="arr" marker-end="url(#ahg)"/>
+    <!-- mũi tên giữa các ô back-end -->
+    <line x1="720" y1="112" x2="720" y2="127" class="arr" marker-end="url(#ahg)"/>
+    <line x1="720" y1="184" x2="720" y2="199" class="arr" marker-end="url(#ahg)"/>
+    <line x1="720" y1="256" x2="720" y2="271" class="arr" marker-end="url(#ahg)"/>
+
+    <!-- vòng quay lại ở các cổng kiểm chứng -->
+    <path d="M40,300 H28 V228 H36" class="loopln" marker-end="url(#ahs)"/>
+    <path d="M40,588 H23 V444 H36" class="loopln" marker-end="url(#ahs)"/>
+    <path d="M520,228 H508 V156 H516" class="loopln" marker-end="url(#ahs)"/>
+
+    <!-- bàn giao netlist sang back-end -->
+    <path d="M456,588 H488 V84 H516" class="handoff" marker-end="url(#ahb)"/>
+    <text transform="translate(505,470) rotate(-90)" class="s" text-anchor="middle">netlist + ràng buộc → back-end</text>
+
+    <!-- FRONT-END -->
+    <a href="#b1"><g>
+      <rect x="40" y="56" width="416" height="56" rx="10" class="box"/>
+      <text x="56" y="79" class="t">1 · Đặc tả thiết kế</text>
+      <text x="56" y="99" class="s">doc/spec.md · yêu cầu REQ-*</text>
+      <rect x="336" y="72" width="108" height="24" rx="12" class="p-done"/><text x="390" y="88" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+    <a href="#b2"><g>
+      <rect x="40" y="128" width="416" height="56" rx="10" class="box"/>
+      <text x="56" y="151" class="t">2 · Kiến trúc, sơ đồ khối</text>
+      <text x="56" y="171" class="s">6 khối · 4 pha · FSM 10 trạng thái</text>
+      <rect x="336" y="144" width="108" height="24" rx="12" class="p-done"/><text x="390" y="160" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+    <a href="#b3"><g>
+      <rect x="40" y="200" width="416" height="56" rx="10" class="box"/>
+      <text x="56" y="223" class="t">3 · Mô tả RTL</text>
+      <text x="56" y="243" class="s">rtl/i2c_master.v · lint 0 cảnh báo</text>
+      <rect x="336" y="216" width="108" height="24" rx="12" class="p-done"/><text x="390" y="232" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+    <a href="#b4"><g>
+      <rect x="40" y="272" width="416" height="56" rx="10" class="box gate"/>
+      <text x="56" y="295" class="t">4 · <tspan class="gl">◆</tspan> RTL đúng chức năng?</text>
+      <text x="56" y="315" class="s">T1–T21 · SVA · formal · coverage 99,6 %</text>
+      <rect x="336" y="288" width="108" height="24" rx="12" class="p-done"/><text x="390" y="304" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+    <a href="#b5"><g>
+      <rect x="40" y="344" width="416" height="56" rx="10" class="box"/>
+      <text x="56" y="367" class="t">5 · Ràng buộc thời gian</text>
+      <text x="56" y="387" class="s">basys3.xdc (FPGA) · i2c_master.sdc (ASIC)</text>
+      <rect x="336" y="360" width="108" height="24" rx="12" class="p-done"/><text x="390" y="376" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+    <a href="#b6"><g>
+      <rect x="40" y="416" width="416" height="56" rx="10" class="box"/>
+      <text x="56" y="439" class="t">6 · Tổng hợp + tối ưu logic</text>
+      <text x="56" y="459" class="s">Vivado 89 LUT · Sky130 401 cell, 3760 µm²</text>
+      <rect x="336" y="432" width="108" height="24" rx="12" class="p-done"/><text x="390" y="448" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+    <a href="#b7"><g>
+      <rect x="40" y="488" width="416" height="56" rx="10" class="box"/>
+      <text x="56" y="511" class="t">7 · Chèn scan (DFT)</text>
+      <text x="56" y="531" class="s">76 scan-FF, test chuỗi PASS · chưa ATPG</text>
+      <rect x="336" y="504" width="108" height="24" rx="12" class="p-part"/><text x="390" y="520" class="pt pt-part">MỘT PHẦN</text>
+    </g></a>
+    <a href="#b8"><g>
+      <rect x="40" y="560" width="416" height="56" rx="10" class="box gate"/>
+      <text x="56" y="583" class="t">8 · <tspan class="gl">◆</tspan> Netlist đúng, đủ nhanh?</text>
+      <text x="56" y="603" class="s">sim netlist · LEC 77/77 · STA 3 corner</text>
+      <rect x="336" y="576" width="108" height="24" rx="12" class="p-done"/><text x="390" y="592" class="pt pt-done">ĐÃ LÀM</text>
+    </g></a>
+
+    <!-- BACK-END -->
+    <a href="#backend"><g>
+      <rect x="520" y="56" width="400" height="56" rx="10" class="box"/>
+      <text x="536" y="79" class="t">9 · Floorplan, đặt chân I/O</text>
+      <text x="536" y="99" class="s">XDC: PACKAGE_PIN, PULLUP</text>
+      <rect x="800" y="72" width="108" height="24" rx="12" class="p-fpga"/><text x="854" y="88" class="pt pt-fpga">TRÊN FPGA</text>
+    </g></a>
+    <a href="#backend"><g>
+      <rect x="520" y="128" width="400" height="56" rx="10" class="box"/>
+      <text x="536" y="151" class="t">10 · Place &amp; Route, cây clock</text>
+      <text x="536" y="171" class="s">Vivado place/route · BUFG</text>
+      <rect x="800" y="144" width="108" height="24" rx="12" class="p-fpga"/><text x="854" y="160" class="pt pt-fpga">TRÊN FPGA</text>
+    </g></a>
+    <a href="#backend"><g>
+      <rect x="520" y="200" width="400" height="56" rx="10" class="box gate"/>
+      <text x="536" y="223" class="t">11 · <tspan class="gl">◆</tspan> Sau layout còn đúng?</text>
+      <text x="536" y="243" class="s">STA sau route, DRC 0 · SDF: chưa</text>
+      <rect x="800" y="216" width="108" height="24" rx="12" class="p-part"/><text x="854" y="232" class="pt pt-part">MỘT PHẦN</text>
+    </g></a>
+    <a href="#backend"><g>
+      <rect x="520" y="272" width="400" height="56" rx="10" class="box"/>
+      <text x="536" y="295" class="t">12 · Sản xuất (tape-out)</text>
+      <text x="536" y="315" class="s">→ bitstream .bit · chưa nạp board</text>
+      <rect x="800" y="288" width="108" height="24" rx="12" class="p-fpga"/><text x="854" y="304" class="pt pt-fpga">TRÊN FPGA</text>
+    </g></a>
+
+    <!-- chú thích -->
+    <text x="520" y="394" class="lt">Cách đọc sơ đồ</text>
+    <rect x="520" y="408" width="112" height="22" rx="11" class="p-done"/><text x="576" y="423" class="pt pt-done">ĐÃ LÀM</text>
+    <text x="644" y="423" class="s">làm đúng bước này, có log minh chứng</text>
+    <rect x="520" y="438" width="112" height="22" rx="11" class="p-fpga"/><text x="576" y="453" class="pt pt-fpga">TRÊN FPGA</text>
+    <text x="644" y="453" class="s">làm bản tương đương bằng Vivado/Yosys</text>
+    <rect x="520" y="468" width="112" height="22" rx="11" class="p-part"/><text x="576" y="483" class="pt pt-part">MỘT PHẦN</text>
+    <text x="644" y="483" class="s">mới làm được một phần</text>
+    <text x="520" y="513" class="s">Bước 5, 6, 8 làm cả trên FPGA và Sky130; bước 7 chỉ Sky130</text>
+    <text x="520" y="548" class="s"><tspan class="gl">◆</tspan> viền tím = cổng kiểm chứng «Verified?» của slide</text>
+    <line x1="520" y1="570" x2="556" y2="570" class="loopln"/>
+    <text x="566" y="574" class="s">không đạt → quay lại sửa bước trước</text>
+    <line x1="520" y1="596" x2="556" y2="596" class="handoff"/>
+    <text x="566" y="600" class="s">bàn giao từ front-end sang back-end</text>
+  </svg>
+  <figcaption>Hình 1. 12 bước của quy trình ASIC theo [GT] slide 14–16 và trạng thái của đồ án (lõi A), cập nhật 10/12/2026. So với lúc nộp, bước 5, 6, 8 chuyển từ «trên FPGA / một phần» sang «đã làm» nhờ luồng Sky130; bước 7 từ «không áp dụng» sang «một phần».</figcaption>
+  </figure>
+
+  <h3>Con số cần nhớ</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hạng mục</th><th>Con số</th><th>Ở đâu</th></tr></thead>
+    <tbody>
+      <tr><td>RTL</td><td>1 module Verilog, 396 dòng, FSM 10 trạng thái, mỗi bit SCL chia 4 pha</td><td><a href="../rtl/i2c_master.v">rtl/i2c_master.v</a></td></tr>
+      <tr><td>Mô phỏng</td><td>21 nhóm test × 3 seed: 2067 / 2060 / 2054 phép kiểm đạt; 15 assertion, 0 vi phạm</td><td><code>evidence/X016-final-*</code></td></tr>
+      <tr><td>Chứng minh hình thức</td><td>15 assertion được chứng minh ở QDIV = 1 và QDIV = 2</td><td><a href="../formal/i2c_formal.ys">formal/i2c_formal.ys</a></td></tr>
+      <tr><td>Cài lỗi</td><td>16 negative control và 3 RTL cài lỗi, tất cả bị bắt</td><td><code>evidence/C003-mutants-*</code></td></tr>
+      <tr><td>Thời gian trên bus</td><td>11 thông số Standard-mode đạt, ví dụ chu kỳ SCL 10,01 µs (≈ 99,9 kHz)</td><td>log seed 1, dòng <code>M1_TIMING</code></td></tr>
+      <tr><td>Tài nguyên (Vivado)</td><td>Lõi 89 LUT / 76 FF; top Basys 3 sau route 93 LUT / 85 FF (0,45 % LUT của chip)</td><td><code>evidence/X009-*</code></td></tr>
+      <tr><td>Timing (Vivado, sau route)</td><td>100 MHz; WNS +5,262 ns; WHS +0,174 ns; 0 / 201 endpoint vi phạm; DRC 0</td><td><a href="../evidence/X009-post_route_timing.rpt">X009-post_route_timing.rpt</a></td></tr>
+      <tr><td>Đầu ra cuối</td><td>Bitstream <code>basys3_top.bit</code> (chưa nạp vì không có board)</td><td><code>evidence/X009-basys3_top.bit</code></td></tr>
+      <tr class="sub"><td colspan="3"><b>Luồng ASIC front-end trên Sky130 (bổ sung 10/12/2026)</b></td></tr>
+      <tr class="sub"><td>Lint, coverage</td><td>Verilator <code>-Wall</code>: 0 cảnh báo (1 cảnh báo đã xét, miễn trừ có lý do). Code coverage gộp 3 seed: 99,6 % (446/448)</td><td><code>asic/out/1_lint/</code>, <code>2_coverage/</code></td></tr>
+      <tr class="sub"><td>Tổng hợp Sky130 HD</td><td>401 cell, 76 FF, 3759,9 µm²; thêm scan: 4250,3 µm² (+13,0 %)</td><td><code>asic/out/4_synth/</code>, <code>5_scan/</code></td></tr>
+      <tr class="sub"><td>Netlist đúng chức năng</td><td>T1–T21 trên netlist: 2067 / 2060 / 2054 PASS, SVA 0; kiểm tra tương đương 77/77 điểm</td><td><code>asic/out/6_gatesim/</code>, <code>7_lec/</code></td></tr>
+      <tr class="sub"><td>STA 3 corner, công suất</td><td>Setup +2,678 ns (ss), hold +0,147 ns (ff), Fmax ≈ 137 MHz; ≈ 323 µW ở tt</td><td><code>asic/out/8_sta/sta_func.rpt</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout key"><h4>Một câu để trả lời "nhóm làm tới đâu trong quy trình ASIC?"</h4>
+    <p>"Nhóm đi hết front-end tới RTL đã kiểm chứng kỹ (21 nhóm test, 15 assertion, chứng minh hình thức, cài lỗi, coverage 99,6 %). Sau đó đưa cùng RTL đó qua luồng front-end ASIC trên thư viện Sky130: tổng hợp ra 401 cell (3760 µm²), chèn scan, chứng minh netlist tương đương RTL và chạy lại toàn bộ test trên netlist, STA đạt ở cả 3 corner (Fmax ≈ 137 MHz ở corner chậm). Song song, triển khai trên FPGA bằng Vivado tới bitstream. Chưa làm ATPG và back-end ASIC."</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<p class="partlabel">Phần A · Bức tranh lớn</p>
+
+<section id="quy-trinh">
+  <h2>Quy trình ASIC trong bài giảng</h2>
+  <p>Bài giảng [GT] vẽ quy trình trên ba slide (14, 15, 16) rồi gom thành front-end và back-end ở slide 17. Bảng dưới viết lại thành 12 bước, đánh số giống Hình 1.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Tên trong slide</th><th>Việc chính</th><th>Đầu ra</th><th>Trong đồ án</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Design Specification</td><td>Liệt kê chức năng, hiệu năng, giao tiếp vào/ra</td><td>Tài liệu đặc tả</td><td><code>doc/spec.md</code></td></tr>
+      <tr><td>2</td><td>Behavioral Description</td><td>Kiến trúc, sơ đồ khối, hành vi từng khối</td><td>Sơ đồ khối, FSM</td><td>spec §3, <code>doc/fig/</code></td></tr>
+      <tr><td>3</td><td>RTL Description</td><td>Viết Verilog/VHDL mức thanh ghi</td><td>Mã RTL</td><td><code>rtl/i2c_master.v</code>; lint <code>asic/out/1_lint/</code></td></tr>
+      <tr><td>4</td><td>◆ RTL Functionality Verified?</td><td>Testbench, mô phỏng, vector kiểm chứng</td><td>Log PASS</td><td><code>tb/</code>, <code>sim/</code>, <code>formal/</code>; coverage <code>asic/out/2_coverage/</code></td></tr>
+      <tr><td>5</td><td>Constraints</td><td>Clock, trễ vào/ra, false path</td><td>File SDC</td><td><code>fpga/basys3.xdc</code> (FPGA); <code>asic/i2c_master.sdc</code> (ASIC)</td></tr>
+      <tr><td>6</td><td>RTL to Logic, Logic Optimization</td><td>Tổng hợp lên thư viện cell, tối ưu timing/diện tích</td><td>Netlist mức cổng</td><td>Vivado (LUT/FF); Yosys → Sky130 <code>asic/out/4_synth/</code></td></tr>
+      <tr><td>7</td><td>Scan Path Insertion &amp; Test Vector Generation</td><td>Chèn chuỗi scan, sinh vector test sản xuất</td><td>Netlist có scan</td><td>Chèn scan Sky130 <code>asic/out/5_scan/</code>; chưa ATPG</td></tr>
+      <tr><td>8</td><td>◆ Logic &amp; Timing Netlist Verified?</td><td>Mô phỏng netlist, kiểm tra tương đương, STA trước layout</td><td>Báo cáo STA</td><td>Vivado timing; mô phỏng netlist, LEC, OpenSTA 3 corner (<code>asic/out/6_*</code>–<code>8_*</code>)</td></tr>
+      <tr><td>9</td><td>Floor Planning</td><td>Kích thước chip, đặt pad I/O, macro, mạng nguồn</td><td>Floorplan</td><td>XDC gán chân</td></tr>
+      <tr><td>10</td><td>Place &amp; Route</td><td>Đặt cell, dựng cây clock, đi dây</td><td>Layout</td><td>Vivado place/route</td></tr>
+      <tr><td>11</td><td>◆ Function &amp; Timing Verified?</td><td>Trích RC, STA sau layout, DRC/LVS</td><td>Báo cáo kiểm tra</td><td>Timing và DRC sau route</td></tr>
+      <tr><td>12</td><td>Chip Production</td><td>Tape-out GDSII → mask → wafer → chip</td><td>Chip</td><td>Bitstream <code>.bit</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Bốn ý nền cần nắm trước</h3>
+  <ol class="steps">
+    <li><b>Thiết kế là cân bằng.</b> Phải cân bằng diện tích (giá), tốc độ, công suất và thời gian thiết kế; muốn nhanh hơn thường phải tốn diện tích hơn <span class="cite">[GT] slide 11–12</span>. Đồ án chọn kiến trúc đơn giản (một lệnh làm trọn một giao dịch, 4 pha đều nhau) để mạch nhỏ và làm nhanh; cái giá là không đạt Fast-mode 400 kHz.</li>
+    <li><b>Front-end và back-end.</b> Front-end gồm thiết kế mức cao (nắm đặc trưng, chia phần cứng/phần mềm, <i>chọn IP</i>), thiết kế RTL, kiểm nghiệm; back-end gồm floorplan, đặt và đi dây, chèn clock, trích thông số, kiểm timing, DRC/LVS <span class="cite">[GT] slide 17</span>. Lõi IP I2C chính là loại khối mà người làm SoC "chọn IP" ở bước đầu.</li>
+    <li><b>Quy trình là vòng lặp.</b> Ba hình thoi "Verified?" trong slide 14–16 là ba cổng kiểm chứng; không qua thì quay lại bước trước. Đồ án có những vòng quay lại thật, kể ở bước 3, 4 và 6 (ô viền tím "Vòng lặp thật").</li>
+    <li><b>Kiểm chứng tốn thời gian nhất.</b> Phần lớn thời gian thiết kế là để kiểm nghiệm <span class="cite">[GT] slide 26</span>. Đồ án cũng vậy: riêng testbench chính (<code>tb/tb_i2c_master.sv</code>, 39 KB) đã dài gấp đôi RTL (<code>rtl/i2c_master.v</code>, 18 KB), chưa kể mô hình slave, testbench mức board, script hồi quy và chứng minh hình thức.</li>
+  </ol>
+</section>
+
+<section id="asic-fpga">
+  <h2>ASIC và FPGA: vì sao đồ án làm trên FPGA</h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng nói</h4>
+      <ul>
+        <li>Chip ASIC có thể thực thi như FPGA hoặc như SoC <span class="cite">[GT] slide 10</span>.</li>
+        <li>ASIC cho hiệu năng tốt nhất, giá chip rẻ; nhưng thời gian thiết kế dài, khó cấu hình lại, làm sai yêu cầu là hỏng <span class="cite">[GT] slide 13</span>.</li>
+        <li>Chi phí mỗi wafer gần như không đổi, nhưng chi phí thiết kế và chi phí làm mask ngày càng tăng <span class="cite">[GT] slide 9</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Hệ quả cho đồ án</h4>
+      <p>Đồ án môn học không có tiền làm mask và không có bộ thư viện công nghệ thương mại, nên dùng FPGA làm nơi chạy thử. Cùng một RTL, công cụ tổng hợp chỉ ánh xạ vào "thư viện" khác: LUT và flip-flop của Artix-7 thay cho cell NAND, NOR, DFF của một công nghệ ASIC. Các bước đặc tả, kiến trúc, RTL, kiểm chứng thì giống hệt nhau.</p>
+    </div>
+  </div>
+
+  <h3>Bảng đối chiếu khái niệm</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Khái niệm ASIC (bài giảng)</th><th>Bản FPGA trong đồ án</th></tr></thead>
+    <tbody>
+      <tr><td>Thư viện cell chuẩn (<code>.lib</code>): NAND, NOR, AOI, DFF…, mỗi cell có vài mức drive <span class="cite">[TH] slide 13–20</span></td><td>Phần tử có sẵn của Artix-7: LUT1–LUT6, flip-flop FDCE/FDPE, CARRY4, MUXF7; mô hình timing nằm sẵn trong Vivado</td></tr>
+      <tr><td>Tổng hợp bằng Design Compiler</td><td>Vivado <code>synth_design</code> (số chính thức), Yosys <code>synth_xilinx</code> (ước lượng)</td></tr>
+      <tr><td>File ràng buộc SDC</td><td>File XDC: cùng cú pháp SDC (<code>create_clock</code>, <code>set_false_path</code>) cộng lệnh gán chân của Xilinx</td></tr>
+      <tr><td>Wire-load model đoán trễ dây trước layout <span class="cite">[TH] slide 50–53</span></td><td>Vivado ước lượng trễ dây ở bước sau tổng hợp</td></tr>
+      <tr><td>Floorplan, đặt pad I/O, power ring <span class="cite">[BE] slide 7–13</span></td><td>Chip có sẵn; chân cố định theo board (clk ở W5, SCL ở J1, SDA ở L2); mạng nguồn có sẵn</td></tr>
+      <tr><td>Tổng hợp cây clock (CTS), chèn buffer để giảm skew <span class="cite">[BE] slide 14–19</span></td><td>Mạng clock toàn cục có sẵn: IBUF → BUFG → 85 flip-flop</td></tr>
+      <tr><td>Place &amp; Route trên hàng standard cell, nhiều lớp metal <span class="cite">[GT] slide 45–52</span></td><td><code>place_design</code>, <code>route_design</code> trên ma trận kết nối lập trình được</td></tr>
+      <tr><td>Trích RC ký sinh → SPEF/SDF, STA sau layout <span class="cite">[GT] slide 53</span></td><td>Trễ dây đã biết sau route; <code>report_timing_summary</code>; có xuất SDF</td></tr>
+      <tr><td>DRC/LVS theo luật nhà máy <span class="cite">[GT] slide 55–56</span></td><td><code>report_drc</code> theo luật của chip FPGA; không có LVS</td></tr>
+      <tr><td>Chèn scan (DFT) để test lỗi sản xuất <span class="cite">[GT] slide 15</span></td><td>Không cần: chip FPGA đã được hãng test trước khi bán. (Luồng Sky130 có chèn scan để minh hoạ, xem bước 7.)</td></tr>
+      <tr><td>Tape-out: GDSII → mask → wafer <span class="cite">[BE] slide 33–34</span></td><td><code>write_bitstream</code> → file <code>.bit</code>, nạp lại bao nhiêu lần cũng được</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <p>Lúc nộp, phần "giống hệt ASIC" của đồ án là bước 1–4 (đặc tả, kiến trúc, RTL, kiểm chứng), phần "làm bản FPGA" là bước 5–12. Từ 10/12/2026, bước 5–8 có thêm bản ASIC thật trên thư viện Sky130 (ràng buộc SDC, netlist cell chuẩn, scan, kiểm chứng netlist, STA nhiều corner); bước 9–12 vẫn chỉ có bản FPGA. Khi trình bày nên nói rõ ranh giới này.</p>
+  </div>
+</section>
+
+<section id="i2c">
+  <h2>I2C tối thiểu để đọc đồ án</h2>
+  <p>Không cần thuộc chuẩn I2C; chỉ cần bốn ý dưới để hiểu các quyết định thiết kế. Nguồn chuẩn là NXP UM10204; chi tiết hơn ở <a href="bao_cao_do_an.md">báo cáo</a> chương 2.</p>
+
+  <h3>1. Hai dây open-drain</h3>
+  <p>I2C có SCL (clock) và SDA (dữ liệu). Mỗi thiết bị chỉ được <b>kéo dây xuống 0</b> hoặc <b>thả dây</b>; khi không ai kéo, điện trở pull-up đưa dây lên 1. Vì vậy lõi tách mỗi chân thành hai tín hiệu: <code>scl_oe</code>/<code>sda_oe</code> (1 = kéo xuống) và <code>scl_i</code>/<code>sda_i</code> (mức đọc lại từ dây). Bộ đệm ba trạng thái đặt ở top: <code>assign sda = sda_oe ? 1'b0 : 1'bz;</code>. Lõi không bao giờ lái mức 1.</p>
+  <figure><img src="hinh/h2_1_bus_open_drain.png" alt="Bus I2C open-drain: các thiết bị chỉ kéo dây xuống hoặc thả, điện trở pull-up đưa dây về 1" loading="lazy">
+    <figcaption>Hình 2. Bus open-drain: thiết bị chỉ kéo xuống hoặc thả; pull-up đưa dây về 1 (hình của báo cáo).</figcaption></figure>
+
+  <h3>2. START, STOP, byte và bit ACK</h3>
+  <p>Quy tắc cơ bản: SDA chỉ đổi khi SCL thấp. Hai ngoại lệ dùng làm tín hiệu điều khiển: <b>START</b> là SDA đi xuống khi SCL cao, <b>STOP</b> là SDA đi lên khi SCL cao. <b>Repeated START (Sr)</b> là một START mới ngay trong giao dịch, không qua STOP. Dữ liệu đi từng byte, MSB trước; bit thứ 9 là ACK (bên nhận kéo SDA = 0) hoặc NACK (SDA = 1). Byte đầu luôn là địa chỉ 7 bit ghép bit R/W: địa chỉ 0x50 ghi thì trên dây là 0xA0.</p>
+  <p>Ai lái bit thứ 9: khi master <b>ghi</b>, slave trả ACK/NACK (NACK = từ chối, master phải dừng). Khi master <b>đọc</b>, master trả ACK nếu còn đọc và <b>NACK ở byte cuối</b> để báo slave thôi gửi; NACK này là bình thường, không phải lỗi.</p>
+  <figure><img src="hinh/h2_2_khung_byte.png" alt="Khung byte địa chỉ: START, 7 bit địa chỉ, bit R/W, ACK của slave, STOP" loading="lazy">
+    <figcaption>Hình 3. Khung byte địa chỉ: START, 7 bit địa chỉ, R/W, ACK của slave, STOP.</figcaption></figure>
+
+  <h3>3. Clock stretching</h3>
+  <p>Slave được giữ SCL ở mức thấp để xin thêm thời gian. Master đã thả SCL mà đọc lại vẫn thấy 0 thì phải chờ. Lõi phát hiện điều này bằng đúng một dòng: <code>stretch = !scl_oe_r &amp;&amp; !scl_in</code>.</p>
+
+  <h3>4. Bốn kiểu giao dịch và vài ngưỡng thời gian</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th><code>use_reg</code></th><th><code>rw</code></th><th>Chuỗi trên bus (S = START, Sr = repeated START, P = STOP, A = ACK, NA = NACK)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0 (ghi)</td><td>S, ADDR+W, A, D0, A, …, Dn, A, P</td></tr>
+      <tr><td>0</td><td>1 (đọc)</td><td>S, ADDR+R, A, D0, A, …, Dn, NA, P</td></tr>
+      <tr><td>1</td><td>0 (ghi thanh ghi)</td><td>S, ADDR+W, A, REG, A, D0, A, …, Dn, A, P</td></tr>
+      <tr><td>1</td><td>1 (đọc thanh ghi)</td><td>S, ADDR+W, A, REG, A, <b>Sr</b>, ADDR+R, A, D0, A, …, Dn, NA, P</td></tr>
+    </tbody>
+  </table></div>
+  <p>Chế độ "có địa chỉ thanh ghi" là cách truy cập quen thuộc của EEPROM và cảm biến. Ở Standard-mode, chuẩn yêu cầu f<sub>SCL</sub> ≤ 100 kHz, SCL thấp tLOW ≥ 4,7 µs, SCL cao tHIGH ≥ 4,0 µs, SDA ổn định trước cạnh lên SCL tSU;DAT ≥ 0,25 µs, và SDA hợp lệ sau cạnh xuống SCL tVD;DAT ≤ 3,45 µs. Bảng đủ 11 thông số và số đo ở <a href="#b4-timing">bước 4</a>.</p>
+</section>
+
+<!-- ============================================================ -->
+<p class="partlabel">Phần B · Front-end</p>
+
+<section id="b1">
+  <h2><span class="no">1</span>Đặc tả thiết kế <span class="pill done">ĐÃ LÀM</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <p>Đặc tả là danh sách yêu cầu gồm ba nhóm <span class="cite">[GT] slide 19</span>:</p>
+      <ul><li><b>Chức năng:</b> chip cần làm gì?</li><li><b>Hiệu năng:</b> tốc độ, công suất, diện tích.</li><li><b>Vào/ra:</b> chip tương thích với hệ thống khác thế nào?</li></ul>
+      <p>Các tham số đặc trưng: diện tích, tần số clock, thông lượng, độ trễ <span class="cite">[GT] slide 21</span>.</p>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p><a href="spec.md">doc/spec.md</a> gồm: bảng tính năng và những gì <i>không</i> hỗ trợ; sơ đồ 19 cổng; 4 dạng giao dịch; bảng 11 thông số thời gian theo UM10204; ma trận yêu cầu → test → minh chứng (mã REQ-*); giả định môi trường (ENV-01…06); giới hạn (LIM-01…07).</p>
+    </div>
+  </div>
+
+  <h3>Ba nhóm yêu cầu của slide, đặc tả ghi gì</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Nhóm trong slide</th><th>Đặc tả của đồ án</th></tr></thead>
+    <tbody>
+      <tr><td>Chức năng</td><td>Single master, địa chỉ 7 bit; START, STOP, repeated START; ghi/đọc 1–255 byte mỗi giao dịch; chế độ thanh ghi (gửi địa chỉ thanh ghi trước, đọc dùng Sr); xử lý ACK/NACK, báo <code>ack_err</code>; clock stretching. <b>Không hỗ trợ:</b> multi-master, địa chỉ 10 bit, bus recovery.</td></tr>
+      <tr><td>Hiệu năng: tốc độ</td><td>Clock hệ thống 100 MHz (tham số <code>SYS_CLK_HZ</code>), SCL Standard-mode 100 kHz (<code>I2C_HZ</code>).</td></tr>
+      <tr><td>Hiệu năng: diện tích, công suất</td><td>Lúc nộp chưa có mục tiêu bằng số. Ngày 10/12/2026 thêm spec mục 8 (ASIC-01…08) kèm kết quả (xem ô "Đã bổ sung").</td></tr>
+      <tr><td>Vào/ra</td><td>19 cổng: lệnh (<code>start</code>, <code>rw</code>, <code>slave_addr</code>, <code>use_reg</code>, <code>reg_addr</code>, <code>nbytes</code>), dữ liệu có bắt tay (<code>wdata</code>/<code>wdata_taken</code>, <code>rdata</code>/<code>rdata_valid</code>), trạng thái (<code>busy</code>, <code>done</code>, <code>ack_err</code>), chân bus open-drain. Phía dây: 11 thông số thời gian UM10204.</td></tr>
+      <tr><td>Thông lượng, độ trễ <span class="cite">[GT] slide 21</span></td><td>Suy ra từ thiết kế: mỗi byte cần 9 chu kỳ SCL (8 bit + ACK) = 90 µs, nên tối đa khoảng 11 kB/s. Ghi trọn 1 byte (START, byte địa chỉ, ACK, byte dữ liệu, ACK, STOP = 20 chu kỳ SCL) mất khoảng 200 µs; testbench đo được 200,4 µs (T5).</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ma trận yêu cầu: biến đặc tả thành thứ kiểm được</h3>
+  <p>Mỗi yêu cầu có mã, có test chứng minh và có file log làm bằng chứng. Ví dụ ba dòng trong <a href="spec.md">spec.md</a> mục 7.1:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Mã</th><th>Yêu cầu</th><th>Test</th><th>Minh chứng</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">REQ-I2C-007</td><td>Master ACK các byte giữa, NACK byte cuối rồi STOP</td><td>Slave lấy mẫu bit ACK của master; assertion A13</td><td>log X016 seed 1</td></tr>
+      <tr><td class="nowrap">REQ-I2C-012</td><td>Timing bus Standard-mode ở 100 MHz / 100 kHz</td><td>2 monitor đọc dây, 11 phép kiểm; 5 control cài lỗi timing</td><td>log X016 seed 1, C003</td></tr>
+      <tr><td class="nowrap">REQ-FPGA-002</td><td>Place &amp; route, timing 100 MHz đạt, DRC 0, có bitstream</td><td>Vivado, lượt X009</td><td><code>X009-post_route_timing.rpt</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Nhờ bảng này, câu hỏi "làm sao biết yêu cầu X đã đạt?" luôn có câu trả lời cụ thể: chạy test nào, xem log nào.</p>
+
+  <div class="callout add"><h4>Đã bổ sung 10/12/2026 · spec.md mục 8</h4>
+    <p><a href="spec.md">spec.md</a> có thêm mục 8 «Luồng ASIC front-end» với 8 mục tiêu đo được, mỗi mục có ngưỡng, số đạt được và trạng thái:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Mã</th><th>Mục tiêu</th><th>Ngưỡng</th><th>Đạt được</th></tr></thead>
+      <tbody>
+        <tr><td>ASIC-01</td><td>Lint sạch ở QDIV 250/2/1</td><td>0 cảnh báo chưa xét</td><td>0 (1 cảnh báo đã xét, miễn trừ)</td></tr>
+        <tr><td>ASIC-02</td><td>Code coverage, gộp 3 seed</td><td>≥ 95 %, điểm chưa phủ có giải thích</td><td>99,6 %</td></tr>
+        <tr><td>ASIC-03</td><td>Tổng hợp Sky130 HD, 100 MHz</td><td>Không latch, check 0 lỗi</td><td>401 cell, 3759,9 µm²</td></tr>
+        <tr><td>ASIC-04</td><td>Chèn scan 1 chuỗi</td><td>Mọi FF trong chuỗi, test chuỗi PASS</td><td>76/76 FF, 336 kiểm tra PASS</td></tr>
+        <tr><td>ASIC-05</td><td>Netlist chạy T1–T21 như RTL</td><td>Cùng số PASS, SVA 0</td><td>2067 / 2060 / 2054</td></tr>
+        <tr><td>ASIC-06</td><td>Tương đương RTL ↔ netlist</td><td>Mọi điểm chứng minh</td><td>77/77 (có và không scan)</td></tr>
+        <tr><td>ASIC-07</td><td>STA: setup ở ss, hold ở ff</td><td>Slack ≥ 0</td><td>+2,678 / +0,147 ns</td></tr>
+        <tr><td>ASIC-08</td><td>Công suất ở tt</td><td>Chỉ báo cáo</td><td>≈ 0,32 mW</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <p>Mục tiêu PPA được viết <b>sau</b> khi đã có kết quả, nên chưa đúng tinh thần slide (đặt mục tiêu ở bước đặc tả, cuối quy trình mới so). Công suất (ASIC-08) vẫn chưa có ngưỡng. Báo cáo đã có chương 6 về luồng này (thêm 10/12/2026); PDF nộp ở thư mục gốc vẫn là bản cũ.</p>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>Đặc tả tốt nói cả điều <b>không</b> làm (multi-master, địa chỉ 10 bit, bus recovery) và điều <b>giả định</b> về môi trường (một master, có pull-up, slave thả SCL trong thời gian hữu hạn).</li>
+      <li>Các thông số thời gian UM10204 chính là yêu cầu "vào/ra" của slide: đạt chúng thì lõi nói chuyện được với mọi slave đúng chuẩn.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b2">
+  <h2><span class="no">2</span>Kiến trúc, sơ đồ khối <span class="pill done">ĐÃ LÀM</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <p>Luôn bắt đầu với sơ đồ khối <span class="cite">[GT] slide 20</span>:</p>
+      <ul><li>Xác định các khối và chức năng của từng khối.</li><li>Hình dung các khối nối với nhau thế nào.</li><li>Tìm đường giới hạn (critical path): khối nào giới hạn tốc độ, diện tích, công suất?</li><li>Chia để trị: tách thành sơ đồ khối nhỏ hơn.</li></ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p>Lõi gồm các khối nhỏ quanh một FSM (Hình 4); mỗi bit SCL chia thành 4 pha bằng một bộ chia tần duy nhất (Hình 5); FSM có 10 trạng thái (Hình 6). Tài liệu: <a href="spec.md">spec.md</a> mục 3 và <a href="bao_cao_do_an.md">báo cáo</a> mục 3.2–3.5.</p>
+    </div>
+  </div>
+  <figure><img src="fig/so_do_kien_truc.png" alt="Sơ đồ kiến trúc: SCL/SDA đọc lại qua đồng bộ 2 FF, phát hiện SCL bị giữ, bộ chia QDIV 4 pha, chốt tham số và đếm byte, FSM 10 trạng thái, buffer ghi 1 byte, thanh ghi dịch 8 bit" loading="lazy">
+    <figcaption>Hình 4. Kiến trúc lõi A. Ô xám là cổng vào/ra, ô xanh là khối bên trong, ô vàng là FSM điều khiển.</figcaption></figure>
+
+  <h3>Các khối và số flip-flop của từng khối</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Khối</th><th>Làm gì</th><th>Thanh ghi trong RTL</th><th class="num">FF</th></tr></thead>
+    <tbody>
+      <tr><td>Đồng bộ 2 FF</td><td>Đưa SCL/SDA từ chân ngoài vào miền clock an toàn</td><td><code>scl_sync</code>, <code>sda_sync</code></td><td class="num">4</td></tr>
+      <tr><td>Bộ chia tần 4 pha</td><td>Tạo xung <code>qtick</code> mỗi 1/4 chu kỳ SCL (250 chu kỳ clk)</td><td><code>div_cnt</code></td><td class="num">8</td></tr>
+      <tr><td>FSM</td><td>Điều khiển START, ADDR, …, STOP; đếm pha và bit</td><td><code>state</code>, <code>phase</code>, <code>bit_cnt</code></td><td class="num">9</td></tr>
+      <tr><td>Đường dữ liệu</td><td>Thanh ghi dịch 8 bit, buffer ghi 1 byte, byte đọc về</td><td><code>shreg</code>, <code>wbuf_r</code>, <code>rdata</code></td><td class="num">24</td></tr>
+      <tr><td>Chốt tham số, đếm byte</td><td>Giữ địa chỉ, thanh ghi, số byte còn lại suốt giao dịch</td><td><code>addr_r</code>, <code>reg_r</code>, <code>byte_cnt</code></td><td class="num">23</td></tr>
+      <tr><td>Cờ và chân ra</td><td>Chiều đọc/ghi, pha thanh ghi, hai chân OE, các xung báo</td><td><code>rw_r</code>, <code>reg_phase</code>, <code>scl_oe_r</code>, <code>sda_oe_r</code>, <code>done</code>, <code>ack_err</code>, <code>rdata_valid</code>, <code>wdata_taken</code></td><td class="num">8</td></tr>
+      <tr class="total"><td>Tổng</td><td></td><td></td><td class="num">76</td></tr>
+    </tbody>
+  </table></div>
+  <p>Bảng này sẽ dùng lại ở bước 6: số FF sau tổng hợp (76) khớp đúng với số bit thanh ghi đếm tay từ RTL. Tức là người thiết kế biết trước mạch sẽ ra sao, đúng tinh thần "người dùng phải có ý tưởng tốt về mạch được tạo ra" <span class="cite">[GT] slide 42</span>.</p>
+
+  <h3>Ý tưởng trung tâm: chia mỗi bit SCL thành 4 pha</h3>
+  <p>Một chu kỳ SCL (10 µs) chia thành 4 quarter Q0–Q3; mỗi quarter dài <code>QDIV</code> chu kỳ clock hệ thống:</p>
+  <p class="formula">QDIV = (SYS_CLK_HZ / I2C_HZ) / 4 = (100 000 000 / 100 000) / 4 = 250 chu kỳ = 2,5 µs</p>
+  <p>Mọi hành động của FSM xảy ra ở <b>cuối</b> một quarter, khi xung <code>qtick</code> bằng 1. Với một bit dữ liệu:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thời điểm</th><th>Hành động</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <tr><td>Cuối Q0</td><td>Thả SCL (SCL lên 1)</td><td>Bắt đầu nửa cao của clock</td></tr>
+      <tr><td>Cuối Q1</td><td>Lấy mẫu SDA (khi đọc dữ liệu hoặc nhận ACK)</td><td>Giữa nửa cao, SDA chắc chắn đã ổn định</td></tr>
+      <tr><td>Cuối Q2</td><td>Kéo SCL xuống 0</td><td>Kết thúc nửa cao</td></tr>
+      <tr><td>Cuối Q3</td><td>Đặt bit kế tiếp lên SDA</td><td>Giữa nửa thấp, xa cả hai cạnh SCL</td></tr>
+    </tbody>
+  </table></div>
+  <figure><img src="hinh/h3_3_bon_pha.png" alt="Bốn pha của một bit: thả SCL cuối Q0, lấy mẫu SDA cuối Q1, kéo SCL cuối Q2, đặt bit kế tiếp cuối Q3" loading="lazy">
+    <figcaption>Hình 5. Bốn pha của một bit: SDA chỉ đổi ở giữa nửa thấp, lấy mẫu ở giữa nửa cao.</figcaption></figure>
+  <p>Hệ quả: SCL thấp 5 µs, cao 5 µs; SDA đổi cách mỗi cạnh SCL 2,5 µs, nên tSU;DAT = 2,5 µs (chuẩn cần ≥ 0,25 µs) và tVD;DAT = 2,5 µs (chuẩn cần ≤ 3,45 µs). Thiết kế đúng chuẩn ngay từ kiến trúc, không phải chỉnh tay từng thông số. START, STOP, RESTART dùng cùng bốn pha nhưng với thao tác riêng; ví dụ START kéo SDA xuống ở cuối Q0 khi SCL còn cao, rồi mới kéo SCL xuống ở cuối Q2.</p>
+
+  <h3>FSM 10 trạng thái</h3>
+  <figure><img src="fig/so_do_fsm.png" alt="Sơ đồ FSM 10 trạng thái của lõi A" loading="lazy">
+    <figcaption>Hình 6. FSM 10 trạng thái (đã rút gọn các vòng lặp pha/bit).</figcaption></figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th class="num">Mã</th><th>Trạng thái</th><th>Việc làm</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0</td><td>IDLE</td><td>Thả cả hai dây, chờ <code>start</code>; khi có <code>start</code> thì chốt toàn bộ tham số</td></tr>
+      <tr><td class="num">1</td><td>START</td><td>SDA xuống khi SCL cao, rồi SCL xuống</td></tr>
+      <tr><td class="num">2</td><td>ADDR</td><td>Gửi 8 bit địa chỉ + R/W</td></tr>
+      <tr><td class="num">3</td><td>ADDR_ACK</td><td>Thả SDA, đọc ACK/NACK của slave cho byte địa chỉ</td></tr>
+      <tr><td class="num">4</td><td>WRITE</td><td>Gửi 8 bit (byte thanh ghi hoặc dữ liệu)</td></tr>
+      <tr><td class="num">5</td><td>WRITE_ACK</td><td>Đọc ACK/NACK của slave cho byte vừa ghi</td></tr>
+      <tr><td class="num">6</td><td>READ</td><td>Nhận 8 bit từ slave</td></tr>
+      <tr><td class="num">7</td><td>READ_ACK</td><td>Master gửi ACK (còn đọc) hoặc NACK (byte cuối)</td></tr>
+      <tr><td class="num">8</td><td>STOP</td><td>SCL lên rồi SDA lên; phát xung <code>done</code></td></tr>
+      <tr><td class="num">9</td><td>RESTART</td><td>Thả SDA, thả SCL để chuẩn bị repeated START, rồi về START</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ví dụ đi qua FSM cho lệnh <b>đọc 2 byte từ thanh ghi 0x10 của EEPROM 0x54</b>: IDLE → START → ADDR (gửi 0xA8) → ADDR_ACK → WRITE (gửi 0x10) → WRITE_ACK → RESTART → START (Sr) → ADDR (gửi 0xA9) → ADDR_ACK → READ → READ_ACK (master ACK) → READ → READ_ACK (master NACK) → STOP → IDLE.</p>
+
+  <h3>Đường giới hạn tốc độ: đoán ở kiến trúc, kiểm ở STA</h3>
+  <p>Slide yêu cầu tìm khối giới hạn ngay từ bước kiến trúc. Với lõi này, đường dài nhất trong một chu kỳ clock 10 ns nằm ở <b>logic giải mã trạng thái FSM</b>: từ thanh ghi <code>state</code> phải tính ra tín hiệu cho phép nạp các thanh ghi dữ liệu. Bước 8 xác nhận: đường chậm nhất sau route đi từ <code>state_reg[3]</code> qua 3 LUT tới chân cho phép (CE) của <code>wbuf_r</code>, mất 4,457 ns, vẫn dư 5,262 ns. Trên thư viện Sky130 cũng thế: đường chậm nhất ở corner ss bắt đầu từ <code>state[3]</code>, qua 11 cổng, về lại thanh ghi <code>state[0]</code> (<a href="#b8-sky">mục 8.10</a>). Hai công nghệ khác nhau cùng chỉ vào một chỗ, đúng như dự đoán ở kiến trúc. Về <b>diện tích</b>, phần lớn nhất là các thanh ghi dữ liệu và chốt tham số (47 trên 76 FF).</p>
+
+  <h3>Các lựa chọn kiến trúc (đánh đổi)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Lựa chọn</th><th>Được</th><th>Mất</th></tr></thead>
+    <tbody>
+      <tr><td>Một lệnh = cả giao dịch</td><td>Logic hệ thống chỉ phát một xung <code>start</code>; mạch nhỏ</td><td>Kém linh hoạt hơn kiểu điều khiển từng byte qua thanh ghi (lõi B)</td></tr>
+      <tr><td>4 pha đều nhau (50/50)</td><td>Đơn giản, tSU;DAT và tVD dư nhiều</td><td>Ở 400 kHz, tLOW chỉ 1,25 µs, dưới ngưỡng 1,3 µs: không đạt Fast-mode</td></tr>
+      <tr><td>Buffer ghi 1 byte thay cho FIFO</td><td>Dữ liệu chảy liên tục, ít tài nguyên</td><td>Bên cấp dữ liệu phải đưa byte kế trong khoảng 90 µs</td></tr>
+      <tr><td><code>ack_err</code> giữ tới lệnh sau</td><td>Logic hệ thống không bỏ lỡ lỗi khi kiểm muộn</td><td>Chỉ xoá khi có <code>start</code> mới hoặc reset</td></tr>
+      <tr><td>Không có timeout</td><td>Mạch nhỏ</td><td>Slave giữ SCL mãi thì lõi chờ mãi (LIM-01)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>QDIV = 250 là "trái tim" của thiết kế: mọi thông số thời gian trên dây đều là bội số của 2,5 µs.</li>
+      <li>FSM chỉ hành động ở cuối quarter (<code>qtick</code>), nên logic điều khiển rất đều và dễ kiểm.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b3">
+  <h2><span class="no">3</span>Mô tả RTL <span class="pill done">ĐÃ LÀM</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <ul>
+        <li>Viết RTL theo sơ đồ khối; xác định test case; mô phỏng từng khối và cả hệ thống <span class="cite">[GT] slide 23</span>.</li>
+        <li>Không phải mọi mô tả bằng Verilog đều thực thi được trên phần cứng, và mô phỏng không cho thấy điều đó <span class="cite">[GT] slide 24</span>.</li>
+        <li>Chỉ dùng cấu trúc tổng hợp được; kiểm tra kiểu viết code, tránh hazard; code càng gọn thì tổng hợp càng tốt <span class="cite">[TH] slide 9–11</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p><a href="../rtl/i2c_master.v">rtl/i2c_master.v</a>: một module Verilog, 396 dòng, 2 tham số (<code>SYS_CLK_HZ</code>, <code>I2C_HZ</code>). Ba khối <code>always</code> đồng bộ: bộ đồng bộ 2 FF, bộ chia tần, FSM. Một miền clock, reset bất đồng bộ tích cực thấp.</p>
+    </div>
+  </div>
+
+  <h3>Đọc RTL qua 6 điểm</h3>
+  <h4>(1) Một khuôn cho mọi thanh ghi</h4>
+  <p>Mọi thanh ghi đều viết theo cùng một khuôn <code>always @(posedge clk or negedge rst_n)</code> với phép gán non-blocking <code>&lt;=</code>. Công cụ tổng hợp nhận ra ngay đây là D flip-flop có reset bất đồng bộ (trên Artix-7 là FDCE hoặc FDPE). Các nhánh <code>case</code> đều có <code>default</code> và mọi tín hiệu tổ hợp đều được gán đủ, nên không sinh latch ngoài ý muốn: đây là kiểu "kiểm tra cách viết code trước khi tổng hợp" mà slide nhắc.</p>
+
+  <h4>(2) Bộ đồng bộ 2 flip-flop</h4>
+<pre><code><span class="ln">108</span>    <span class="kw">reg</span> [1:0] scl_sync, sda_sync;
+<span class="ln">109</span>    <span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n) <span class="kw">begin</span>
+<span class="ln">110</span>        <span class="kw">if</span> (!rst_n) <span class="kw">begin</span>
+<span class="ln">111</span>            scl_sync &lt;= 2'b11;
+<span class="ln">112</span>            sda_sync &lt;= 2'b11;
+<span class="ln">113</span>        <span class="kw">end else begin</span>
+<span class="ln">114</span>            scl_sync &lt;= {scl_sync[0], scl_i};
+<span class="ln">115</span>            sda_sync &lt;= {sda_sync[0], sda_i};
+<span class="ln">116</span>        <span class="kw">end</span>
+<span class="ln">117</span>    <span class="kw">end</span>
+<span class="ln">118</span>    <span class="kw">wire</span> scl_in = scl_sync[1];
+<span class="ln">119</span>    <span class="kw">wire</span> sda_in = sda_sync[1];</code></pre>
+  <p>SCL/SDA đến từ bên ngoài và đổi mức vào lúc bất kỳ so với <code>clk</code>. Nếu đổi đúng lúc FF đang lấy mẫu, FF đầu tiên vi phạm setup/hold (khái niệm ở <a href="#b5">bước 5</a>) và có thể rơi vào trạng thái lơ lửng giữa 0 và 1 (metastability). FF thứ hai cho thêm một chu kỳ 10 ns để tín hiệu ổn định trước khi FSM dùng. Giá trị reset là <code>2'b11</code> vì bus rảnh ở mức 1.</p>
+
+  <h4>(3) Bộ chia tần và clock stretching</h4>
+<pre><code><span class="ln"> 65</span>    <span class="kw">localparam integer</span> QDIV  = (I2C_HZ &gt; 0) ? (SYS_CLK_HZ / I2C_HZ) / 4 : 0;
+<span class="ln"> 72</span>    <span class="kw">localparam integer</span> DIV_W = (QDIV &gt; 1) ? $clog2(QDIV) : 1;
+<span class="ln">   </span>    <span class="cm">...</span>
+<span class="ln">126</span>    <span class="kw">wire</span> stretch = (!scl_oe_r) &amp;&amp; (!scl_in);
+<span class="hl"><span class="ln">129</span>    <span class="kw">wire</span> qtick   = (div_cnt == QDIV - 1) &amp;&amp; !stretch;</span>
+<span class="ln">131</span>    <span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n) <span class="kw">begin</span>
+<span class="ln">132</span>        <span class="kw">if</span> (!rst_n)
+<span class="ln">133</span>            div_cnt &lt;= {DIV_W{1'b0}};
+<span class="ln">134</span>        <span class="kw">else if</span> (state == S_IDLE || qtick)
+<span class="ln">135</span>            div_cnt &lt;= {DIV_W{1'b0}};
+<span class="ln">136</span>        <span class="kw">else if</span> (!stretch)
+<span class="ln">137</span>            div_cnt &lt;= div_cnt + 1'b1;
+<span class="ln">138</span>    <span class="kw">end</span></code></pre>
+  <p><code>stretch</code> bằng 1 khi lõi đã thả SCL (<code>scl_oe_r = 0</code>) mà SCL đọc lại vẫn bằng 0, tức là slave đang giữ. Khi đó cả bộ đếm lẫn xung <code>qtick</code> đều bị chặn, FSM đứng yên cho tới khi SCL thật sự lên 1.</p>
+  <div class="callout loop"><h4>Vòng lặp thật: RTL → kiểm chứng → sửa RTL</h4>
+    <p>Bản RTL đầu chỉ dừng bộ đếm khi SCL bị giữ, chưa chặn <code>qtick</code>. Với QDIV = 250 thì không sao; nhưng với QDIV = 1, bộ đếm luôn bằng 0 nên <code>qtick</code> vẫn bật mỗi chu kỳ và FSM chạy tiếp trong khi slave đang giữ SCL. Lỗi lộ ra khi rà soát lại RTL, được tái hiện bằng một probe chạy ở QDIV = 1, và được sửa bằng cách đưa <code>!stretch</code> vào chính điều kiện <code>qtick</code> (dòng 129, tô vàng). Bài học: chạy test ở nhiều giá trị tham số làm lộ lỗi mà cấu hình mặc định không bao giờ gặp.</p>
+  </div>
+
+  <h4>(4) FSM: một trạng thái đọc 1 bit như thế nào</h4>
+<pre><code><span class="ln">314</span>                S_READ: <span class="kw">begin</span>
+<span class="ln">315</span>                    <span class="kw">case</span> (phase)
+<span class="ln">316</span>                        2'd0: scl_oe_r &lt;= 1'b0;                    <span class="cm">// tha SCL</span>
+<span class="ln">317</span>                        2'd1: shreg    &lt;= {shreg[6:0], sda_in};    <span class="cm">// lay mau</span>
+<span class="ln">318</span>                        2'd2: scl_oe_r &lt;= 1'b1;                    <span class="cm">// keo SCL xuong</span>
+<span class="ln">319</span>                        2'd3: <span class="kw">begin</span>
+<span class="ln">320</span>                            <span class="kw">if</span> (bit_cnt == 3'd0) <span class="kw">begin</span>
+<span class="ln">321</span>                                rdata       &lt;= shreg;
+<span class="ln">322</span>                                rdata_valid &lt;= 1'b1;
+<span class="ln">323</span>                                <span class="cm">// con byte -&gt; ACK (keo SDA), byte cuoi -&gt; NACK (tha)</span>
+<span class="hl"><span class="ln">324</span>                                sda_oe_r    &lt;= ~last_byte;</span>
+<span class="ln">325</span>                                state       &lt;= S_READ_ACK;</code></pre>
+  <p>Đọc theo 4 pha: pha 0 thả SCL, pha 1 lấy mẫu SDA vào thanh ghi dịch, pha 2 kéo SCL xuống, pha 3 sang bit kế hoặc kết thúc byte. Quyết định ACK/NACK khi đọc gói trong một dòng: <code>sda_oe_r &lt;= ~last_byte</code>, với <code>last_byte = (byte_cnt == 1)</code>. Còn byte thì kéo SDA (ACK), byte cuối thì thả (NACK). (Chú thích "tha SCL", "keo SCL xuong" ở dòng 316 và 318 là thêm vào cho dễ đọc; mã gốc chỉ có chú thích ở dòng 317 và 323.)</p>
+
+  <h4>(5) Tham số hoá và kiểm tham số lúc biên dịch</h4>
+<pre><code><span class="ln"> 66</span>    <span class="kw">generate</span>
+<span class="ln"> 67</span>        <span class="kw">if</span> (SYS_CLK_HZ &lt;= 0 || I2C_HZ &lt;= 0 || QDIV &lt; 1) <span class="kw">begin</span> : g_invalid_parameters
+<span class="ln"> 68</span>            <span class="kw">initial</span> $fatal(1, "I2C_CONFIG_REJECTED: positive SYS_CLK_HZ/I2C_HZ and QDIV &gt;= 1 required");
+<span class="ln"> 69</span>        <span class="kw">end</span>
+<span class="ln"> 70</span>    <span class="kw">endgenerate</span></code></pre>
+  <p><code>QDIV</code> và độ rộng bộ đếm <code>DIV_W</code> tự tính từ tham số: đổi sang clock 50 MHz thì QDIV = 125 và bộ đếm tự co còn 7 bit. Tham số vô nghĩa (tần số ≤ 0, QDIV &lt; 1) bị <code>$fatal</code> chặn ngay khi biên dịch. Với cấu hình hợp lệ, khối <code>generate</code> này không sinh phần cứng nào.</p>
+
+  <h4>(6) Phần chỉ dành cho kiểm chứng</h4>
+<pre><code><span class="ln">377</span> <span class="kw">`ifdef</span> I2C_ASSERT
+<span class="ln">378</span>     i2c_master_sva u_sva (
+<span class="ln">379</span>         .clk         (clk),
+<span class="ln">   </span>         <span class="cm">...</span>
+<span class="ln">393</span>     );
+<span class="ln">394</span> <span class="kw">`endif</span></code></pre>
+  <p>15 assertion nằm trong <code>rtl/i2c_master_sva.sv</code>, được gắn vào lõi khi định nghĩa macro <code>I2C_ASSERT</code> lúc mô phỏng. Khi tổng hợp không định nghĩa macro này, nên checker không tốn tài nguyên nào.</p>
+
+  <div class="callout add"><h4>Đã bổ sung 10/12/2026 · lint</h4>
+    <p><b>Lint</b> là kiểm tra tĩnh cách viết code. Nó bắt những lỗi mà mô phỏng vẫn chạy đúng nhưng tổng hợp ra mạch khác ý: sai độ rộng bit, tín hiệu thừa, nhánh thiếu sinh latch, lẫn blocking và non-blocking. Nhóm chạy Verilator 5.055 <code>--lint-only -Wall</code> với cả 3 bộ tham số mà hồi quy dùng (QDIV = 250, 2, 1).</p>
+    <ul>
+      <li>Không miễn trừ gì: đúng <b>1 cảnh báo</b> <code>WIDTHEXPAND</code> ở dòng 129 (dòng tô vàng ở mục (3) trên): <code>div_cnt</code> 8 bit được mở rộng lên 32 bit để so với hằng <code>QDIV - 1</code> kiểu <code>integer</code>.</li>
+      <li>Nhóm <b>xét</b> cảnh báo và kết luận phép so sánh vẫn đúng với mọi QDIV hợp lệ (vì <code>QDIV - 1 ≤ 2<sup>DIV_W</sup> - 1</code>), tổng hợp ra bộ so sánh 8 bit, không tốn thêm logic. Cảnh báo được miễn trừ trong <a href="../asic/lint_waiver.vlt">asic/lint_waiver.vlt</a>, chỉ đúng một cảnh báo đó, có ghi lý do. RTL không sửa để giữ nguyên mã nguồn đã nộp và mọi minh chứng đã chạy trên nó.</li>
+      <li>Sau miễn trừ: <b>0 cảnh báo</b> ở cả 3 bộ tham số.</li>
+    </ul>
+<pre><code><span class="cm">// W1. WIDTHEXPAND, dong 129: (div_cnt == QDIV - 1) ... dung y do vi</span>
+<span class="cm">//   QDIV - 1 &lt;= 2^DIV_W - 1 voi moi QDIV hop le. Tong hop ra bo so sanh</span>
+<span class="cm">//   DIV_W bit, khong ton them logic.</span>
+lint_off -rule WIDTHEXPAND -file "*i2c_master.v" -match "*VARREF 'div_cnt'*"</code></pre>
+    <p>Hai top FPGA còn vài cảnh báo kiểu khác (cố ý để trống cổng ra, bộ đồng bộ reset có giá trị khởi tạo kiểu FPGA); chúng không thuộc lõi đưa đi làm ASIC nên chỉ ghi để tham khảo.</p>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>RTL "tổng hợp được" khi mọi thanh ghi theo một khuôn đồng bộ rõ ràng, không có latch ngoài ý, không dùng cấu trúc chỉ có trong mô phỏng (trừ phần được rào bằng <code>`ifdef</code>).</li>
+      <li>Tín hiệu từ bên ngoài miền clock phải qua bộ đồng bộ trước khi dùng.</li>
+      <li>Miễn trừ lint không phải là "tắt cảnh báo cho xong": mỗi miễn trừ phải chỉ đúng một chỗ và có lý do vì sao mạch vẫn đúng.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b4">
+  <h2><span class="no">4</span>Kiểm chứng chức năng RTL <span class="pill done">ĐÃ LÀM</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <ul>
+        <li>Phần lớn thời gian thiết kế là kiểm nghiệm; kiểm tra vét cạn là bất khả thi (bộ cộng 32 bit đã có 2<sup>64</sup> tổ hợp đầu vào); code có thể sai và cả mô hình chuẩn cũng có thể sai <span class="cite">[GT] slide 26</span>.</li>
+        <li>Mô phỏng hành vi không có độ trễ, chỉ kiểm chức năng <span class="cite">[GT] slide 24</span>.</li>
+        <li>Testbench: kích thích → DUT → monitor <span class="cite">[TB14] slide 1</span>; cấu trúc chi tiết ở <span class="cite">[TB] slide 2–23</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p>Kiểm chứng nhiều lớp: testbench tự kiểm tra 21 nhóm test (T1–T21) chạy với 3 seed; 5 mô hình slave và 2 monitor đọc dây; 15 assertion; chứng minh hình thức; cài lỗi để thử chính testbench; mô phỏng mức board. Toàn bộ hồi quy chạy bằng một lệnh <code>py -I sim/verify_x016.py</code>.</p>
+    </div>
+  </div>
+
+  <h3>4.1 Testbench theo đúng khung trong slide</h3>
+  <p>Các thành phần mà [TB] và [TB14] liệt kê đều có trong <a href="../tb/tb_i2c_master.sv">tb/tb_i2c_master.sv</a>:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thành phần (bài giảng)</th><th>Trong <code>tb_i2c_master.sv</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>`timescale</code>: đơn vị và độ phân giải thời gian <span class="cite">[TB] slide 5</span></td><td>dòng 30: <code>`timescale 1ns/1ps</code></td></tr>
+      <tr><td>Module top không có cổng <span class="cite">[TB] slide 2</span></td><td>dòng 31: <code>module tb_i2c_master;</code></td></tr>
+      <tr><td>Định nghĩa tham số (chu kỳ clock…) <span class="cite">[TB14] slide 6</span></td><td>dòng 33–35: <code>SYS_CLK_HZ</code>, <code>I2C_HZ</code>, <code>CLK_PERIOD = 10</code></td></tr>
+      <tr><td>Ngõ vào DUT là thanh ghi, ngõ ra là wire <span class="cite">[TB14] slide 9–12</span></td><td>dòng 38–51: <code>logic</code> cho ngõ vào, <code>wire</code> cho ngõ ra</td></tr>
+      <tr><td>Tạo clock tự động <span class="cite">[TB] slide 7–8</span></td><td>dòng 63: <code>always #(CLK_PERIOD/2) clk = ~clk;</code></td></tr>
+      <tr><td>Gọi DUT (UUT)</td><td>dòng 65–88: <code>i2c_master #(…) dut (…)</code></td></tr>
+      <tr><td>Môi trường quanh DUT</td><td>dòng 54–58: bus open-drain có <code>pullup</code>; dòng 90–98 và 139–140: 5 mô hình slave</td></tr>
+      <tr><td>Task đóng gói thao tác lặp lại <span class="cite">[TB] slide 9</span></td><td><code>check</code> (dòng 109), <code>i2c_xfer</code> (195), <code>i2c_write</code> (243), <code>i2c_read</code> (248)</td></tr>
+      <tr><td>fork–join cho tác vụ song song <span class="cite">[TB] slide 10</span></td><td>T6 (dòng 420–428): một nhánh chạy giao dịch, nhánh kia chen lệnh <code>start</code> giữa chừng để thử lõi có bỏ qua không</td></tr>
+      <tr><td>Kích thích bằng vòng lặp, mảng <span class="cite">[TB] slide 13–14</span></td><td>mảng <code>wbuf</code>/<code>rbuf[0:255]</code>; giá trị ngẫu nhiên <code>$urandom_range</code>, hạt giống chọn bằng <code>+SEED=</code> (dòng 342)</td></tr>
+      <tr><td>So với kết quả mong muốn, báo lỗi <span class="cite">[TB] slide 18</span></td><td>task <code>check</code>: sai thì in <code>ERROR</code> kèm thời điểm và tăng <code>err_cnt</code></td></tr>
+      <tr><td>Monitor <span class="cite">[TB14] slide 1</span></td><td>module <code>i2c_bus_timing_monitor</code> (dòng 708) đo thời gian trực tiếp trên SCL/SDA</td></tr>
+      <tr><td>Ghi dạng sóng để xem lại</td><td><code>$dumpfile</code>/<code>$dumpvars</code> (dòng 325–332), tên file chọn bằng <code>+VCD=</code></td></tr>
+      <tr><td>Kết thúc mô phỏng <span class="cite">[TB] slide 22</span></td><td>dòng 684–689: in tổng kết, <code>$fatal</code> nếu có lỗi, rồi <code>$finish</code></td></tr>
+    </tbody>
+  </table></div>
+<pre><code><span class="ln"> 30</span> <span class="kw">`timescale</span> 1ns/1ps
+<span class="ln"> 31</span> <span class="kw">module</span> tb_i2c_master;                       <span class="cm">// khong co cong</span>
+<span class="ln">   </span>     <span class="cm">...</span>
+<span class="ln"> 54</span>     <span class="kw">wire</span> scl, sda;
+<span class="ln"> 55</span>     <span class="kw">assign</span> scl = scl_oe ? 1'b0 : 1'bz;        <span class="cm">// bus open-drain</span>
+<span class="ln"> 56</span>     <span class="kw">assign</span> sda = sda_oe ? 1'b0 : 1'bz;
+<span class="ln"> 57</span>     <span class="kw">pullup</span> (scl);
+<span class="ln"> 58</span>     <span class="kw">pullup</span> (sda);
+<span class="ln">   </span>     <span class="cm">...</span>
+<span class="ln"> 63</span>     <span class="kw">always</span> #(CLK_PERIOD/2) clk = ~clk;      <span class="cm">// clock 100 MHz</span>
+<span class="ln">   </span>     <span class="cm">...</span>
+<span class="ln">109</span>     <span class="kw">task automatic</span> check(<span class="kw">input logic</span> cond, <span class="kw">input string</span> msg);
+<span class="ln">110</span>         test_cnt++;
+<span class="ln">111</span>         <span class="kw">if</span> (cond !== 1'b1) <span class="kw">begin</span>
+<span class="ln">112</span>             err_cnt++;
+<span class="ln">113</span>             $display("[%0t ns] ERROR: %s", $time, msg);
+<span class="ln">114</span>         <span class="kw">end</span>
+<span class="ln">115</span>     <span class="kw">endtask</span></code></pre>
+  <p>Một điểm hơn ví dụ bộ đếm Gray trong slide [TB14] (chờ một khoảng thời gian rồi so giá trị ngõ ra): testbench ở đây <b>không tin vào cờ của DUT</b>. Dữ liệu ghi được kiểm bằng bộ nhớ của slave; số byte đọc được kiểm bằng bộ đếm của slave; ACK/NACK cuối do slave lấy mẫu trên dây; thời gian do monitor đo trên SCL/SDA. Một lỗi làm DUT "báo xong" sai không qua mặt được testbench.</p>
+
+  <h3>4.2 Môi trường kiểm chứng</h3>
+  <figure><img src="hinh/h4_1_moi_truong_tb.png" alt="Môi trường kiểm chứng: lõi A, 5 slave mô phỏng và 2 monitor cùng gắn trên bus open-drain" loading="lazy">
+    <figcaption>Hình 7. Môi trường kiểm chứng: 5 slave mô phỏng và 2 monitor cùng gắn trên bus open-drain.</figcaption></figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Địa chỉ slave</th><th>Hành vi, dùng để thử</th></tr></thead>
+    <tbody>
+      <tr><td>0x50</td><td>Một thanh ghi, phản hồi bình thường</td></tr>
+      <tr><td>0x3C</td><td>Giữ SCL 20 µs sau mỗi byte (clock stretching); NACK byte ghi thứ ba</td></tr>
+      <tr><td>0x54</td><td>EEPROM 256 byte, con trỏ tự tăng (giống 24C02 về chức năng)</td></tr>
+      <tr><td>0x55</td><td>NACK ngay byte địa chỉ thanh ghi</td></tr>
+      <tr><td>0x56</td><td>Nhận byte thanh ghi rồi NACK byte ADDR+R sau repeated START</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.3 Sáu lớp kiểm chứng</h3>
+  <p>Mỗi lớp trả lời một câu hỏi mà lớp trước không trả lời được:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Lớp</th><th>Trả lời câu hỏi</th><th>File, công cụ</th><th>Kết quả</th></tr></thead>
+    <tbody>
+      <tr><td>1. Test tự kiểm tra T1–T21</td><td>Các tình huống đã nghĩ ra có chạy đúng không?</td><td><code>tb_i2c_master.sv</code>, Icarus Verilog</td><td>Seed 1 / 42 / 2026: 2067 / 2060 / 2054 phép kiểm đạt; mỗi seed 148 giao dịch</td></tr>
+      <tr><td>2. Slave và monitor đọc dây</td><td>Không tin cờ của DUT thì trên dây có đúng giao thức và thời gian không?</td><td><code>i2c_slave_model.sv</code>, <code>i2c_bus_timing_monitor</code></td><td>11 thông số thời gian đạt; dữ liệu kiểm từ bộ nhớ slave</td></tr>
+      <tr><td>3. Assertion (SVA)</td><td>Ở mọi chu kỳ, có quy tắc nào bị vi phạm không?</td><td><code>rtl/i2c_master_sva.sv</code>, 15 assertion</td><td>0 vi phạm trong mọi lượt</td></tr>
+      <tr><td>4. Chứng minh hình thức</td><td>Có chuỗi đầu vào nào, kể cả chưa từng mô phỏng, làm vỡ 15 quy tắc không?</td><td><code>formal/i2c_formal.ys</code>, Yosys</td><td>Chứng minh ở QDIV = 1 (độ dài 23) và QDIV = 2 (độ dài 30)</td></tr>
+      <tr><td>5. Cài lỗi</td><td>Testbench có thật sự bắt được lỗi không?</td><td>16 negative control; 3 RTL cài lỗi (<code>sim/run_mutants.py</code>)</td><td>16/16 và 3/3 bị bắt; tìm ra chỗ testbench còn mù (T21)</td></tr>
+      <tr><td>6. Mô phỏng mức board</td><td>Gắn vào top Basys 3 (nút, chống dội, LED) còn đúng không?</td><td><code>tb_basys3_top.sv</code>, <code>tb_board_xsim.sv</code>, <code>tb_basys3_top_reg.sv</code></td><td>Icarus 10, Vivado XSim 17, top chế độ thanh ghi 36 phép kiểm đạt</td></tr>
+      <tr><td>Thêm: các probe</td><td>Đổi tham số, giữ SCL ở nhiều vị trí, reset ở nhiều thời điểm</td><td><code>tb_i2c_param.sv</code>, <code>tb_i2c_stretch.sv</code>, <code>tb_i2c_reset.sv</code></td><td>45 phép kiểm ở mỗi QDIV 250 / 2 / 1; 240 phép kiểm (8 vị trí × 3 QDIV); 10 phép kiểm</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ba seed có số phép kiểm khác nhau vì T3 và T13 sinh dữ liệu, thanh ghi và độ dài ngẫu nhiên theo seed; số nhóm test và số giao dịch thì giống nhau. Riêng T17 là một ma trận có hệ thống: 2 chế độ × 4 mẫu dữ liệu (00/FF/55/AA) × 4 độ dài (0/1/2/8) = 32 ô, thêm 2 ô dài 254 và 255 byte.</p>
+
+  <h3 id="b4-timing">4.4 Thời gian trên dây: 11 thông số đều đạt</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thông số</th><th>Ý nghĩa</th><th class="num">Ngưỡng UM10204</th><th class="num">Đo được (xấu nhất)</th></tr></thead>
+    <tbody>
+      <tr><td>tLOW</td><td>SCL ở mức thấp</td><td class="num">≥ 4,70 µs</td><td class="num">5,00 µs</td></tr>
+      <tr><td>tHIGH</td><td>SCL ở mức cao</td><td class="num">≥ 4,00 µs</td><td class="num">5,01 µs</td></tr>
+      <tr><td>tHD;STA</td><td>Giữ sau START trước khi SCL xuống</td><td class="num">≥ 4,00 µs</td><td class="num">5,00 µs</td></tr>
+      <tr><td>tSU;STA</td><td>Thiết lập trước repeated START</td><td class="num">≥ 4,70 µs</td><td class="num">10,02 µs</td></tr>
+      <tr><td>tSU;STO</td><td>Thiết lập trước STOP</td><td class="num">≥ 4,00 µs</td><td class="num">5,01 µs</td></tr>
+      <tr><td>tBUF</td><td>Bus rảnh giữa STOP và START kế</td><td class="num">≥ 4,70 µs</td><td class="num">5,04 µs</td></tr>
+      <tr><td>Chu kỳ SCL</td><td>Cạnh lên tới cạnh lên</td><td class="num">≥ 10,00 µs</td><td class="num">10,01 µs</td></tr>
+      <tr><td>tSU;DAT</td><td>SDA ổn định trước cạnh lên SCL</td><td class="num">≥ 0,25 µs</td><td class="num">2,50 µs</td></tr>
+      <tr><td>tHD;DAT</td><td>SDA giữ sau cạnh xuống SCL</td><td class="num">≥ 0 µs</td><td class="num">0 µs</td></tr>
+      <tr><td>tVD;DAT</td><td>Cạnh xuống SCL tới SDA hợp lệ (bit dữ liệu)</td><td class="num">≤ 3,45 µs</td><td class="num">2,50 µs</td></tr>
+      <tr><td>tVD;ACK</td><td>Như trên, cho bit ACK do master lái</td><td class="num">≤ 3,45 µs</td><td class="num">2,50 µs</td></tr>
+    </tbody>
+  </table></div>
+  <p>Đây là kiểm tra timing <b>động</b>: phải có giao dịch chạy thật mới đo được, khác với STA ở bước 8 vốn không cần vector <span class="cite">[STA] slide 5</span>. Chu kỳ dài hơn 10 µs khoảng 10 ns vì lõi chờ SCL đi qua bộ đồng bộ 2 FF rồi mới đếm tiếp; đây cũng chính là cơ chế hỗ trợ clock stretching. tHD;DAT = 0 là do mô hình slave đổi SDA ngay tại cạnh xuống SCL, chuẩn cho phép giá trị này. Mô phỏng dùng pull-up lý tưởng, chưa có thời gian sườn lên và điện dung dây (LIM-05).</p>
+
+  <h3>4.5 "PASS nhiều chưa chắc đã đủ": câu chuyện T21</h3>
+  <p>Bộ cài lỗi có 3 bản RTL cố tình sai. Bản thứ ba bỏ qua NACK nếu slave từ chối <b>byte ghi cuối cùng</b>. Chạy bản lỗi này với testbench cũ (chỉ có T1–T20):</p>
+<pre><code>ALL TESTS PASSED (2054 kiem tra)      &lt;- testbench cũ, RTL có lỗi</code></pre>
+  <p>Testbench cũ báo đạt hết vì T12 chỉ thử NACK ở byte giữa (byte 3 trong 5 byte); không test nào NACK đúng byte cuối. Nhóm thêm T21 (ghi 3 byte, slave NACK byte thứ 3) và chạy lại:</p>
+<pre><code>ERROR: T21: ack_err must be 1 at done for final-byte NACK
+ERROR: T21: final-byte NACK result must remain set
+FAILED: 2 / 762 kiem tra bi loi       &lt;- testbench mới bắt được</code></pre>
+  <p>(Lượt này chạy chế độ rút gọn <code>+CORE_ONLY</code>, bỏ T17–T20, nên chỉ có 762 phép kiểm.) Không assertion nào bắt được lỗi này, chỉ T21. Đây đúng là điều slide 26 [GT] cảnh báo: không thể kiểm vét cạn, nên phải kiểm cả <b>chất lượng của bộ test</b>, không chỉ đếm số PASS.</p>
+
+  <h3>4.6 Chứng minh hình thức: "vét cạn" bằng toán</h3>
+  <p>Slide nói không thể mô phỏng hết mọi tổ hợp đầu vào. Chứng minh hình thức đi đường khác: công cụ coi mọi đầu vào (<code>start</code>, địa chỉ, dữ liệu, <code>rst_n</code>, kể cả SCL/SDA phía slave) là tự do, rồi dùng bộ giải SAT để chứng minh 15 assertion đúng với <b>mọi</b> chuỗi đầu vào. Phương pháp k-induction gồm hai ý: (1) từ reset, chạy k chu kỳ bất kỳ, không assertion nào sai; (2) nếu k chu kỳ liên tiếp đều đúng thì chu kỳ kế tiếp cũng đúng. Có cả hai thì đúng mãi mãi.</p>
+<pre><code>read_verilog -sv -formal -DI2C_ASSERT rtl/i2c_master.v rtl/i2c_master_sva.sv
+chparam -set SYS_CLK_HZ 8 -set I2C_HZ 1 i2c_master      <span class="cm"># QDIV = 2 cho bai toan nho lai</span>
+prep -top i2c_master -flatten
+<span class="cm">...</span>
+sat -tempinduct -prove-asserts -verify -set-at 1 rst_n 0 -maxsteps 40</code></pre>
+  <p>Kết quả: chứng minh được ở QDIV = 1 (độ dài induction 23) và QDIV = 2 (30). Giới hạn: QDIV = 250 làm không gian trạng thái quá lớn; chỉ chứng minh thuộc tính an toàn ("điều xấu không bao giờ xảy ra"), không chứng minh nội dung dữ liệu hay tính "cuối cùng sẽ xong". Nội dung dữ liệu vẫn do mô phỏng lo. Hai cách bổ sung cho nhau.</p>
+
+  <h3>4.7 Khi nào một lượt chạy được tính là đạt</h3>
+  <p>Testbench luôn kết thúc bằng <code>$finish</code>, nên mã thoát 0 chưa nói lên gì. Lượt chạy chỉ đạt khi log có dòng <code>ALL TESTS PASSED</code> (hoặc <code>BOARD TEST PASSED</code>…), 0 vi phạm assertion, và không có dòng ERROR/FAILED/TIMEOUT. Với lượt cài lỗi thì ngược lại: phải thấy ERROR ở đúng phép kiểm mục tiêu.</p>
+<pre><code><span class="ln">684</span>             $display("ALL TESTS PASSED (%0d kiem tra)", test_cnt);
+<span class="ln">   </span>         <span class="cm">...</span>
+<span class="ln">686</span>             $display("FAILED: %0d / %0d kiem tra bi loi", err_cnt, test_cnt);
+<span class="ln">   </span>         <span class="cm">...</span>
+<span class="ln">688</span>         <span class="kw">if</span> (err_cnt != 0) $fatal(1, "IP TEST FAILED: %0d kiem tra bi loi", err_cnt);
+<span class="ln">689</span>         $finish;</code></pre>
+
+  <h3>4.8 Xem dạng sóng</h3>
+  <figure><img src="hinh/gtk_t9_doc_eeprom.png" alt="GTKWave: T9 đọc 8 byte từ thanh ghi 0x10 của EEPROM 0x54, có repeated START" loading="lazy">
+    <figcaption>Hình 8. GTKWave, T9: đọc 8 byte từ thanh ghi 0x10 của EEPROM 0x54. FSM đi 1 → 2 → 3 → 4 → 5 (gửi địa chỉ và thanh ghi), vào 9 (RESTART), rồi lặp 6 (READ) → 7 (READ_ACK) tám lần; master ACK 7 byte đầu và NACK byte thứ tám, sau đó vào 8 (STOP).</figcaption></figure>
+  <figure><img src="hinh/gtk_t5_stretch.png" alt="GTKWave: clock stretching ở T5, slave 0x3C giữ SCL, tín hiệu stretch bằng 1 và phase đứng yên" loading="lazy">
+    <figcaption>Hình 9. GTKWave, T5: slave 0x3C giữ SCL 20 µs; lõi đã thả SCL nhưng thấy SCL vẫn thấp nên <code>stretch</code> = 1, <code>phase</code> và <code>state</code> đứng yên cho tới khi slave thả.</figcaption></figure>
+
+  <h3 id="b4-cov">4.9 Code coverage (bổ sung 10/12/2026)</h3>
+  <p>21 nhóm test đều đạt, nhưng chúng đi qua bao nhiêu phần của RTL? Slide nói kiểm tra vét cạn là bất khả thi, nên cần một con số đo <b>độ đầy đủ</b> của kiểm chứng. Nhóm biên dịch testbench T1–T21 (kèm SVA) bằng Verilator <code>--coverage</code>, chạy 3 seed, rồi gộp kết quả riêng cho module <code>i2c_master</code> bằng <a href="../asic/cov_summary.py">asic/cov_summary.py</a>.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Loại coverage</th><th>Đo cái gì</th><th class="num">Phủ / tổng</th><th class="num">Tỉ lệ</th></tr></thead>
+    <tbody>
+      <tr><td>Line</td><td>Dòng lệnh đã chạy ít nhất 1 lần</td><td class="num">79 / 80</td><td class="num">98,8 %</td></tr>
+      <tr><td>Branch</td><td>Nhánh <code>if</code>/<code>case</code> đã đi vào</td><td class="num">80 / 81</td><td class="num">98,8 %</td></tr>
+      <tr><td>Toggle</td><td>Mọi bit đã đổi cả 0→1 và 1→0</td><td class="num">244 / 244</td><td class="num">100 %</td></tr>
+      <tr><td>Expression</td><td>Mỗi điều kiện con đã đúng và sai</td><td class="num">43 / 43</td><td class="num">100 %</td></tr>
+      <tr class="total"><td>Tổng</td><td></td><td class="num">446 / 448</td><td class="num">99,6 %</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Điểm duy nhất chưa phủ</b> (tính 2 lần: 1 dòng và 1 nhánh) là <code>default: state &lt;= S_IDLE;</code> ở dòng 368. FSM có 10 trạng thái mã hoá 4 bit, nên mã 10–15 không bao giờ xuất hiện; assertion A1 (<code>state &lt;= S_RESTART</code>) đã được <b>chứng minh hình thức</b> ở mục 4.6. Nhánh này là lập trình phòng thủ, không phải thiếu test. Đây là cách xử lý chuẩn: mỗi điểm chưa phủ phải được giải thích, hoặc viết thêm test, hoặc chứng minh nó không thể xảy ra.</p>
+  <p class="note">Số phép kiểm trên Verilator (2079 / 2071 / 2063) khác trên Icarus (2067 / 2060 / 2054) dù cùng seed: chuẩn IEEE để thuật toán của <code>$urandom</code> tuỳ trình mô phỏng, nên dữ liệu ngẫu nhiên khác nhau (ví dụ số byte của T13). Mỗi seed vẫn <code>ALL TESTS PASSED</code>, SVA 0 vi phạm. File RTL có đánh số lần chạy từng dòng: <code>asic/out/2_coverage/i2c_master.v.annotated</code>.</p>
+  <div class="callout warn"><h4>Coverage cao không có nghĩa là đúng</h4>
+    <p>Coverage đo dòng nào <b>đã chạy</b>, không đo kết quả của nó <b>đã được kiểm</b> hay chưa. Câu chuyện T21 ở mục 4.5 là ví dụ: bản RTL bỏ NACK byte ghi cuối chạy qua đúng những dòng đó và vẫn PASS 2054 phép kiểm. Coverage trả lời "test có đi tới đây không", còn cài lỗi trả lời "đi tới rồi thì có bắt được sai không". Cần cả hai.</p>
+  </div>
+
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <p>Chưa có <b>functional coverage</b> (covergroup đếm các tình huống giao thức: số byte, kiểu giao dịch, vị trí NACK, có/không stretch…) cho lõi A; ma trận T17 làm việc này bằng tay. Lõi B có: functional 110/110 bin, line 94,3 %, toggle 98,5 %.</p>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>Testbench tốt kiểm từ <b>phía dây</b> (slave, monitor), không tin cờ của DUT.</li>
+      <li>Mỗi lớp trả lời một câu hỏi khác: test (tình huống đã nghĩ ra), assertion (quy tắc ở từng chu kỳ), formal (mọi đầu vào), cài lỗi (testbench có mù chỗ nào không).</li>
+      <li>Cài lỗi tìm ra lỗ hổng thật: lỗi bỏ NACK byte ghi cuối lọt qua 2054 phép kiểm, chỉ T21 mới bắt được.</li>
+      <li>Code coverage 99,6 %: chỗ duy nhất test không tới là nhánh <code>default</code> mà formal đã chứng minh không thể xảy ra.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b5">
+  <h2><span class="no">5</span>Ràng buộc thời gian <span class="pill done">ĐÃ LÀM</span> <span class="pill fpga">XDC · FPGA</span> <span class="pill asic">SDC · SKY130</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <ul>
+        <li>Ràng buộc khi tổng hợp: độ trễ lớn nhất, diện tích lớn nhất; đặt ràng buộc không có nghĩa là chắc chắn đạt <span class="cite">[GT] slide 35</span>.</li>
+        <li>Mạch tuần tự có 4 loại timing path <span class="cite">[GT] slide 37–40</span>.</li>
+        <li>Clock được mô tả bằng chu kỳ, skew, latency, jitter <span class="cite">[TH] slide 58–62</span>; thêm input/output delay, false path, multicycle path <span class="cite">[TH] slide 71–73</span>.</li>
+        <li>Lệnh SDC: <code>create_clock</code>, <code>set_clock_uncertainty</code> (= skew + jitter + margin), <code>set_input_delay</code>, <code>set_output_delay</code> <span class="cite">[STA] slide 35–41</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p><b>FPGA (lúc nộp):</b> <a href="../fpga/basys3.xdc">fpga/basys3.xdc</a>: một clock 100 MHz trên chân <code>clk</code>; false path cho mọi chân vào và ra; gán chân và pull-up. Lý do của từng ràng buộc được rà soát trong <a href="ra_soat_timing_xdc.md">doc/ra_soat_timing_xdc.md</a>.</p>
+      <p><b>ASIC (bổ sung 10/12/2026):</b> <a href="../asic/i2c_master.sdc">asic/i2c_master.sdc</a> cho lõi, đủ các lệnh slide nêu: clock, uncertainty, input/output delay, môi trường điện, false path, design rule (<a href="#b5-sdc">mục dưới</a>).</p>
+    </div>
+  </div>
+<pre><code><span class="cm">## ---- Clock 100 MHz ----</span>
+set_property -dict { PACKAGE_PIN W5 IOSTANDARD LVCMOS33 } [get_ports clk]
+create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports clk]
+<span class="cm">## ---- I2C tren Pmod JA: JA1 = SCL, JA2 = SDA ----</span>
+set_property -dict { PACKAGE_PIN J1 IOSTANDARD LVCMOS33 PULLUP true } [get_ports i2c_scl]
+set_property -dict { PACKAGE_PIN L2 IOSTANDARD LVCMOS33 PULLUP true } [get_ports i2c_sda]
+<span class="cm">## ---- Timing cho cac cong I/O ----</span>
+set_false_path -from [get_ports {sw[*] btnC btnU i2c_scl i2c_sda}]
+set_false_path -to   [get_ports {led[*] i2c_scl i2c_sda}]</code></pre>
+
+  <h3>Bốn loại timing path trong thiết kế này</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Loại path <span class="cite">[GT] slide 37–40</span></th><th>Trong top Basys 3</th><th>STA có kiểm không?</th></tr></thead>
+    <tbody>
+      <tr><td>Thanh ghi → thanh ghi</td><td>FSM, bộ chia tần, thanh ghi dịch, đếm byte, chống dội…</td><td><span class="ok">Có.</span> 201 endpoint sau route; WNS/WHS nói về nhóm này</td></tr>
+      <tr><td>Ngõ vào → thanh ghi</td><td><code>sw</code>, <code>btnC</code>, <code>btnU</code>, <code>i2c_scl</code>, <code>i2c_sda</code></td><td>Không (false path), có lý do ở dưới</td></tr>
+      <tr><td>Thanh ghi → ngõ ra</td><td><code>led</code>, <code>i2c_scl</code>, <code>i2c_sda</code></td><td>Không (false path): LED và bus I2C chậm hơn trễ I/O hàng nghìn lần</td></tr>
+      <tr><td>Ngõ vào → ngõ ra</td><td>Không có: mọi chân ra đều lấy từ thanh ghi</td><td>—</td></tr>
+      <tr><td>Thêm: reset bất đồng bộ</td><td><code>rst_sync</code> → chân CLR của các FF</td><td><span class="ok">Có:</span> kiểm recovery/removal <span class="cite">[STA] slide 42, 45–46</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Vì sao false path cho I/O vẫn an toàn</h3>
+  <ul>
+    <li>SCL, SDA và nút BTNC đi qua bộ đồng bộ 2 FF. Đường từ chân tới FF đầu tiên vốn không thể "đạt timing" theo nghĩa đồng bộ vì tín hiệu đổi bất kỳ lúc nào; thứ bảo vệ mạch ở đây là bộ đồng bộ, không phải STA.</li>
+    <li>BTNU (reset) được kích bất đồng bộ nhưng nhả đồng bộ qua <code>rst_sync</code>; đường từ <code>rst_sync</code> tới các FF vẫn được kiểm.</li>
+    <li>LED và bus I2C chậm: mỗi bit I2C dài 10 µs, trong khi trễ I/O cỡ nano giây.</li>
+    <li><b>Có một giả định:</b> công tắc SW không đi qua bộ đồng bộ mà được chốt khi có xung start, đến sau khoảng 10 ms chống dội kể từ lúc nhấn BTNC. Người dùng không được gạt SW trong khoảng đó (ENV-06).</li>
+  </ul>
+
+  <div class="callout warn"><h4>Hai loại "timing" rất dễ nhầm</h4>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Timing mạch số</th><th>Timing giao thức I2C</th></tr></thead>
+      <tbody>
+        <tr><td>Là gì</td><td>Dữ liệu giữa hai flip-flop có kịp ổn định trong một chu kỳ clock 10 ns không (setup/hold)</td><td>Dạng sóng SCL/SDA có đúng các khoảng thời gian UM10204 không (tLOW, tSU;DAT…)</td></tr>
+        <tr><td>Thang đo</td><td>nano giây</td><td>micro giây</td></tr>
+        <tr><td>Do đâu quyết định</td><td>Trễ cell và dây sau tổng hợp, place &amp; route</td><td>FSM đếm bao nhiêu chu kỳ clock (QDIV = 250)</td></tr>
+        <tr><td>Ràng buộc bằng</td><td><code>create_clock -period 10</code></td><td>Đặc tả (bảng UM10204)</td></tr>
+        <tr><td>Kiểm bằng</td><td>STA của Vivado, không cần vector</td><td>Monitor trong mô phỏng, cần giao dịch chạy thật</td></tr>
+        <tr><td>Kết quả</td><td>FPGA: WNS +5,262 ns, WHS +0,174 ns. Sky130: setup +2,678 ns (ss), hold +0,147 ns (ff)</td><td>11 thông số đạt</td></tr>
+      </tbody>
+    </table></div>
+    <p>SCL <b>không phải là clock</b> của mạch: nó là ngõ ra của thanh ghi <code>scl_oe_r</code> do FSM bật tắt. Toàn thiết kế chỉ có một miền clock; report clock interaction của Vivado chỉ có một cặp <code>sys_clk_pin → sys_clk_pin</code>.</p>
+  </div>
+
+  <h3 id="b5-sdc">SDC cho ASIC: <code>asic/i2c_master.sdc</code> (bổ sung 10/12/2026)</h3>
+  <p>XDC ở trên viết cho <b>top trên board</b>, nơi I/O là nút bấm và LED chậm. Khi lõi được dùng làm IP trong một SoC, cổng lệnh và dữ liệu nối với logic đồng bộ khác cùng clock, nên phải ràng buộc thật thay vì cắt bằng false path. Giả định ghi ngay đầu file: logic bên ngoài IP dùng 30 % chu kỳ, IP được dùng 70 % còn lại.</p>
+<pre><code>set CLK_PERIOD 10.0
+set IO_PCT     0.30
+create_clock -name clk -period $CLK_PERIOD [get_ports clk]
+set_clock_uncertainty -setup 0.25 [get_clocks clk]
+set_clock_uncertainty -hold  0.10 [get_clocks clk]
+set_clock_transition  0.15 [get_clocks clk]   <span class="cm">;# slew clock ly tuong truoc CTS</span>
+
+set sys_inputs [get_ports {start rw slave_addr[*] use_reg reg_addr[*] nbytes[*] wdata[*] rst_n}]
+set_input_delay  [expr $CLK_PERIOD * $IO_PCT] -clock clk $sys_inputs
+set_input_delay  [expr $CLK_PERIOD * $IO_PCT] -clock clk [get_ports {scl_i sda_i}]
+set_output_delay [expr $CLK_PERIOD * $IO_PCT] -clock clk [all_outputs]
+
+set_driving_cell -lib_cell sky130_fd_sc_hd__buf_2 -pin X [all_inputs]
+set_load 0.01 [all_outputs]
+set_false_path -from [get_ports {scl_i sda_i}]   <span class="cm"># bat dong bo, da co bo dong bo 2 FF</span>
+set_max_transition 1.5 [current_design]
+set_max_fanout     16  [current_design]</code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Lệnh</th><th>Giá trị</th><th>Vì sao</th><th>Slide</th></tr></thead>
+    <tbody>
+      <tr><td><code>create_clock</code></td><td>10 ns</td><td>Clock hệ thống 100 MHz của đặc tả</td><td><span class="cite">[STA] slide 35</span></td></tr>
+      <tr><td><code>set_clock_uncertainty</code></td><td>setup 0,25 ns; hold 0,10 ns</td><td>Chưa có cây clock nên dự phòng skew + jitter. Hold chỉ dự phòng skew, vì hold so hai sự kiện trên <b>cùng một cạnh</b> nên jitter chu kỳ không ảnh hưởng</td><td><span class="cite">[STA] slide 37</span></td></tr>
+      <tr><td><code>set_clock_transition</code></td><td>0,15 ns</td><td>Slew clock lý tưởng trước CTS</td><td><span class="cite">[TH] slide 58–62</span></td></tr>
+      <tr><td><code>set_input_delay</code></td><td>3 ns</td><td>Logic SoC phía trước dùng 30 % chu kỳ; có cả <code>rst_n</code> để STA kiểm recovery/removal</td><td><span class="cite">[STA] slide 39–40</span></td></tr>
+      <tr><td><code>set_output_delay</code></td><td>3 ns</td><td>Logic SoC phía sau dùng 30 % chu kỳ</td><td><span class="cite">[STA] slide 41</span></td></tr>
+      <tr><td><code>set_driving_cell</code>, <code>set_load</code></td><td><code>buf_2</code>; 0,01 pF</td><td>Cổng vào được lái bởi một buffer cỡ vừa, cổng ra kéo khoảng 4 cổng vào: môi trường điện cụ thể thay cho cổng lý tưởng</td><td><span class="cite">[TH] slide 7</span></td></tr>
+      <tr><td><code>set_false_path</code></td><td>từ <code>scl_i</code>, <code>sda_i</code></td><td>Chỉ còn đúng hai chân bất đồng bộ, đã qua bộ đồng bộ 2 FF</td><td><span class="cite">[TH] slide 71–73</span></td></tr>
+      <tr><td><code>set_max_transition</code>, <code>set_max_fanout</code></td><td>1,5 ns; 16</td><td>Ràng buộc luật thiết kế (design rule)</td><td><span class="cite">[TH] slide 7</span></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Bốn loại path giờ đều được phân tích</b> (kết quả STA ở <a href="#b8-sky">bước 8</a>):</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Loại path</th><th>XDC (FPGA, top)</th><th>SDC (ASIC, lõi)</th></tr></thead>
+    <tbody>
+      <tr><td>Thanh ghi → thanh ghi</td><td>Có</td><td>Có</td></tr>
+      <tr><td>Ngõ vào → thanh ghi</td><td>Không (false path)</td><td>Có, input delay 3 ns; chỉ trừ <code>scl_i</code>/<code>sda_i</code></td></tr>
+      <tr><td>Thanh ghi → ngõ ra</td><td>Không (false path)</td><td>Có, output delay 3 ns</td></tr>
+      <tr><td>Ngõ vào → ngõ ra</td><td>Không có trong thiết kế</td><td>Không có trong thiết kế (mọi ngõ ra lấy từ thanh ghi), nhưng nếu có thì SDC đã ràng buộc</td></tr>
+      <tr><td>Reset bất đồng bộ</td><td>Có (<code>rst_sync</code> → CLR)</td><td>Có (<code>rst_n</code> có input delay): recovery +5,191 ns ở ss, removal +3,136 ns ở ff</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout loop"><h4>Vòng lặp thật: STA → xét lại ràng buộc</h4>
+    <p>Bản SDC đầu dùng uncertainty 0,25 ns cho cả setup lẫn hold. STA báo <b>hold −0,003 ns ở corner ff</b> trên đường Q→D nối thẳng của bộ đồng bộ (<code>scl_sync[0]</code> → <code>scl_in</code>, dữ liệu đến sau 0,246 ns). Nhóm xét lại và thấy con số 0,25 ns gộp cả jitter, mà jitter không ảnh hưởng hold; tách hold uncertainty còn 0,10 ns (chỉ skew) thì đạt +0,147 ns.</p>
+    <p>Đây là sửa <b>ràng buộc</b>, không phải sửa mạch, nên phải có lý do kỹ thuật và ghi lại; nới ràng buộc chỉ để "cho đạt" là che lỗi. Trên chip thật, hold được kiểm lại với skew thật sau CTS, và back-end chèn buffer nếu thiếu <span class="cite">[STA] slide 74</span>.</p>
+  </div>
+
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <p>Input/output delay 30 % là <b>giả định</b>, chưa lấy từ một SoC cụ thể; khi tích hợp thật phải thay bằng ngân sách timing của hệ thống. Bộ đồng bộ 2 FF mới được rà bằng mắt, chưa chạy công cụ kiểm CDC.</p>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>Ràng buộc nói cho công cụ biết "đủ nhanh" là bao nhiêu. Không có <code>create_clock</code> thì công cụ không biết tối ưu tới đâu và STA không có gì để kiểm.</li>
+      <li>False path đặt sai sẽ che lỗi thật, nên mỗi false path phải có lý do: bộ đồng bộ, tín hiệu chậm, hoặc một giả định ghi rõ.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b6">
+  <h2><span class="no">6</span>Tổng hợp mạch <span class="pill done">ĐÃ LÀM</span> <span class="pill fpga">VIVADO · FPGA</span> <span class="pill asic">YOSYS · SKY130</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <ul>
+        <li>Tổng hợp = dịch (translation) + tối ưu (optimization) + ánh xạ (mapping): RTL → logic Boolean chung chưa có thông tin timing → cell của thư viện công nghệ có thông tin timing <span class="cite">[TH] slide 6</span>.</li>
+        <li>Thư viện công nghệ (<code>.lib</code>) mô tả cấu trúc, chức năng, timing và điều kiện môi trường của từng cell <span class="cite">[TH] slide 13–15</span>.</li>
+        <li>Công cụ chỉ tạo đúng mạch mà người dùng mô tả; người dùng phải hình dung được mạch <span class="cite">[GT] slide 42</span>. Luôn có đánh đổi diện tích – độ trễ <span class="cite">[TH] slide 11</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p><b>FPGA:</b> Vivado 2023.2 (số chính thức) và Yosys <code>synth_xilinx</code> (ước lượng nhanh), đích là chip Artix-7 <code>xc7a35tcpg236-1</code>. Script <a href="../fpga/build.tcl">fpga/build.tcl</a>: phần 1 tổng hợp riêng lõi (out-of-context), phần 2 làm cả top Basys 3 tới bitstream.</p>
+      <p><b>ASIC (bổ sung 10/12/2026):</b> Yosys 0.71 + ABC tổng hợp lõi lên thư viện cell chuẩn <b>Sky130 HD</b>, script <a href="../asic/synth_sky130.tcl">asic/synth_sky130.tcl</a> (<a href="#b6-sky">mục dưới</a>).</p>
+    </div>
+  </div>
+
+  <h3>Quy trình tổng hợp trong slide, làm bằng lệnh nào</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Bước <span class="cite">[TH] slide 7</span></th><th>Ý nghĩa</th><th>Trong đồ án (Vivado, <code>build.tcl</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>Design Import</td><td>Đọc RTL</td><td><code>read_verilog rtl/i2c_master.v</code> (thêm <code>debounce.v</code>, <code>basys3_top.v</code> cho top)</td></tr>
+      <tr><td>Setting Design Environment</td><td>Chọn thư viện công nghệ, điều kiện hoạt động</td><td><code>-part xc7a35tcpg236-1</code>: chọn chip cũng là chọn "thư viện" và mô hình timing</td></tr>
+      <tr><td>Setting Clock Constraints</td><td>Khai báo clock</td><td><code>create_clock -period 10</code> (lõi OOC); <code>read_xdc fpga/basys3.xdc</code> (top)</td></tr>
+      <tr><td>Setting Design Rule Constraints</td><td>max_transition, max_fanout, max_capacitance</td><td>Không khai báo: trên FPGA các luật điện này do chip và Vivado tự lo</td></tr>
+      <tr><td>Compile the Design</td><td>Dịch, tối ưu, ánh xạ</td><td><code>synth_design -top …</code></td></tr>
+      <tr><td>Báo cáo</td><td>Diện tích, timing, công suất</td><td><code>report_utilization</code>, <code>report_timing_summary</code>, <code>report_power</code></td></tr>
+      <tr><td>Naming Rule, Save Design</td><td>Chuẩn hoá tên, lưu netlist giao back-end (netlist không được có lệnh <code>assign</code> <span class="cite">[BE] slide 48</span>)</td><td>Vivado giữ netlist trong checkpoint; sau route xuất <code>write_verilog -mode timesim</code></td></tr>
+      <tr><td>DFT Insertion, Compile After DFT</td><td>Chèn scan rồi tổng hợp lại</td><td>FPGA: không làm. Sky130: <code>asic/scan_insert.py</code> (bước 7)</td></tr>
+    </tbody>
+  </table></div>
+<pre><code><span class="cm"># PHAN 1: tong hop rieng loi IP (out-of-context)</span>
+read_verilog [file join $root rtl i2c_master.v]
+synth_design -top i2c_master -part $part -mode out_of_context
+create_clock -name clk -period 10.000 [get_ports clk]
+report_utilization    -file [file join $outdir ip_utilization.rpt]
+report_timing_summary -max_paths 20 -file [file join $outdir ip_timing.rpt]
+<span class="cm"># Fmax uoc luong = 1 / (T - WNS)</span></code></pre>
+
+  <h3>Kết quả</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thiết kế</th><th>Công cụ</th><th class="num">LUT</th><th class="num">FF</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <tr><td>Lõi <code>i2c_master</code>, tổng hợp riêng (OOC)</td><td>Vivado</td><td class="num">89</td><td class="num">76</td><td>Khoảng 0,4 % LUT của chip</td></tr>
+      <tr><td>Top <code>basys3_top</code>, sau place &amp; route</td><td>Vivado</td><td class="num">93</td><td class="num">85</td><td>Thêm 37 IOB, 1 BUFG; lõi bên trong chỉ còn 73 LUT / 58 FF</td></tr>
+      <tr><td>Lõi <code>i2c_master</code></td><td>Yosys</td><td class="num">131</td><td class="num">76</td><td>Thêm 6 CARRY4</td></tr>
+      <tr><td>Top <code>basys3_top</code></td><td>Yosys</td><td class="num">118</td><td class="num">85</td><td></td></tr>
+      <tr><td>Top chế độ thanh ghi <code>basys3_top_reg</code></td><td>Yosys</td><td class="num">269</td><td class="num">231</td><td>Chưa build bằng Vivado</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Netlist gồm những "cell" nào</h3>
+  <p>Trên FPGA, "thư viện cell" là các phần tử có sẵn của chip. Thống kê của Yosys cho lõi (<a href="../fpga/yosys_ip_stat.rpt">fpga/yosys_ip_stat.rpt</a>):</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Cell</th><th class="num">Số lượng</th><th>Tương ứng trong RTL</th></tr></thead>
+    <tbody>
+      <tr><td>FDCE: D-FF, reset bất đồng bộ về 0</td><td class="num">68</td><td>Các bit thanh ghi reset về 0</td></tr>
+      <tr><td>FDPE: D-FF, reset bất đồng bộ về 1</td><td class="num">8</td><td><code>scl_sync</code>, <code>sda_sync</code> (4 bit, reset 2'b11), <code>bit_cnt</code> (3 bit, reset 7), bit thấp của <code>byte_cnt</code> (reset 1)</td></tr>
+      <tr><td>LUT2 / LUT3 / LUT4 / LUT5 / LUT6</td><td class="num">21 / 24 / 24 / 43 / 19</td><td>Logic tổ hợp: giải mã trạng thái, mux, so sánh (tổng 131)</td></tr>
+      <tr><td>CARRY4</td><td class="num">6</td><td>Chuỗi carry cho bộ đếm và phép so sánh</td></tr>
+      <tr><td>MUXF7</td><td class="num">1</td><td>Mux rộng</td></tr>
+      <tr><td>INV</td><td class="num">13</td><td>Cổng đảo (Vivado thường gộp vào LUT)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Chi tiết đáng chú ý: 8 FDPE đúng bằng 8 bit thanh ghi có giá trị reset bằng 1 trong RTL, và 68 + 8 = 76 đúng bằng bảng FF ở bước 2. Đọc RTL là đoán được netlist; đó là ý "người dùng phải có ý tưởng tốt về mạch được tạo ra" <span class="cite">[GT] slide 42</span>.</p>
+  <figure><img src="hinh/vivado_schematic.png" alt="Sơ đồ RTL elaborated trong Vivado: state_reg, bộ đếm div_cnt_reg, phép so sánh qtick, cổng AND tạo stretch" loading="lazy">
+    <figcaption>Hình 10. Một phần sơ đồ RTL do Vivado elaborate (kết quả của bước "dịch", trước khi ánh xạ vào LUT): thanh ghi đồng bộ <code>scl_sync_reg</code>, cổng AND tạo <code>stretch</code>, bộ đếm <code>div_cnt_reg</code>, phép so sánh tạo <code>qtick</code>, thanh ghi <code>state_reg</code>.</figcaption></figure>
+
+  <h3>Tối ưu: hai ví dụ trong đồ án</h3>
+  <p><b>(a) Tối ưu diện tích từ RTL.</b> Bản đầu dùng bộ đếm rộng hơn cần: <code>div_cnt</code> 16 bit trong khi QDIV = 250 chỉ cần 8 bit; bộ chống dội 32 bit trong khi đếm tới 1 000 000 chỉ cần 20 bit. Đổi sang độ rộng tính bằng <code>$clog2</code> (số Yosys trên phiên bản RTL lúc tối ưu, chỉ để thấy mức giảm):</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Khối</th><th class="num">FF trước → sau</th><th class="num">LUT trước → sau</th><th class="num">CARRY4 trước → sau</th></tr></thead>
+    <tbody>
+      <tr><td><code>i2c_master</code></td><td class="num">84 → 76</td><td class="num">138 → 132</td><td class="num">8 → 6</td></tr>
+      <tr><td><code>debounce</code></td><td class="num">36 → 24</td><td class="num">48 → 31</td><td class="num">8 → 5</td></tr>
+      <tr class="total"><td>Toàn bộ top</td><td class="num">123 → 103 (−16 %)</td><td class="num">187 → 164 (−12 %)</td><td class="num">16 → 11 (−31 %)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout loop"><h4>Vòng lặp thật: tổng hợp → đọc báo cáo → sửa RTL</h4>
+    <p>Báo cáo tài nguyên cho thấy bộ đếm thừa bit, nhóm quay lại sửa RTL rồi tổng hợp lại. Đây là kiểu "giảm bớt diện tích không cần thiết" <span class="cite">[TH] slide 81</span>, làm từ phía người thiết kế chứ không trông vào công cụ.</p>
+  </div>
+  <p><b>(b) Công cụ tự xoá logic thừa.</b> Trong top Basys 3, lõi chỉ còn 73 LUT / 58 FF, ít hơn lõi đứng riêng (89 / 76). Lý do: top gắn cố định <code>nbytes = 1</code>, <code>use_reg = 0</code>, <code>reg_addr = 0</code>; công cụ lan truyền hằng số và xoá phần đếm nhiều byte, byte thanh ghi, repeated START vì không bao giờ dùng. Vì vậy số đúng để <b>đánh giá lõi IP</b> là số của lõi đứng riêng; số của top chỉ phản ánh bản demo.</p>
+  <p><b>Vì sao Vivado và Yosys ra số LUT khác nhau</b> (89 so với 131): thuật toán ánh xạ khác nhau. Số FF thì giống nhau (76) vì flip-flop do RTL quyết định; công cụ không tự thêm bớt thanh ghi khi không bật retiming.</p>
+
+  <h3 id="b6-sky">Tổng hợp lên thư viện cell chuẩn Sky130 (bổ sung 10/12/2026)</h3>
+  <p>Vivado chỉ ánh xạ lên LUT của FPGA, chưa phải tổng hợp ASIC. Có netlist cell chuẩn thì mới có diện tích theo µm², tên cell thật của một công nghệ, và một netlist đúng nghĩa "đầu vào của back-end". Thư viện dùng là <b>SkyWater Sky130 HD</b> (<code>sky130_fd_sc_hd</code>, công nghệ 130 nm mã nguồn mở); file <code>.lib</code> có 3 corner, ở bước này dùng corner tt. Script đi đúng ba pha "dịch + tối ưu + ánh xạ" của <span class="cite">[TH] slide 6</span>:</p>
+<pre><code><span class="cm"># ---- 1. Translate ----</span>
+read_liberty -lib $lib
+read_verilog -defer $rtl
+hierarchy -check -top i2c_master
+proc
+tee -o $out/latch_check.txt select -assert-none t:$dlatch t:$adlatch t:$dlatchsr   <span class="cm"># khong duoc co latch</span>
+<span class="cm"># ---- 2. Optimize (logic chung, chua phu thuoc cong nghe) ----</span>
+synth -top i2c_master -flatten -nofsm          <span class="cm"># -nofsm: giu ma hoa trang thai de buoc 7 ghep tung FF</span>
+<span class="cm"># ---- 3. Map len Sky130 ----</span>
+dfflibmap -liberty $lib {*}$du_args            <span class="cm"># FF -&gt; dfrtp/dfstp</span>
+abc -liberty $lib -D 10000 -constr $out/abc.constr {*}$du_args   <span class="cm"># logic to hop, muc tieu 10 ns</span>
+hilomap -singleton -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+insbuf -buf sky130_fd_sc_hd__buf_2 A X         <span class="cm"># khong de lenh assign trong netlist</span>
+tee -o $out/check.txt check -assert -mapped
+tee -o $out/area.rpt stat -liberty $lib</code></pre>
+  <p>Vài chi tiết đáng học trong script:</p>
+  <ul>
+    <li><b>Danh sách cấm dùng</b> (<code>dont_use</code>): cell clock (<code>clkbuf</code>, <code>clkinv</code>) để dành cho CTS ở back-end; cell trễ (<code>dlygate</code>) để dành cho sửa hold; cell fill, tap, decap chỉ có ý nghĩa ở layout.</li>
+    <li><b>Không để <code>assign</code> trong netlist</b>: hằng 0/1 thành cell tie <code>conb_1</code>, dây nối thẳng thành buffer. Đây đúng yêu cầu "netlist giao back-end không được có lệnh assign" <span class="cite">[BE] slide 48</span>.</li>
+    <li><b>Kiểm tra tự động</b>: không latch, <code>check -assert -mapped</code> 0 lỗi; tên thanh ghi được giữ (<code>\state[0]</code>, <code>\bit_cnt[0]</code>…) để các bước sau đối chiếu với RTL.</li>
+  </ul>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Kết quả (<code>asic/out/4_synth/area.rpt</code>)</th><th class="num">Giá trị</th></tr></thead>
+    <tbody>
+      <tr><td>Tổng số cell / số loại cell</td><td class="num">401 / 41</td></tr>
+      <tr><td>Diện tích</td><td class="num">3759,9 µm²</td></tr>
+      <tr><td>Flip-flop: <code>dfrtp_1</code> (reset về 0) + <code>dfstp_1</code> (set về 1)</td><td class="num">68 + 8 = 76</td></tr>
+      <tr><td>Diện tích phần tuần tự</td><td class="num">1911,8 µm² (50,8 %)</td></tr>
+      <tr><td>Cell tổ hợp nhiều nhất</td><td class="num">nand2 61, a21oi 40, nor2 38, o21ai 35, mux2 32</td></tr>
+      <tr><td>Latch / lỗi <code>check</code></td><td class="num">0 / 0</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Đọc RTL là đoán được netlist, lần thứ hai.</b> 68 <code>dfrtp</code> + 8 <code>dfstp</code> trên Sky130 khớp đúng 68 FDCE + 8 FDPE trên Artix-7: 8 bit có giá trị reset bằng 1 (bộ đồng bộ, <code>bit_cnt</code>, bit thấp <code>byte_cnt</code>) thành FF "set". Logic tổ hợp thì khác hẳn: FPGA dùng LUT 6 đầu vào, Sky130 dùng cổng nhỏ kiểu NAND, AOI (<code>a21oi</code> = AND-OR-INVERT), OAI (<code>o21ai</code>). Một nửa diện tích là flip-flop, vì lõi chủ yếu là thanh ghi chốt lệnh và dữ liệu.</p>
+
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <p>Chỉ tổng hợp một lần với mục tiêu 10 ns; chưa thử đánh đổi diện tích – tốc độ (ví dụ <code>-D</code> nhỏ hơn) và chưa có <b>clock gating</b>, thứ sẽ giảm mạnh công suất (bước 8). Công cụ mã nguồn mở không tự sửa luật thiết kế (fanout, slew) lúc tổng hợp; phần này để back-end.</p>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>Tổng hợp không "sáng tạo" ra mạch: số FF do RTL quyết định. Muốn mạch nhỏ hơn thì sửa RTL (ví dụ <code>$clog2</code>) hoặc cho công cụ biết hằng số (ví dụ top gắn <code>nbytes = 1</code>).</li>
+      <li>Trên FPGA, "thư viện công nghệ" là LUT, FF, CARRY4 của chip; trên ASIC là các cell trong file <code>.lib</code>. Cùng RTL: 89 LUT trên Artix-7, 401 cell (3760 µm²) trên Sky130, và luôn 76 FF.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b7">
+  <h2><span class="no">7</span>Chèn scan và sinh vector test (DFT) <span class="pill part">MỘT PHẦN</span> <span class="pill asic">SCAN · SKY130</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <p>Sau tổng hợp: chèn đường scan và sinh vector test <span class="cite">[GT] slide 15</span>. Quy trình tổng hợp có bước DFT Insertion rồi Compile After DFT <span class="cite">[TH] slide 7</span>.</p>
+    </div>
+    <div class="callout proj"><h4>Đồ án</h4>
+      <p>Trên FPGA không cần và không làm. Ngày 10/12/2026 nhóm chèn scan vào netlist Sky130 để minh hoạ: 1 chuỗi 76 scan-FF, có testbench kiểm chuỗi. <b>Chưa làm ATPG</b> (sinh vector test và đo độ phủ lỗi), nên ghi là "một phần".</p>
+    </div>
+  </div>
+  <p><b>DFT để làm gì.</b> Chip ASIC sau khi sản xuất có thể có lỗi vật lý: một dây bị chập xuống đất, một transistor hỏng (gọi chung là lỗi stuck-at). Để tìm lỗi, mọi flip-flop được thay bằng scan flip-flop (thêm một mux ở đầu vào) và nối thành một chuỗi dài. Ở chế độ test, máy test dịch một mẫu bit vào chuỗi, cho mạch chạy một chu kỳ, rồi dịch kết quả ra để so. Nhờ vậy đọc/ghi được trực tiếp mọi FF mà không phải đi qua chức năng bình thường.</p>
+  <p><b>Vì sao FPGA không cần.</b> Chip FPGA đã được hãng test kỹ trước khi bán; thiết kế của nhóm chỉ là cấu hình nạp vào chip. Lỗi chế tạo, nếu có, là việc của hãng.</p>
+  <h3>Đã làm trên Sky130 (bổ sung 10/12/2026)</h3>
+  <p><a href="../asic/scan_insert.py">asic/scan_insert.py</a> thay 76 FF của netlist bằng <b>scan-FF</b> cùng kiểu reset (<code>dfrtp</code> → <code>sdfrtp_1</code>, <code>dfstp</code> → <code>sdfstp_1</code>). Scan-FF có sẵn mux bên trong: chân <code>SCE</code> (scan enable) chọn lấy dữ liệu từ <code>D</code> (chức năng) hay <code>SCD</code> (scan). Script nối <code>Q</code> của FF này vào <code>SCD</code> của FF kế, thành một chuỗi:</p>
+<pre><code>scan_in → [0] ack_err → [1] addr_r[0] → … → [63] state[0] → … → [75] wdata_taken → scan_out
+<span class="cm">(thu tu theo ten thanh ghi, asic/out/5_scan/scan_chain.txt; tren chip that back-end se sap lai sau placement)</span></code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hạng mục</th><th>Kết quả</th></tr></thead>
+    <tbody>
+      <tr><td>Chuỗi scan</td><td>1 chuỗi, 76 FF (68 <code>sdfrtp_1</code> + 8 <code>sdfstp_1</code>); thêm 3 cổng <code>scan_en</code>, <code>scan_in</code>, <code>scan_out</code></td></tr>
+      <tr><td>Diện tích</td><td>3759,9 → <b>4250,3 µm² (+13,0 %)</b>; phần tuần tự lên 56,4 %. Đây là "giá" của DFT</td></tr>
+      <tr><td>Kiểm chuỗi (<a href="../asic/tb_scan_chain.sv">tb_scan_chain.sv</a>, mô phỏng mức cổng)</td><td>S1: reset rồi dịch ra, đọc đúng giá trị reset của từng FF. S2: dịch dãy LFSR 140 bit xuyên chuỗi. S3: mẫu 0000…, 1111…, 0011…. <b>336 kiểm tra PASS</b>: chuỗi liền, dài đúng 76, không đảo bit</td></tr>
+      <tr><td>Control âm</td><td>Cố tình nối <code>SCD</code> của FF vị trí 2 thẳng về <code>scan_in</code> (chuỗi đứt): test báo <b>101/336 lỗi</b>, tức là bắt được chuỗi hỏng</td></tr>
+      <tr><td>Chế độ chức năng (<code>scan_en = 0</code>)</td><td>Chạy lại T1–T21: 2067 PASS; chứng minh tương đương RTL: 77/77 (bước 8)</td></tr>
+      <tr><td>Ảnh hưởng timing</td><td>Setup chức năng ở ss giảm 0,33 ns (+2,678 → +2,347 ns) vì scan-FF có setup lớn hơn (thêm mux); hold ở chế độ dịch (Q → SCD nối thẳng) vẫn +0,195 ns</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <p><b>ATPG</b>: chưa sinh vector test và chưa đo độ phủ lỗi stuck-at (không có công cụ mã nguồn mở phù hợp chạy trên Windows). Mới chứng minh được chuỗi scan đúng, chưa chứng minh bộ vector phát hiện được bao nhiêu phần trăm lỗi chế tạo. Cây buffer cho <code>scan_en</code> (kéo 76 chân) và sắp lại thứ tự chuỗi theo vị trí đặt là việc của back-end.</p>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>Kiểm chứng (bước 4) trả lời "thiết kế có đúng không". DFT trả lời "con chip vừa sản xuất có bị hỏng không". Hai câu hỏi khác nhau.</li>
+      <li>DFT có giá: thêm 13 % diện tích và làm chậm đường setup một chút. Sau khi chèn phải kiểm lại cả chức năng (LEC, mô phỏng với <code>scan_en = 0</code>) lẫn timing ở cả hai chế độ.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="b8">
+  <h2><span class="no">8</span>Kiểm chứng netlist và phân tích thời gian tĩnh <span class="pill done">ĐÃ LÀM</span> <span class="pill asic">SIM · LEC · STA SKY130</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng yêu cầu</h4>
+      <ul>
+        <li>Cổng "Logic &amp; Timing Netlist Verified?" <span class="cite">[GT] slide 15</span> có hai nửa: netlist có làm đúng như RTL không, và có đủ nhanh không.</li>
+        <li>STA kiểm mọi path mà không cần vector, nhanh hơn phân tích động, nhưng không kiểm chức năng <span class="cite">[STA] slide 5</span>. Ba bước: chia thành path, tính trễ mỗi path, so với ràng buộc <span class="cite">[STA] slide 9</span>.</li>
+        <li>Trễ path = Σ trễ cell + Σ trễ dây <span class="cite">[STA] slide 54</span>. STA làm trước layout (trễ dây ước lượng) và sau layout (trễ thật) <span class="cite">[STA] slide 11–12</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án đã làm</h4>
+      <p><b>Lúc nộp:</b> chỉ có nửa timing, trên FPGA: Vivado chạy STA sau tổng hợp cho lõi (giống STA trước layout) và sau route cho top (giống STA sau layout). Mục 8.1–8.7 kể phần này.</p>
+      <p><b>Bổ sung 10/12/2026, trên netlist Sky130:</b> nửa chức năng (chạy lại T1–T21 trên netlist, chứng minh tương đương RTL ↔ netlist) và STA 3 corner, công suất bằng OpenSTA. Mục 8.8–8.12.</p>
+    </div>
+  </div>
+
+  <h3>8.1 Hai lần STA</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Lần</th><th>Thiết kế</th><th>Tương ứng slide</th><th class="num">WNS (setup)</th><th class="num">WHS (hold)</th><th class="num">Endpoint</th></tr></thead>
+    <tbody>
+      <tr><td>Sau tổng hợp, out-of-context</td><td>Lõi <code>i2c_master</code></td><td>STA trước layout: trễ dây còn là ước lượng</td><td class="num">+5,367 ns</td><td class="num">+0,274 ns</td><td class="num">110</td></tr>
+      <tr><td>Sau place &amp; route</td><td>Top <code>basys3_top</code></td><td>STA sau layout: trễ dây thật</td><td class="num">+5,262 ns</td><td class="num">+0,174 ns</td><td class="num">201</td></tr>
+    </tbody>
+  </table></div>
+  <p>Từ WNS của lõi, <code>build.tcl</code> ước lượng Fmax = 1 / (10 − 5,367) ns ≈ 215,8 MHz. Đây chỉ là ước lượng sau tổng hợp, không phải Fmax sau route. Nhớ phân biệt clock hệ thống 100 MHz (FPGA chạy) với SCL 100 kHz (lõi tạo ra trên dây).</p>
+
+  <h3>8.2 Đọc một đường găng thật</h3>
+  <p>Đường chậm nhất của top sau route (trích <a href="../evidence/X009-post_route_timing.rpt">X009-post_route_timing.rpt</a>) đi từ thanh ghi trạng thái <code>state_reg[3]</code> qua 3 LUT tới chân cho phép (CE) của <code>wbuf_r_reg[0]</code>. Nghĩa trong RTL: FSM đang ở trạng thái nào thì quyết định có nạp byte ghi kế tiếp vào buffer hay không.</p>
+
+  <figure>
+  <svg class="stasvg" viewBox="0 0 960 345" role="img" aria-labelledby="staT staD">
+    <title id="staT">Đường găng setup của top sau route</title>
+    <desc id="staD">Clock tới FF phát sau 5,143 ns; dữ liệu qua clk-to-Q và 3 LUT đến FF nhận lúc 9,600 ns; hạn chót là 14,862 ns; slack 5,262 ns.</desc>
+    <defs>
+      <marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-gray"/></marker>
+      <marker id="sb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-blue"/></marker>
+      <marker id="sgr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-green"/></marker>
+    </defs>
+    <!-- sơ đồ mạch -->
+    <rect x="16" y="40" width="150" height="48" rx="8" class="sbox clk"/>
+    <text x="91" y="60" class="bt">Cây clock</text><text x="91" y="78" class="bs">IBUF → BUFG → dây</text>
+    <rect x="206" y="40" width="118" height="48" rx="8" class="sbox ff"/>
+    <text x="265" y="60" class="bt">FF phát</text><text x="265" y="78" class="bs">state_reg[3]</text>
+    <rect x="372" y="40" width="64" height="48" rx="8" class="sbox lut"/><text x="404" y="69" class="bt">LUT5</text>
+    <rect x="484" y="40" width="64" height="48" rx="8" class="sbox lut"/><text x="516" y="69" class="bt">LUT6</text>
+    <rect x="596" y="40" width="64" height="48" rx="8" class="sbox lut"/><text x="628" y="69" class="bt">LUT6</text>
+    <rect x="708" y="40" width="150" height="48" rx="8" class="sbox ff"/>
+    <text x="783" y="60" class="bt">FF nhận</text><text x="783" y="78" class="bs">wbuf_r_reg[0] / CE</text>
+    <path d="M166,64 H203" class="clkw" marker-end="url(#sb)"/>
+    <path d="M324,64 H369" class="wire" marker-end="url(#sg)"/>
+    <path d="M436,64 H481" class="wire" marker-end="url(#sg)"/>
+    <path d="M548,64 H593" class="wire" marker-end="url(#sg)"/>
+    <path d="M660,64 H705" class="wire" marker-end="url(#sg)"/>
+    <text x="186" y="30" class="dlc">5,143</text>
+    <text x="348" y="30" class="dl">dây 1,339</text>
+    <text x="460" y="30" class="dl">dây 0,649</text>
+    <text x="572" y="30" class="dl">dây 0,565</text>
+    <text x="684" y="30" class="dl">dây 0,778</text>
+    <text x="265" y="106" class="dl">clk→Q 0,518</text>
+    <text x="404" y="106" class="dl">0,152</text>
+    <text x="516" y="106" class="dl">0,332</text>
+    <text x="628" y="106" class="dl">0,124</text>
+    <text x="783" y="106" class="dl">setup 0,205</text>
+    <path d="M91,88 V126 H783 V93" class="clkw" marker-end="url(#sb)"/>
+    <text x="437" y="144" class="dlc">clock tới FF nhận: 4,844 ns sau cạnh clock thứ hai (ở 10 ns)</text>
+
+    <!-- trục thời gian: x = 40 + 55 * t -->
+    <text x="40" y="184" class="rl">Dữ liệu đến (arrival)</text>
+    <rect x="40" y="190" width="282.9" height="20" class="seg-clk"/>
+    <text x="181.4" y="204.5" class="segt">clock tới FF phát: 5,143</text>
+    <rect x="322.9" y="190" width="28.5" height="20" class="seg-cq"/>
+    <rect x="351.4" y="190" width="216.6" height="20" class="seg-data"/>
+    <text x="459.7" y="204.5" class="segt">logic + dây: 3,939</text>
+    <text x="337" y="226" class="ml" text-anchor="middle">clk→Q</text>
+
+    <line x1="590" y1="170" x2="590" y2="300" class="mark"/>
+    <text x="596" y="180" class="ml">cạnh clock kế tiếp (T = 10 ns)</text>
+    <text x="594" y="244" class="rl">Hạn chót (required)</text>
+    <rect x="590" y="250" width="267.4" height="20" class="seg-req"/>
+    <text x="723.7" y="264.5" class="segt">10 + 4,844 + 0,258 − 0,035 − 0,205</text>
+
+    <line x1="568" y1="186" x2="568" y2="300" class="mark"/>
+    <line x1="857.4" y1="246" x2="857.4" y2="300" class="mark"/>
+    <line x1="571" y1="290" x2="854.4" y2="290" class="slack" marker-start="url(#sgr)" marker-end="url(#sgr)"/>
+    <text x="712.7" y="307" class="slackt">slack = 14,862 − 9,600 = +5,262 ns</text>
+    <text x="562" y="307" class="ml" text-anchor="end">dữ liệu đến: 9,600</text>
+    <text x="862" y="307" class="ml">hạn: 14,862</text>
+
+    <line x1="40" y1="320" x2="920" y2="320" class="axis"/>
+    <line x1="40" y1="320" x2="40" y2="325" class="axis"/><text x="40" y="338" class="tick">0</text>
+    <line x1="150" y1="320" x2="150" y2="325" class="axis"/><text x="150" y="338" class="tick">2</text>
+    <line x1="260" y1="320" x2="260" y2="325" class="axis"/><text x="260" y="338" class="tick">4</text>
+    <line x1="370" y1="320" x2="370" y2="325" class="axis"/><text x="370" y="338" class="tick">6</text>
+    <line x1="480" y1="320" x2="480" y2="325" class="axis"/><text x="480" y="338" class="tick">8</text>
+    <line x1="590" y1="320" x2="590" y2="325" class="axis"/><text x="590" y="338" class="tick">10</text>
+    <line x1="700" y1="320" x2="700" y2="325" class="axis"/><text x="700" y="338" class="tick">12</text>
+    <line x1="810" y1="320" x2="810" y2="325" class="axis"/><text x="810" y="338" class="tick">14</text>
+    <line x1="920" y1="320" x2="920" y2="325" class="axis"/><text x="920" y="338" class="tick">16 ns</text>
+  </svg>
+  <figcaption>Hình 11. Đường găng setup của top sau route. Trên: các phần tử trên đường và trễ của từng phần (ns). Dưới: cùng các số đó đặt lên trục thời gian.</figcaption>
+  </figure>
+
+  <p>Vivado tính đúng ba bước của slide:</p>
+  <ol class="steps">
+    <li><b>Dữ liệu đến lúc nào (arrival).</b> Clock từ chân W5 qua IBUF, BUFG và dây tới FF phát mất 5,143 ns; FF mất 0,518 ns để đưa giá trị ra Q; 3 LUT mất 0,608 ns và 4 đoạn dây mất 3,331 ns. Tổng: 5,143 + 4,457 = <b>9,600 ns</b>.</li>
+    <li><b>Hạn chót (required).</b> Cạnh clock kế tiếp ở 10 ns, tới FF nhận sau 4,844 ns. Cộng 0,258 ns "bù bi quan" (Vivado tính clock tới FF phát theo trễ lớn nhất và tới FF nhận theo trễ nhỏ nhất, nhưng đoạn clock chung của hai nhánh không thể vừa nhanh vừa chậm, nên trả lại phần chênh). Trừ 0,035 ns bất định clock (jitter) và 0,205 ns setup của FF nhận. Tổng: <b>14,862 ns</b>.</li>
+    <li><b>So sánh.</b> Slack = 14,862 − 9,600 = <b>+5,262 ns</b>. Dương là đạt. Đây là WNS (Worst Negative Slack: slack setup xấu nhất) của cả thiết kế.</li>
+  </ol>
+
+  <h4>Ghép vào công thức của slide</h4>
+  <p>[TH] slide 67 viết điều kiện setup: <b>T<sub>max</sub> + T<sub>setup</sub> + T<sub>skew</sub> + T<sub>clk→Q</sub> ≤ T</b>. Lấy số từ report:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thành phần</th><th class="num">ns</th><th>Lấy từ report</th></tr></thead>
+    <tbody>
+      <tr><td>T<sub>clk→Q</sub> (FF phát đưa ra Q)</td><td class="num">0,518</td><td><code>FDCE (Prop_fdce_C_Q)</code></td></tr>
+      <tr><td>T<sub>max</sub> (3 LUT + 4 đoạn dây)</td><td class="num">3,939</td><td>0,152 + 0,332 + 0,124 + 1,339 + 0,649 + 0,565 + 0,778</td></tr>
+      <tr><td>T<sub>setup</sub> (FF nhận)</td><td class="num">0,205</td><td><code>FDCE (Setup_fdce_C_CE)</code></td></tr>
+      <tr><td>T<sub>skew</sub> (clock tới FF nhận sớm hơn tới FF phát)</td><td class="num">0,041</td><td><code>Clock Path Skew: -0.041ns</code></td></tr>
+      <tr><td>Bất định clock (jitter)</td><td class="num">0,035</td><td><code>Clock Uncertainty: 0.035ns</code></td></tr>
+      <tr class="total"><td>Tổng</td><td class="num">4,738</td><td>≤ T = 10 ns, dư 5,262 ns = WNS</td></tr>
+    </tbody>
+  </table></div>
+  <p>Hai nhận xét gắn với slide:</p>
+  <ul>
+    <li><b>Dây chiếm 75 % trễ</b> (3,331 trên 4,457 ns), logic chỉ 25 %. Đúng ý "dây nối càng dài thì tụ ký sinh và độ trễ càng lớn" <span class="cite">[GT] slide 52</span>. Trên FPGA, dây đi qua các khoá chuyển mạch lập trình được nên trễ dây chiếm phần lớn. Thanh ghi <code>state_reg[3]</code> có fanout 24 nên đoạn dây ra của nó dài nhất (1,339 ns).</li>
+    <li><b>Setup kiểm ở góc chậm, hold kiểm ở góc nhanh.</b> Report ghi "Setup (Max at Slow Process Corner)" và "Hold (Min at Fast Process Corner)", đúng quy tắc <span class="cite">[STA] slide 67–68</span>: setup xét trường hợp xấu nhất (transistor chậm, điện áp thấp, nhiệt độ cao), hold xét trường hợp tốt nhất.</li>
+  </ul>
+<pre><code>Slack (MET) :             5.262ns  (required time - arrival time)
+  Source:                 u_i2c/state_reg[3]/C
+  Destination:            u_i2c/wbuf_r_reg[0]/CE
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        4.457ns  (logic 1.126ns (25.263%)  route 3.331ns (74.737%))
+  Logic Levels:           3  (LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.041ns (DCD - SCD + CPR)
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+  <span class="cm">...</span>
+                         required time                         14.862
+                         arrival time                          -9.600</code></pre>
+
+  <h3>8.3 Đường hold xấu nhất</h3>
+  <p>Hold kiểm điều ngược lại: dữ liệu mới không được đến <b>quá sớm</b>, làm hỏng giá trị mà FF nhận đang chốt. Đường nguy hiểm nhất là đường <b>ngắn nhất</b>: <code>shreg_reg[4]</code> nối thẳng tới <code>rdata_reg[4]</code>, không qua LUT nào (đúng dòng <code>rdata &lt;= shreg</code> trong RTL).</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thành phần (công thức <span class="cite">[TH] slide 66</span>: T<sub>min</sub> ≥ T<sub>hold</sub> + T<sub>skew</sub>)</th><th class="num">ns</th></tr></thead>
+    <tbody>
+      <tr><td>T<sub>min</sub> = clk→Q 0,141 + dây 0,130</td><td class="num">0,271</td></tr>
+      <tr><td>T<sub>hold</sub> của FF nhận</td><td class="num">0,063</td></tr>
+      <tr><td>T<sub>skew</sub> (clock tới FF nhận trễ hơn tới FF phát)</td><td class="num">0,034</td></tr>
+      <tr class="total"><td>0,271 ≥ 0,063 + 0,034 = 0,097</td><td class="num">dư 0,174 = WHS</td></tr>
+    </tbody>
+  </table></div>
+  <p>Report ghi arrival 1,744 ns và required 1,569 ns; trừ tay ra 0,175 ns, còn report in 0,174 ns vì Vivado làm tròn từ số nhiều chữ số hơn. Nếu hold bị vi phạm, cách sửa là thêm trễ vào đường dữ liệu: buffer, cặp cổng đảo, cell chậm hơn <span class="cite">[STA] slide 74</span>. Router của Vivado tự làm việc này khi cần. Lưu ý: tăng chu kỳ clock <b>không</b> sửa được hold, vì kiểm hold so hai sự kiện trên cùng một cạnh clock.</p>
+
+  <h3>8.4 Đường reset bất đồng bộ</h3>
+  <p>Reset không phải dữ liệu đồng bộ nhưng vẫn có ràng buộc: khi nhả reset, tín hiệu phải ổn định đủ sớm trước cạnh clock (recovery) và giữ đủ lâu sau cạnh (removal) <span class="cite">[STA] slide 42, 45–46</span>. Report có nhóm riêng <code>async_default</code>: đường từ <code>rst_sync_reg[1]</code> tới chân CLR của các FF có recovery slack +6,733 ns và removal slack +0,540 ns.</p>
+
+  <h3>8.5 STA đã và chưa kiểm gì</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hạng mục</th><th>Đã kiểm?</th><th>Bằng gì</th></tr></thead>
+    <tbody>
+      <tr><td>Đường thanh ghi → thanh ghi</td><td><span class="ok">Có</span>, 0 / 201 endpoint vi phạm</td><td>STA Vivado sau route</td></tr>
+      <tr><td>FF không có clock, endpoint không ràng buộc</td><td><span class="ok">Có</span>: no_clock = 0, unconstrained_internal_endpoints = 0</td><td><code>check_timing</code></td></tr>
+      <tr><td>Đường giữa nhiều miền clock</td><td><span class="ok">Có</span>: chỉ một cặp sys_clk_pin → sys_clk_pin</td><td><code>report_clock_interaction</code></td></tr>
+      <tr><td>Đường vào/ra</td><td>FPGA: <span class="bad">không</span> (false path). Sky130: <span class="ok">có</span> (input/output delay 3 ns)</td><td>Xem bước 5</td></tr>
+      <tr><td>Chức năng của netlist</td><td><span class="ok">Có</span> (bổ sung 10/12/2026): 2067 / 2060 / 2054 PASS trên netlist Sky130; tương đương 77/77</td><td>Mô phỏng mức cổng, LEC (mục 8.8, 8.9)</td></tr>
+      <tr><td>Timing giao thức I2C</td><td><span class="ok">Có</span>, cả trên RTL lẫn trên netlist</td><td>Monitor trong mô phỏng (bước 4, mục 8.8)</td></tr>
+      <tr><td>Nhiều corner trên thư viện ASIC</td><td><span class="ok">Có</span> (bổ sung 10/12/2026): ss, tt, ff</td><td>OpenSTA 3.2.0 (mục 8.10)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>8.6 Nếu bị vi phạm thì sửa thế nào</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Cách trong bài giảng</th><th>Áp vào lõi này</th></tr></thead>
+    <tbody>
+      <tr><td>Tăng chu kỳ clock <span class="cite">[STA] slide 73</span></td><td>Lõi được tham số hoá: đặt <code>SYS_CLK_HZ = 50_000_000</code> thì QDIV và độ rộng bộ đếm tự tính lại, SCL vẫn 100 kHz. Phải chạy lại kiểm chứng vì mới kiểm QDIV 1 / 2 / 250 (LIM-03).</td></tr>
+      <tr><td>Tổng hợp lại critical path, giảm mức logic <span class="cite">[GT] slide 54</span></td><td>Có thể đổi mã hoá FSM sang one-hot để giải mã trạng thái nhanh hơn, hoặc tính trước tín hiệu cho phép nạp <code>wbuf_r</code> bằng một tầng thanh ghi.</td></tr>
+      <tr><td>Chọn cell mạnh hơn, chèn buffer cho dây dài, đổi vị trí đặt <span class="cite">[GT] slide 54</span></td><td>Việc của công cụ: <code>phys_opt_design</code> trong <code>build.tcl</code>. Ở ASIC là việc của back-end.</td></tr>
+      <tr><td>Hold: thêm trễ vào đường ngắn <span class="cite">[STA] slide 74</span></td><td>Router tự chèn trễ khi cần; hiện WHS +0,174 ns nên không cần.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>8.7 Công suất</h3>
+  <p>Công suất gồm phần tĩnh (rò rỉ) và phần động, P<sub>động</sub> ~ N·C·V²·f·A với A là hệ số hoạt động <span class="cite">[TH] slide 76–78</span>. Vivado ước lượng top tiêu thụ khoảng <b>0,073 W</b>: khoảng 0,072 W là công suất tĩnh của cả chip XC7A35T, phần động chỉ khoảng 0,002 W vì mạch rất nhỏ và phần lớn thời gian chỉ có bộ đếm chạy. Mức tin cậy của ước lượng là thấp vì chưa đưa file hoạt động (VCD/SAIF) vào. Bản ASIC có công suất tính từ VCD thật, xem mục 8.12.</p>
+  <figure><img src="hinh/vivado_timing.png" alt="Design Timing Summary của Vivado: WNS 5,262 ns, WHS 0,174 ns, 0 trên 201 endpoint vi phạm" loading="lazy">
+    <figcaption>Hình 12. Design Timing Summary của top sau route: WNS 5,262 ns, WHS 0,174 ns, 0 / 201 endpoint vi phạm.</figcaption></figure>
+
+  <h3 id="b8-gate">8.8 Mô phỏng netlist mức cổng (bổ sung 10/12/2026)</h3>
+  <p><b>Để làm gì:</b> chứng minh netlist sau tổng hợp hành xử giống RTL trên cùng bộ test, và bắt các khác biệt giữa mô phỏng và tổng hợp: giá trị X sau reset, sensitivity list thiếu, <code>initial</code> bị bỏ khi tổng hợp.</p>
+  <p><b>Cách làm:</b> chạy lại nguyên testbench T1–T21 trên netlist Sky130, dùng mô hình Verilog của cell (chế độ chức năng, clk→Q 0,1 ns, logic tổ hợp trễ 0). Testbench đọc vài tín hiệu bên trong lõi (<code>dut.state</code>, <code>dut.bit_cnt</code>…) mà netlist không còn module RTL, nên nhóm viết <a href="../asic/gate_shim.sv">asic/gate_shim.sv</a>: một module vỏ mang đúng tên và tham số <code>i2c_master</code>, bên trong gọi netlist, lấy lại các tín hiệu đó từ net cùng tên (tổng hợp đã giữ tên thanh ghi) và <b>gắn lại 15 assertion SVA lên netlist</b>. Nhờ vậy testbench không phải sửa dòng nào.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Netlist</th><th>Seed</th><th class="num">Phép kiểm</th><th class="num">SVA vi phạm</th><th class="num">Thời gian chạy</th></tr></thead>
+    <tbody>
+      <tr><td>Sau tổng hợp</td><td>1</td><td class="num">2067 PASS</td><td class="num">0</td><td class="num">5,7 phút</td></tr>
+      <tr><td>Sau tổng hợp</td><td>42</td><td class="num">2060 PASS</td><td class="num">0</td><td class="num">5,8 phút</td></tr>
+      <tr><td>Sau tổng hợp</td><td>2026</td><td class="num">2054 PASS</td><td class="num">0</td><td class="num">5,8 phút</td></tr>
+      <tr><td>Có scan, <code>scan_en = 0</code></td><td>1</td><td class="num">2067 PASS</td><td class="num">0</td><td class="num">6,1 phút</td></tr>
+    </tbody>
+  </table></div>
+  <p>Số phép kiểm trùng khớp với RTL chạy trên Icarus (2067 / 2060 / 2054): cùng kích thích, cùng kết quả. Monitor đo 11 thông số thời gian I2C trên netlist cũng không báo lỗi.</p>
+  <div class="callout loop"><h4>Vòng lặp thật: lỗi giả do testbench, không phải do netlist</h4>
+    <p>Lần chạy đầu đặt trễ clk→Q 1 ns, T21 báo 1 lỗi. Tìm ra testbench đọc <code>ack_err</code> đúng 1 ns sau cạnh clock, trùng lúc FF đổi giá trị, nên hai sự kiện tranh thứ tự (race) trong bộ mô phỏng. Giảm trễ còn 0,1 ns (gần clk→Q thật của Sky130) thì hết lỗi; netlist không đổi. Bài học: khi mô phỏng netlist báo lỗi, phải phân biệt lỗi của mạch với lỗi của cách testbench lấy mẫu.</p>
+  </div>
+
+  <h3 id="b8-lec">8.9 Kiểm tra tương đương RTL ↔ netlist (LEC)</h3>
+  <p>Mô phỏng ở 8.8 chỉ đúng với các vector đã chạy. <b>LEC chứng minh bằng toán</b> rằng hai mạch cho cùng kết quả với <b>mọi</b> đầu vào; đây là bước chuẩn sau mỗi lần tổng hợp hoặc chèn DFT. Nhóm dùng Yosys:</p>
+<pre><code>equiv_make     <span class="cm"># ghep RTL (gold) voi netlist (gate): FF va ngo ra cung ten -&gt; 1 diem $equiv</span>
+equiv_simple -seq 5
+equiv_induct -seq 5   <span class="cm"># chung minh bang quy nap qua cac chu ky</span>
+equiv_status -assert  <span class="cm"># con diem nao chua chung minh -&gt; bao loi</span></code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>So sánh</th><th>Kết quả</th></tr></thead>
+    <tbody>
+      <tr><td>RTL ↔ netlist sau tổng hợp</td><td><span class="ok">77/77 điểm <code>$equiv</code> được chứng minh</span> (FF và ngõ ra), 81 cặp tín hiệu ghép theo tên</td></tr>
+      <tr><td>RTL ↔ netlist có scan, buộc <code>scan_en = scan_in = 0</code></td><td><span class="ok">77/77</span></td></tr>
+      <tr><td>Control âm: đổi 1 cổng <code>nand2_1</code> thành <code>nor2_1</code> trong netlist</td><td><span class="bad">10 điểm không chứng minh được → LEC báo FAIL</span>, đúng như mong đợi</td></tr>
+    </tbody>
+  </table></div>
+  <p>Vì sao phải ghép theo tên: LEC so từng cặp FF tương ứng. Bước tổng hợp dùng <code>-nofsm</code> để giữ nguyên mã hoá trạng thái và tên thanh ghi; nếu công cụ đổi FSM sang one-hot thì phải có thêm thông tin ánh xạ trạng thái. Phía netlist đọc <code>.lib</code> để Yosys dựng mô hình chức năng của từng cell từ chính thư viện. (Công cụ <code>eqy</code> được thử trước nhưng không dùng: nó dựng bài toán với giá trị đầu của FF phía RTL là <code>x</code> nên không kết luận được ở bước cơ sở. Lỗi nằm ở cách dựng bài toán, không phải ở netlist.)</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Mô phỏng netlist (8.8)</th><th>LEC (8.9)</th></tr></thead>
+    <tbody>
+      <tr><td>Trả lời</td><td>Netlist có chạy đúng các test đã viết không?</td><td>Netlist có giống RTL với mọi đầu vào không?</td></tr>
+      <tr><td>Cần vector?</td><td>Có (T1–T21)</td><td>Không</td></tr>
+      <tr><td>Bắt được</td><td>X sau reset, khác biệt mô phỏng/tổng hợp, timing I2C trên netlist</td><td>Mọi sai khác logic, kể cả ở tình huống test chưa nghĩ tới</td></tr>
+      <tr><td>Không bắt được</td><td>Tình huống chưa có test</td><td>Lỗi có sẵn trong RTL (RTL sai thì netlist "sai giống hệt")</td></tr>
+      <tr><td>Thời gian</td><td>Khoảng 6 phút mỗi seed</td><td>Khoảng 14 giây</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="b8-sky">8.10 STA trên Sky130, 3 corner</h3>
+  <p>OpenSTA 3.2.0 (<a href="../asic/sta.tcl">asic/sta.tcl</a>) đọc netlist, SDC ở bước 5 và thư viện của 3 corner. Chưa có dây thật nên dùng wire load model "Small" của thư viện; clock lý tưởng (chưa có CTS). Đây đúng là <b>STA trước layout</b> mà <span class="cite">[STA] slide 11–12</span> đặt ở cuối front-end.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Corner</th><th>Điều kiện (P, T, V)</th><th class="num">Setup slack</th><th class="num">Hold slack</th></tr></thead>
+    <tbody>
+      <tr><td>ss</td><td>Transistor chậm, 100 °C, 1,60 V</td><td class="num"><b>+2,678 ns</b> (xấu nhất)</td><td class="num">+0,624 ns</td></tr>
+      <tr><td>tt</td><td>Điển hình, 25 °C, 1,80 V</td><td class="num">+4,858 ns</td><td class="num">+0,272 ns</td></tr>
+      <tr><td>ff</td><td>Transistor nhanh, −40 °C, 1,95 V</td><td class="num">+5,568 ns</td><td class="num"><b>+0,147 ns</b> (xấu nhất)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Đọc bảng theo đúng quy tắc của slide: setup xấu nhất ở <b>góc chậm</b> (dữ liệu đến muộn nhất), hold xấu nhất ở <b>góc nhanh</b> (dữ liệu đến sớm nhất). Đi từ ss sang ff, slack setup tăng dần còn slack hold giảm dần. Không có vi phạm recovery/removal: <code>rst_n</code> → chân reset có recovery +5,191 ns (ss), removal +3,136 ns (ff).</p>
+
+  <h4>Đường găng setup ở corner ss, đọc từng cell</h4>
+  <p>Đường chậm nhất đi từ FF <code>state[3]</code> qua 11 cổng tổ hợp về chân D của FF <code>state[0]</code>: đây là logic tính trạng thái kế của FSM, đúng chỗ bước 2 đã đoán.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Cell</th><th class="num">Fanout</th><th class="num">Trễ (ns)</th><th class="num">Thời điểm (ns)</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><code>dfrtp_1</code> <code>state[3]</code>, CLK→Q</td><td class="num">1</td><td class="num">0,760</td><td class="num">0,760</td><td>clk→Q ở góc chậm</td></tr>
+      <tr><td>1</td><td><code>buf_1</code></td><td class="num">10</td><td class="num">0,325</td><td class="num">1,089</td><td>Buffer chia tải</td></tr>
+      <tr><td>2</td><td><code>or2_2</code></td><td class="num">1</td><td class="num">0,729</td><td class="num">1,819</td><td></td></tr>
+      <tr><td>3</td><td><code>buf_1</code></td><td class="num">6</td><td class="num">0,276</td><td class="num">2,099</td><td></td></tr>
+      <tr><td>4</td><td><code>nor3_1</code></td><td class="num">8</td><td class="num">0,853</td><td class="num">2,955</td><td>Cổng nhỏ kéo 8 tải: slew ra 1,025 ns</td></tr>
+      <tr><td>5</td><td><code>inv_1</code></td><td class="num">4</td><td class="num">0,424</td><td class="num">3,382</td><td></td></tr>
+      <tr><td>6</td><td><code>nand2_1</code></td><td class="num">7</td><td class="num">0,313</td><td class="num">3,698</td><td></td></tr>
+      <tr><td>7</td><td><code>nor2_1</code></td><td class="num">2</td><td class="num">0,152</td><td class="num">3,852</td><td></td></tr>
+      <tr><td>8</td><td><code>or3_1</code></td><td class="num">2</td><td class="num">0,870</td><td class="num">4,724</td><td></td></tr>
+      <tr><td>9</td><td><code>nor4_1</code></td><td class="num">8</td><td class="num">1,225</td><td class="num">5,952</td><td>Chậm nhất: NOR 4 đầu vào, cỡ nhỏ nhất, kéo 8 tải; slew 1,41 ns</td></tr>
+      <tr><td>10</td><td><code>nand2_1</code></td><td class="num">1</td><td class="num">0,400</td><td class="num">6,354</td><td></td></tr>
+      <tr><td>11</td><td><code>a22o_1</code> → D của <code>state[0]</code></td><td class="num">1</td><td class="num">0,456</td><td class="num">6,819</td><td>Arrival time</td></tr>
+    </tbody>
+  </table></div>
+  <div class="formula">required = 10,000 (chu kỳ) − 0,250 (uncertainty) − 0,254 (setup của FF) = 9,496 ns<br>slack = 9,496 − 6,819 = <b>+2,678 ns</b> &nbsp;&nbsp;·&nbsp;&nbsp; F<sub>max</sub> ≈ 1 / (10 − 2,678) ns ≈ <b>136,6 MHz</b></div>
+  <p class="note">Report in slack 2,678; trừ tay ra 2,677 vì OpenSTA làm tròn từ số nhiều chữ số hơn.</p>
+  <p>Ba điều đọc được từ bảng:</p>
+  <ul>
+    <li><b>Trễ cell phụ thuộc tải và slew đầu vào</b>, không cố định: cùng là <code>nand2_1</code> nhưng một con mất 0,313 ns, con kia 0,400 ns. Thư viện tra bảng theo (slew vào, điện dung tải) để ra trễ <span class="cite">[STA] slide 54</span>. Hai cell chậm nhất (<code>nor3_1</code>, <code>nor4_1</code>) đều là cổng nhỏ kéo 8 tải.</li>
+    <li><b>Trễ dây gần bằng 0</b>: tổng trễ cell 6,783 ns, dây chỉ 0,036 ns, vì trước layout chỉ có wire load model ước lượng. So với FPGA sau route, dây chiếm 3,331 trên 4,457 ns. Vì vậy STA trước layout luôn phải để dư, và phải chạy lại STA sau layout <span class="cite">[STA] slide 11–12</span>.</li>
+    <li><b>Hai công nghệ cùng chỉ một chỗ</b>: đường găng của Vivado cũng bắt đầu từ <code>state_reg[3]</code>. Muốn nhanh hơn thì sửa logic giải mã FSM (mục 8.6), không phải sửa chỗ khác.</li>
+  </ul>
+
+  <h4>Đường hold xấu nhất ở corner ff</h4>
+  <p>Đường ngắn nhất là Q→D nối thẳng trong bộ đồng bộ: <code>scl_sync[0]</code> → <code>scl_in</code>, không qua cổng nào. Dữ liệu đến sau 0,242 (clk→Q) + 0,004 (dây) = 0,246 ns; yêu cầu là 0,100 (hold uncertainty) − 0,001 (hold của FF) = 0,099 ns; slack <b>+0,147 ns</b>. Với hold uncertainty cũ 0,25 ns thì slack là −0,003 ns: đó là câu chuyện "xét lại ràng buộc" ở <a href="#b5-sdc">bước 5</a>.</p>
+
+  <h4>Netlist có scan: hai chế độ</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Chế độ (slack setup / hold, ns)</th><th class="num">ss</th><th class="num">tt</th><th class="num">ff</th></tr></thead>
+    <tbody>
+      <tr><td>Chức năng, <code>scan_en = 0</code></td><td class="num">+2,347 / +0,792</td><td class="num">+4,882 / +0,379</td><td class="num">+5,587 / +0,213</td></tr>
+      <tr><td>Dịch scan, <code>scan_en = 1</code></td><td class="num">+3,025 / +0,836</td><td class="num">+4,882 / +0,365</td><td class="num">+5,587 / <b>+0,195</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Ở chế độ dịch, đường Q → SCD giữa hai FF liền kề rất ngắn nên dễ vi phạm hold; ở đây vẫn dư +0,195 ns. Một chi tiết kỹ thuật: trong <code>.lib</code> Sky130, kiểm tra setup/hold của chân D và SCD không phụ thuộc <code>SCE</code>, nên chỉ đặt <code>set_case_analysis</code> trên <code>scan_en</code> thì OpenSTA vẫn kiểm cả hai chân. Lần chạy đầu vì thế cho hai chế độ số giống hệt nhau; script hiện thêm false path tới chân mà FF không lấy mẫu ở chế độ đang xét.</p>
+
+  <h3>8.11 Vi phạm luật thiết kế (design rule)</h3>
+  <p>Ngoài setup/hold, STA còn kiểm max slew, max fanout, max capacitance mà SDC đặt ở bước 5 <span class="cite">[TH] slide 7</span>. Ở corner ss có vi phạm, tập trung ở các <b>net fanout lớn</b>: <code>rst_n</code> từ một cổng vào kéo 76 chân reset (fanout 76 &gt; 16, slew 1,92 ns &gt; 1,5 ns), <code>scan_en</code> kéo 76 chân <code>SCE</code> trong netlist có scan, và vài net nội bộ do cổng nhỏ kéo nhiều tải. Netlist chức năng có 87 chân vi phạm max slew, 1 vi phạm fanout (<code>rst_n</code>), 2 vi phạm điện dung.</p>
+  <p>Nhóm ghi lại, không tính là đạt/không đạt: đây là việc back-end xử lý bằng cách dựng <b>cây buffer</b> cho net fanout lớn (high-fanout net synthesis, <code>repair_design</code> trong OpenROAD), giống cách CTS dựng cây cho clock. Timing ở trên đã tính với slew xấu đó mà vẫn đạt.</p>
+
+  <h3>8.12 Công suất từ hoạt động thật</h3>
+  <p>Chạy riêng netlist trong 2 ms đầu của testbench (reset, T1 ghi, T2 đọc, một phần T3), ghi VCD mọi net, rồi đưa vào OpenSTA (<code>read_vcd</code>, <code>report_power</code>) ở corner tt, 100 MHz. Hoạt động của 1556/1556 chân lấy từ VCD, không chân nào phải đoán.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thành phần</th><th class="num">Công suất</th><th>Nghĩa</th></tr></thead>
+    <tbody>
+      <tr><td>Nội (internal)</td><td class="num">316,1 µW</td><td>Năng lượng tiêu trong cell khi chân đảo, phần lớn ở chân clock của FF</td></tr>
+      <tr><td>Chuyển mạch (switching)</td><td class="num">7,0 µW</td><td>Nạp xả điện dung tải trên dây và chân vào</td></tr>
+      <tr><td>Rò (leakage)</td><td class="num">1,6 nW</td><td>Dòng rò khi đứng yên</td></tr>
+      <tr class="total"><td>Tổng</td><td class="num">≈ 323 µW</td><td>Tuần tự 97,3 %, tổ hợp 2,7 %</td></tr>
+    </tbody>
+  </table></div>
+  <p>Vì sao gần như toàn bộ nằm ở flip-flop: clock 100 MHz đảo ở chân clock của cả 76 FF mỗi chu kỳ, trong khi bus I2C chỉ 100 kHz nên logic tổ hợp gần như đứng yên. Theo công thức P ~ C·V²·f·A <span class="cite">[TH] slide 76–78</span>, số hạng lớn nhất là f của clock. Cách giảm hiệu quả nhất là <b>clock gating</b>: tắt clock cho các thanh ghi không đổi (ví dụ thanh ghi chốt lệnh, phần lớn thời gian FSM ở IDLE). Ước lượng không dùng vector (tỉ lệ đảo mặc định) cho ≈ 326 µW, gần bằng.</p>
+  <p class="note">Không so trực tiếp với 0,073 W của Vivado: con số đó là cả chip FPGA XC7A35T (phần lớn là công suất tĩnh của chip), còn 323 µW là riêng khối 3760 µm² trên Sky130. Chưa có công suất cây clock và điện dung dây thật.</p>
+
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <ul>
+      <li><b>Mô phỏng có trễ (SDF)</b>: mô phỏng netlist hiện là chức năng; timing do STA lo.</li>
+      <li>STA mới là <b>trước layout</b>: wire load ước lượng, clock lý tưởng. Số thật chỉ có sau CTS, route và trích RC.</li>
+      <li>Vi phạm design rule trên net fanout lớn chưa sửa (việc của back-end). Chưa có clock gating.</li>
+    </ul>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <ul>
+      <li>Slack setup = hạn chót − lúc dữ liệu đến. WNS là slack setup xấu nhất, WHS là slack hold xấu nhất; dương là đạt.</li>
+      <li>Setup lo đường <b>dài nhất</b> ở góc <b>chậm</b>; hold lo đường <b>ngắn nhất</b> ở góc <b>nhanh</b>.</li>
+      <li>STA không cần vector nhưng chỉ nói về timing. Chức năng của netlist phải kiểm bằng mô phỏng netlist hoặc kiểm tra tương đương; đồ án giờ có cả hai.</li>
+      <li>Cổng "Netlist verified?" của slide = netlist đúng chức năng (mô phỏng + LEC) <b>và</b> đủ nhanh ở mọi corner (STA). Thiếu một nửa là chưa qua cổng.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="asic-fe">
+  <h2>Luồng ASIC front-end bổ sung: nhìn một lượt <span class="pill asic">10/12/2026</span></h2>
+  <p>Các mục "Đã bổ sung" ở bước 1–8 là một luồng duy nhất, chạy bằng một lệnh, đi từ RTL đã nộp (không sửa, SHA256 <code>f7b87e1f…</code>) tới một <b>netlist Sky130 đã kiểm chứng kèm SDC</b>: đúng thứ front-end phải giao cho back-end. Mục này gom lại để nhìn một lần.</p>
+  <figure>
+  <svg class="flowsvg" viewBox="0 0 960 214" role="img" aria-labelledby="asicT asicD">
+    <title id="asicT">Luồng ASIC front-end 9 bước trên thư viện Sky130</title>
+    <desc id="asicD">Lint, coverage, SDC, tổng hợp, chèn scan, rồi mô phỏng netlist, kiểm tra tương đương, STA 3 corner, công suất; đầu ra là netlist và SDC giao cho back-end.</desc>
+    <defs><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-gray"/></marker>
+    <marker id="ahab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-blue"/></marker></defs>
+    <g>
+      <rect x="10" y="14" width="170" height="62" rx="10" class="box"/><text x="24" y="39" class="t">1 · Lint</text><text x="24" y="60" class="s">0 cảnh báo, 3 bộ QDIV</text>
+      <rect x="200" y="14" width="170" height="62" rx="10" class="box"/><text x="214" y="39" class="t">2 · Coverage</text><text x="214" y="60" class="s">99,6 % · 3 seed</text>
+      <rect x="390" y="14" width="170" height="62" rx="10" class="box"/><text x="404" y="39" class="t">3 · SDC</text><text x="404" y="60" class="s">đủ 4 loại path</text>
+      <rect x="580" y="14" width="170" height="62" rx="10" class="box"/><text x="594" y="39" class="t">4 · Tổng hợp</text><text x="594" y="60" class="s">401 cell · 3760 µm²</text>
+      <rect x="770" y="14" width="170" height="62" rx="10" class="box"/><text x="784" y="39" class="t">5 · Chèn scan</text><text x="784" y="60" class="s">76 FF · +13 % diện tích</text>
+      <rect x="10" y="136" width="170" height="62" rx="10" class="box gate"/><text x="24" y="161" class="t">6 · Sim netlist</text><text x="24" y="182" class="s">2067/2060/2054 PASS</text>
+      <rect x="200" y="136" width="170" height="62" rx="10" class="box gate"/><text x="214" y="161" class="t">7 · LEC</text><text x="214" y="182" class="s">77/77 chứng minh</text>
+      <rect x="390" y="136" width="170" height="62" rx="10" class="box gate"/><text x="404" y="161" class="t">8 · STA 3 corner</text><text x="404" y="182" class="s">ss +2,678 · ff +0,147</text>
+      <rect x="580" y="136" width="170" height="62" rx="10" class="box"/><text x="594" y="161" class="t">9 · Công suất</text><text x="594" y="182" class="s">≈ 323 µW (tt, VCD)</text>
+      <rect x="770" y="136" width="170" height="62" rx="10" class="box" style="stroke:var(--accent);stroke-width:2"/><text x="784" y="161" class="t">→ Back-end</text><text x="784" y="182" class="s">netlist + SDC</text>
+    </g>
+    <line x1="180" y1="45" x2="198" y2="45" class="arr" marker-end="url(#aha)"/>
+    <line x1="370" y1="45" x2="388" y2="45" class="arr" marker-end="url(#aha)"/>
+    <line x1="560" y1="45" x2="578" y2="45" class="arr" marker-end="url(#aha)"/>
+    <line x1="750" y1="45" x2="768" y2="45" class="arr" marker-end="url(#aha)"/>
+    <path d="M855,76 V106 H95 V134" class="arr" marker-end="url(#aha)"/>
+    <line x1="180" y1="167" x2="198" y2="167" class="arr" marker-end="url(#aha)"/>
+    <line x1="370" y1="167" x2="388" y2="167" class="arr" marker-end="url(#aha)"/>
+    <line x1="560" y1="167" x2="578" y2="167" class="arr" marker-end="url(#aha)"/>
+    <line x1="750" y1="167" x2="768" y2="167" class="handoff" marker-end="url(#ahab)"/>
+  </svg>
+  <figcaption>Hình 15. Luồng ASIC front-end của <code>asic/run_frontend.py</code>. Ô viền tím là các bước kiểm chứng netlist (cổng "Logic &amp; Timing Netlist Verified?" của [GT] slide 15).</figcaption>
+  </figure>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Bước</th><th>Công cụ</th><th>Bù cho ô nào của quy trình</th><th>Kết quả</th><th>Minh chứng</th></tr></thead>
+    <tbody>
+      <tr><td>1. Lint</td><td>Verilator 5.055</td><td>3 · RTL</td><td>0 cảnh báo sau 1 miễn trừ có lý do</td><td><code>asic/out/1_lint/</code></td></tr>
+      <tr><td>2. Code coverage</td><td>Verilator <code>--coverage</code></td><td>4 · Kiểm chứng RTL</td><td>99,6 % (446/448)</td><td><code>asic/out/2_coverage/</code></td></tr>
+      <tr><td>3. SDC</td><td>—</td><td>5 · Ràng buộc</td><td>Clock, uncertainty, I/O delay, môi trường, design rule</td><td><code>asic/i2c_master.sdc</code></td></tr>
+      <tr><td>4. Tổng hợp</td><td>Yosys 0.71 + ABC</td><td>6 · Tổng hợp</td><td>401 cell, 76 FF, 3759,9 µm², 0 latch</td><td><code>asic/out/4_synth/</code></td></tr>
+      <tr><td>5. Chèn scan</td><td><code>scan_insert.py</code></td><td>7 · DFT</td><td>76 scan-FF, 4250,3 µm², 336 kiểm tra PASS</td><td><code>asic/out/5_scan/</code></td></tr>
+      <tr><td>6. Mô phỏng netlist</td><td>Icarus 14 + mô hình cell Sky130</td><td>8 · Netlist</td><td>2067 / 2060 / 2054 PASS, SVA 0</td><td><code>asic/out/6_gatesim/</code></td></tr>
+      <tr><td>7. LEC</td><td>Yosys <code>equiv_*</code></td><td>8 · Netlist</td><td>77/77 (có và không scan)</td><td><code>asic/out/7_lec/</code></td></tr>
+      <tr><td>8. STA</td><td>OpenSTA 3.2.0</td><td>8 · Timing</td><td>Đạt setup và hold ở ss, tt, ff</td><td><code>asic/out/8_sta/</code></td></tr>
+      <tr><td>9. Công suất</td><td>OpenSTA + VCD</td><td>8 · PPA</td><td>≈ 323 µW ở tt</td><td><code>sta_func.rpt</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Chạy lại và biết đạt hay không</h3>
+<pre><code>py -I asic/run_frontend.py                    <span class="cm"># toan bo, 7-9 phut</span>
+py -I asic/run_frontend.py --steps 4,5,7       <span class="cm"># chi tong hop, scan, LEC</span></code></pre>
+  <p>Kết quả máy đọc được ghi vào <a href="../asic/out/summary.json">asic/out/summary.json</a>. Đạt khi có <code>"verdict": "ASIC_FRONTEND_PASSED"</code> và <code>"fail_count": 0</code>; mục <code>INFO</code> (vi phạm design rule) chỉ để tham khảo. Giống tinh thần ở mục 4.7: có <b>control âm</b> đánh dấu <code>negative_control: true</code>, phải thấy FAIL mới đạt, để chắc bộ kiểm tra không "mù":</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Control âm</th><th>Cố tình làm sai gì</th><th>Bộ kiểm tra phải báo</th><th>Kết quả</th></tr></thead>
+    <tbody>
+      <tr><td>Chuỗi scan đứt</td><td>Nối <code>SCD</code> của FF vị trí 2 về thẳng <code>scan_in</code></td><td>Test chuỗi FAIL</td><td><span class="ok">101/336 lỗi, bắt được</span></td></tr>
+      <tr><td>Netlist bị đột biến</td><td>Đổi 1 cổng <code>nand2_1</code> thành <code>nor2_1</code></td><td>LEC FAIL</td><td><span class="ok">10 điểm không chứng minh được, bắt được</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Cùng một RTL, hai công nghệ</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>FPGA Artix-7 (Vivado)</th><th>ASIC Sky130 HD (Yosys, OpenSTA)</th></tr></thead>
+    <tbody>
+      <tr><td>"Thư viện"</td><td>LUT6, FDCE/FDPE, CARRY4 có sẵn trên chip</td><td>41 loại standard cell trong <code>.lib</code></td></tr>
+      <tr><td>Kích thước lõi</td><td>89 LUT, 76 FF</td><td>401 cell, 76 FF, 3759,9 µm²</td></tr>
+      <tr><td>Setup slack ở 100 MHz</td><td>+5,367 ns (lõi, sau tổng hợp)</td><td>+2,678 ns (corner ss, trước layout)</td></tr>
+      <tr><td>F<sub>max</sub> ước lượng</td><td>≈ 215,8 MHz</td><td>≈ 136,6 MHz ở ss</td></tr>
+      <tr><td>Đường găng bắt đầu ở</td><td><code>state_reg[3]</code></td><td><code>state[3]</code></td></tr>
+      <tr><td>Trễ dây trên đường găng</td><td>3,331 / 4,457 ns (top, sau route, dây thật)</td><td>0,036 ns (wire load ước lượng)</td></tr>
+      <tr><td>Công suất</td><td>≈ 0,073 W, cả chip, chủ yếu tĩnh</td><td>≈ 0,323 mW, riêng lõi, từ VCD</td></tr>
+      <tr><td>Kiểm chứng netlist</td><td>Không có</td><td>Mô phỏng 3 seed + LEC 77/77</td></tr>
+      <tr><td>Đầu ra cuối</td><td>Bitstream</td><td>Netlist + SDC, chưa có layout</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Bảng để thấy khái niệm tương ứng, không để xếp hạng: hai bên khác công nghệ (Artix-7 28 nm và Sky130 130 nm), khác điều kiện (Vivado mô hình chip tốc độ -1; Sky130 xét ở corner chậm nhất) và khác cách tính dây.</p>
+
+  <p>Phần này cũng được viết thành <b>chương 6 của báo cáo</b> (<a href="bao_cao_do_an.md">bao_cao_do_an.md</a>, mục 6.1–6.7), văn phong báo cáo, cùng số liệu với tài liệu này.</p>
+
+  <h3>Công cụ đã dùng (đều mã nguồn mở, chạy trên Windows)</h3>
+  <ul>
+    <li>OSS CAD Suite: Yosys 0.71, Icarus Verilog 14, Verilator 5.055.</li>
+    <li>Thư viện SkyWater Sky130 HD (<code>.lib</code> 3 corner, mô hình Verilog của cell).</li>
+    <li>OpenSTA 3.2.0, tự build bằng <a href="../asic/build_opensta.sh">asic/build_opensta.sh</a> trên MSYS2.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<p class="partlabel">Phần C · Back-end</p>
+
+<section id="backend">
+  <h2><span class="no">9–12</span>Back-end và bản tương đương trên FPGA <span class="pill fpga">TRÊN FPGA</span> <span class="pill part">MỘT PHẦN</span></h2>
+  <div class="grid2">
+    <div class="callout slide"><h4>Bài giảng nói</h4>
+      <ul>
+        <li>Back-end nhận netlist (kết quả tổng hợp) và biến thành layout vật lý <span class="cite">[GT] slide 44</span>.</li>
+        <li>Dữ liệu vào: netlist mức cổng, SDC, thư viện vật lý LEF, thư viện timing LIB <span class="cite">[BE] slide 36–49</span>.</li>
+        <li>Các bước: đặt I/O và nguồn, floorplan, power planning, đặt cell, tổng hợp cây clock, đi dây, kiểm chứng sau layout (trích RC, STA, DRC, ERC, LVS), tape-out GDSII <span class="cite">[BE] slide 5–34</span>.</li>
+      </ul>
+    </div>
+    <div class="callout proj"><h4>Đồ án</h4>
+      <p>Không làm back-end ASIC (ngoài phạm vi đồ án). Từ 10/12/2026 đã có <b>đầu vào</b> cho back-end ASIC: netlist Sky130 đã kiểm chứng và SDC (bước 6–8), nhưng chưa làm bước nào của back-end. Bản tương đương là luồng triển khai FPGA trong <a href="../fpga/build.tcl">fpga/build.tcl</a>: <code>opt_design</code> → <code>place_design</code> → <code>phys_opt_design</code> → <code>route_design</code> → báo cáo → <code>write_bitstream</code>.</p>
+    </div>
+  </div>
+<pre><code><span class="cm"># PHAN 2: trien khai day du top-level Basys 3 den bitstream</span>
+synth_design -top $top -part $part
+opt_design
+place_design
+phys_opt_design
+route_design
+report_timing_summary -max_paths 20 -file [file join $outdir post_route_timing.rpt]
+report_drc                       -file [file join $outdir post_route_drc.rpt]
+report_methodology               -file [file join $outdir post_route_methodology.rpt]
+write_verilog -force -mode timesim -sdf_anno true [file join $outdir ${top}_timesim.v]
+write_sdf     -force [file join $outdir ${top}_timesim.sdf]
+write_bitstream -force [file join $outdir $top.bit]</code></pre>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Bước</th><th>ASIC làm gì (bài giảng)</th><th>Đồ án làm trên FPGA</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+      <tr><td>9. Floorplan, I/O, nguồn</td><td>Chọn diện tích và hình dạng core; đặt pad I/O, macro; vẽ power ring/stripe, xét sụt áp IR-drop. Floorplan là quá trình lặp, khó đúng ngay lần đầu <span class="cite">[GT] slide 46</span>, <span class="cite">[BE] slide 7–13</span></td><td>Kích thước chip đã cố định. Chân I/O cố định theo board, khai báo trong XDC (clk ở W5; SCL ở J1, SDA ở L2 có PULLUP). Mạng nguồn có sẵn trong chip.</td><td><span class="pill fpga">TRÊN FPGA</span></td></tr>
+      <tr><td>10. Place, CTS, Route</td><td>Đặt standard cell theo hàng sao cho đường găng ngắn và đi dây được; dựng cây clock H-tree, chèn buffer để skew nhỏ; đi dây trên nhiều lớp metal qua via, ưu tiên đường găng <span class="cite">[GT] slide 45–52</span>, <span class="cite">[BE] slide 14–26</span></td><td><code>place_design</code> đặt FF vào các slice (ví dụ <code>state_reg[3]</code> ở SLICE_X64Y87). Clock đi mạng toàn cục có sẵn IBUF → BUFGCTRL_X0Y0 → 85 FF; skew trên đường găng chỉ 0,041 ns. <code>phys_opt_design</code> tối ưu sau đặt; <code>route_design</code> đi dây.</td><td><span class="pill fpga">TRÊN FPGA</span></td></tr>
+      <tr><td>11. Kiểm chứng sau layout</td><td>Trích RC ký sinh ra SPEF/SDF; STA sau layout; DRC (luật chế tạo), ERC, LVS (layout khớp netlist); mô phỏng sau layout <span class="cite">[GT] slide 53–56</span>, <span class="cite">[BE] slide 27–28</span></td><td>STA sau route đạt (WNS +5,262 ns, WHS +0,174 ns); DRC 0 và methodology 0 vi phạm. Đã xuất SDF và netlist timesim (<code>evidence/X009-basys3_top_timesim.*</code>) nhưng <b>chưa chạy mô phỏng có trễ</b>. Không có LVS.</td><td><span class="pill part">MỘT PHẦN</span></td></tr>
+      <tr><td>12. Tape-out</td><td>Xuất GDSII → làm mask → wafer → đóng gói, test <span class="cite">[BE] slide 33–34</span></td><td><code>write_bitstream</code> → <code>X009-basys3_top.bit</code>. Chưa nạp vì nhóm không có board; dùng mô phỏng mức chân bằng Vivado XSim thay cho bấm nút trên board.</td><td><span class="pill fpga">TRÊN FPGA</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <figure><img src="hinh/vivado_device.png" alt="Checkpoint đã route mở trong Vivado: cây netlist và Device view của XC7A35T, phần logic dùng chỉ chiếm vài ô nhỏ" loading="lazy">
+    <figcaption>Hình 13. Checkpoint đã route mở trong Vivado: cây netlist (<code>basys3_top</code> gồm <code>u_db_start</code> và <code>u_i2c</code>) và Device view của XC7A35T. Phần logic dùng chỉ chiếm vài ô nhỏ; đây là "layout" phiên bản FPGA.</figcaption></figure>
+  <figure><img src="hinh/vivado_util.png" alt="Utilization theo hierarchy của top sau place and route: 93 LUT, 85 FF, 37 IOB, 1 BUFGCTRL" loading="lazy">
+    <figcaption>Hình 14. Utilization theo hierarchy sau place &amp; route: 93 LUT, 85 FF, 37 IOB, 1 BUFGCTRL; trong đó <code>u_i2c</code> 73 LUT / 58 FF, bộ chống dội <code>u_db_start</code> 20 LUT / 24 FF.</figcaption></figure>
+
+  <div class="callout gap"><h4>Còn thiếu</h4>
+    <ul>
+      <li>Mô phỏng có trễ (SDF) sau route chưa hoàn tất (LIM-06).</li>
+      <li>Chưa nạp bitstream và đo trên board thật; top chế độ thanh ghi chưa build Vivado nên chưa có bitstream.</li>
+      <li>Back-end ASIC thật (floorplan, CTS, route trên standard cell, DRC/LVS, GDSII) nằm ngoài phạm vi. Nếu muốn mở rộng, netlist và SDC Sky130 hiện có đưa thẳng được vào luồng mở OpenLane/OpenROAD; việc đầu tiên back-end phải làm là dựng cây buffer cho <code>rst_n</code>, <code>scan_en</code> (mục 8.11) và cây clock, rồi kiểm lại hold với skew thật.</li>
+    </ul>
+  </div>
+  <div class="callout key"><h4>Ghi nhớ</h4>
+    <p>Bitstream là "tape-out" của FPGA nhưng khác ở một điểm lớn: nạp lại được. Với ASIC, sai sau tape-out là làm lại mask, rất đắt <span class="cite">[GT] slide 9</span>. Đó là lý do các cổng kiểm chứng ở front-end phải thật chặt.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<p class="partlabel">Phần D · Tổng kết</p>
+
+<section id="loi-b">
+  <h2>Lõi B nằm ở đâu trong quy trình</h2>
+  <p>Lõi B là lõi mở rộng: giao tiếp AMBA APB3 qua thanh ghi (mỗi lệnh phần mềm là một byte), đạt cả Standard-mode và Fast-mode 400 kHz, phát hiện mất phân xử khi có nhiều master, có ngắt và lọc xung nhiễu. Gồm 7 file SystemVerilog chia 4 khối: thanh ghi APB → điều khiển byte → điều khiển bit (FSM 16 trạng thái) → đồng bộ và lọc. Chi tiết ở <a href="../loi_B/README.md">loi_B/README.md</a> và báo cáo chương 7.</p>
+  <p>Lúc nộp, lõi B làm đúng những ô front-end mà lõi A còn thiếu. Ngày 10/12/2026 lõi A đã bổ sung các ô đó, và còn đi xa hơn lõi B ở phần ASIC:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ô trong quy trình</th><th>Lõi A</th><th>Lõi B</th></tr></thead>
+    <tbody>
+      <tr><td>3 · RTL: lint</td><td>Bổ sung: 0 cảnh báo (1 miễn trừ có lý do)</td><td>Verilator <code>-Wall</code>: 0 cảnh báo, 0 lỗi</td></tr>
+      <tr><td>4 · Kiểm chứng: coverage</td><td>Bổ sung: code coverage 99,6 % (line 98,8 %, toggle 100 %, expression 100 %); chưa có functional coverage</td><td>Functional 110/110 bin (100 %); line 94,3 %, toggle 98,5 %, expression 96,3 %</td></tr>
+      <tr><td>4 · Kiểm chứng: tài liệu quy trình</td><td>Trong <code>spec.md</code>, <code>sva.md</code></td><td>Kế hoạch kiểm chứng và nhật ký lỗi riêng (<code>03_verification_plan.md</code>, <code>04_bug_log.md</code>)</td></tr>
+      <tr><td>6 · Tổng hợp: kiểm latch, mức logic</td><td>Bổ sung: 0 latch (Sky130); đường găng 11 cổng ở ss</td><td>0 latch; đường dài nhất 7 mức logic (Yosys)</td></tr>
+      <tr><td>6–7 · Netlist cell chuẩn ASIC, scan</td><td>Bổ sung: Sky130, 3759,9 µm²; 76 scan-FF</td><td>Không có</td></tr>
+      <tr><td>8 · Netlist: mô phỏng lại</td><td>Bổ sung: T1–T21 trên netlist Sky130, 3 seed, kèm 15 SVA; LEC 77/77</td><td>19/19 test đạt trên netlist Yosys (không trễ)</td></tr>
+      <tr><td>8 · STA</td><td>Top sau route: WNS +5,262 ns; Sky130 3 corner: +2,678 ns (ss)</td><td>Lõi OOC sau route: WNS +3,430 ns (≈ 152 MHz), 261 LUT / 135 FF</td></tr>
+      <tr><td>9–12 · Triển khai FPGA</td><td>Top Basys 3, bitstream, mô phỏng board</td><td>Chưa có top board</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Số lint và coverage lấy theo tài liệu của lõi B (<a href="../loi_B/doc/05_results.md">05_results.md</a>). Khi nhóm chạy lại lõi B ngày 05/12/2026, máy chạy lại không có Verilator nên chỉ chạy lại được phần Icarus (unit test 5/5, 19 test trên RTL và trên netlist) và Vivado.</p>
+</section>
+
+<section id="con-thieu">
+  <h2>Còn thiếu gì, kế hoạch bổ sung</h2>
+  <p>Kế hoạch bổ sung front-end cho lõi A, đối chiếu đúng bộ slide này: <a href="ke_hoach_bo_sung_front_end.md">doc/ke_hoach_bo_sung_front_end.md</a> (viết 08/12/2026, cập nhật kết quả 10/12/2026). Phạm vi chỉ là front-end; đích cuối là một netlist Sky130 đã kiểm chứng kèm SDC, sẵn sàng giao back-end. <b>Đến 10/12/2026, cả 10 việc đã có kết quả</b>: đặc tả có mục 8, <a href="bao_cao_do_an.md">báo cáo</a> có chương 6 «Luồng ASIC front-end trên thư viện Sky130». Riêng file PDF nộp ở thư mục gốc chưa xuất lại.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Việc</th><th>Bù cho ô nào</th><th>Tác dụng</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Lint (Verilator <code>-Wall</code>)</td><td>3 · RTL</td><td>Bắt lỗi kiểu viết mà mô phỏng không lộ</td><td><span class="pill done">XONG</span> 0 cảnh báo (1 miễn trừ)</td></tr>
+      <tr><td>2</td><td>Code coverage (line, branch, toggle)</td><td>4 · Kiểm chứng</td><td>Đo phần RTL chưa từng được test chạy qua</td><td><span class="pill done">XONG</span> 99,6 %</td></tr>
+      <tr><td>3</td><td>SDC đầy đủ</td><td>5 · Ràng buộc</td><td>Phân tích được cả 4 loại timing path</td><td><span class="pill done">XONG</span> <code>asic/i2c_master.sdc</code></td></tr>
+      <tr><td>4</td><td>Tổng hợp lên Sky130</td><td>6 · Tổng hợp</td><td>Netlist cell chuẩn ASIC, diện tích µm²</td><td><span class="pill done">XONG</span> 401 cell, 3759,9 µm²</td></tr>
+      <tr><td>5</td><td>Chèn scan minh hoạ</td><td>7 · DFT</td><td>Thấy chi phí và cách kiểm chuỗi scan</td><td><span class="pill done">XONG</span> 76 FF, +13,0 %; chưa ATPG</td></tr>
+      <tr><td>6</td><td>Mô phỏng netlist mức cổng</td><td>8 · Netlist</td><td>Netlist hành xử giống RTL trên cùng bộ test</td><td><span class="pill done">XONG</span> 2067 / 2060 / 2054 PASS</td></tr>
+      <tr><td>7</td><td>Kiểm tra tương đương</td><td>8 · Netlist</td><td>Chứng minh RTL ≡ netlist với mọi đầu vào</td><td><span class="pill done">XONG</span> 77/77 (Yosys <code>equiv_*</code>; <code>eqy</code> thử nhưng không dùng)</td></tr>
+      <tr><td>8</td><td>STA nhiều corner (OpenSTA)</td><td>8 · STA</td><td>Setup ở ss, hold ở ff trên thư viện ASIC</td><td><span class="pill done">XONG</span> +2,678 / +0,147 ns</td></tr>
+      <tr><td>9</td><td>Công suất từ VCD</td><td>8 · PPA</td><td>Công suất với hoạt động thật</td><td><span class="pill done">XONG</span> ≈ 323 µW (tt)</td></tr>
+      <tr><td>10</td><td>Cập nhật đặc tả, báo cáo</td><td>1 · Đặc tả</td><td>Có mục tiêu PPA bằng số để so kết quả</td><td><span class="pill done">XONG</span> spec mục 8; báo cáo chương 6 (PDF gốc chưa thay)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Việc front-end ASIC còn lại</h3>
+  <ul>
+    <li><b>ATPG</b> và độ phủ lỗi stuck-at: mới chèn scan và kiểm chuỗi.</li>
+    <li><b>Mô phỏng có trễ (SDF)</b> trước và sau layout.</li>
+    <li><b>Kiểm tra CDC bằng công cụ</b> cho bộ đồng bộ SCL/SDA; hiện mới rà bằng mắt và đặt false path.</li>
+    <li><b>Functional coverage</b> (covergroup) cho lõi A.</li>
+    <li><b>Clock gating</b> để giảm công suất; mục tiêu công suất bằng số (ASIC-08 chưa có ngưỡng).</li>
+  </ul>
+  <h3>Giới hạn khác của lõi A</h3>
+  <ul>
+    <li>Không có timeout và bus recovery: slave giữ SCL mãi thì lõi chờ mãi (LIM-01).</li>
+    <li>Không có Fast-mode 400 kHz, multi-master, địa chỉ 10 bit, giao tiếp APB/AXI (LIM-02); lõi B có APB3, Fast-mode và phát hiện mất phân xử.</li>
+    <li>Chỉ kiểm QDIV 1 / 2 / 250; formal chỉ ở QDIV 1 / 2 và chỉ thuộc tính an toàn (LIM-03, LIM-04).</li>
+    <li>Timing bus đo trong mô phỏng với pull-up lý tưởng, chưa tính sườn lên và điện dung (LIM-05). Trên board thật cần thêm điện trở kéo lên 4,7 kΩ vì pull-up trong FPGA yếu.</li>
+    <li>Chưa mô phỏng SDF sau route, chưa nạp và đo trên board (LIM-06).</li>
+  </ul>
+</section>
+
+<section id="on-tap">
+  <h2>Câu hỏi ôn tập trong slide, trả lời bằng ví dụ đồ án</h2>
+  <p>Mỗi bài giảng kết thúc bằng câu hỏi ôn tập. Dưới đây là gợi ý trả lời có dẫn chứng từ đồ án. Bấm để mở.</p>
+
+  <details>
+    <summary>[GT] slide 61, câu 1 — Trình bày ngắn gọn quy trình thiết kế ASIC và giải thích từng bước.</summary>
+    <p><b>Front-end</b> (từ ý tưởng tới netlist đã kiểm chứng):</p>
+    <ol>
+      <li><b>Đặc tả:</b> liệt kê chức năng, hiệu năng (tốc độ, diện tích, công suất), giao tiếp vào/ra. <i>Đồ án: spec.md, 19 cổng, 11 thông số UM10204.</i></li>
+      <li><b>Kiến trúc:</b> sơ đồ khối, cách nối, khối giới hạn tốc độ. <i>Đồ án: bộ chia 4 pha, FSM 10 trạng thái.</i></li>
+      <li><b>RTL:</b> mô tả bằng Verilog/VHDL tổng hợp được. <i>Đồ án: i2c_master.v.</i></li>
+      <li><b>Kiểm chứng chức năng:</b> testbench, mô phỏng, assertion; sai thì quay lại RTL. <i>Đồ án: T1–T21, 15 SVA, formal, cài lỗi.</i></li>
+      <li><b>Ràng buộc:</b> clock, trễ vào/ra, false path (SDC). <i>Đồ án: basys3.xdc (FPGA), i2c_master.sdc (ASIC).</i></li>
+      <li><b>Tổng hợp:</b> dịch, tối ưu, ánh xạ RTL vào cell của thư viện theo ràng buộc. <i>Đồ án: Vivado 89 LUT / 76 FF; Yosys lên Sky130 401 cell, 3759,9 µm².</i></li>
+      <li><b>DFT:</b> chèn chuỗi scan, sinh vector test sản xuất. <i>Đồ án: chèn 1 chuỗi 76 scan-FF trên Sky130, test chuỗi PASS; chưa ATPG.</i></li>
+      <li><b>Kiểm chứng netlist:</b> mô phỏng mức cổng / kiểm tra tương đương, STA trước layout. <i>Đồ án: T1–T21 trên netlist, LEC 77/77, STA 3 corner bằng OpenSTA; thêm STA Vivado.</i></li>
+    </ol>
+    <p><b>Back-end</b> (từ netlist tới chip): (9) floorplan, đặt I/O, mạng nguồn; (10) đặt cell, dựng cây clock, đi dây; (11) trích RC, STA sau layout, DRC/LVS; (12) tape-out GDSII → mask → wafer → chip. <i>Đồ án: thay bằng place &amp; route của Vivado, STA và DRC sau route, bitstream.</i></p>
+  </details>
+
+  <details>
+    <summary>[GT] slide 61, câu 2 — Bước nào trong quy trình quan trọng nhất? Giải thích.</summary>
+    <p>Không có đáp án duy nhất; câu trả lời tốt là chọn một bước và lập luận. Gợi ý chọn <b>kiểm chứng chức năng</b> (bước 4), vì:</p>
+    <ul>
+      <li>Phần lớn thời gian thiết kế dành cho kiểm nghiệm <span class="cite">[GT] slide 26</span>.</li>
+      <li>Các bước sau (tổng hợp, place &amp; route) chỉ giữ nguyên chức năng chứ không sửa được chức năng sai: "công cụ chỉ tạo đúng mạch mà người dùng mô tả" <span class="cite">[GT] slide 42</span>.</li>
+      <li>Lỗi lọt tới sau tape-out thì phải làm lại mask, chi phí ngày càng tăng <span class="cite">[GT] slide 9</span>.</li>
+    </ul>
+    <p>Dẫn chứng từ đồ án: lỗi bỏ NACK byte ghi cuối lọt qua 2054 phép kiểm và chỉ bị bắt khi nhóm cài lỗi có chủ đích rồi thêm T21. Cũng có thể lập luận cho <b>đặc tả</b> (đặc tả sai thì mọi bước sau làm đúng một thứ sai; slide 26 nhắc "mô hình chuẩn có thể bị sai") hoặc <b>LVS</b> (slide 56: bước này rất quan trọng, giúp xác định chip tốt hay không).</p>
+  </details>
+
+  <details>
+    <summary>[TH] slide 82, câu 1 — Trình bày ngắn gọn quy trình tổng hợp mạch, giải thích từng bước.</summary>
+    <p>Theo <span class="cite">[TH] slide 7–8</span>:</p>
+    <ol>
+      <li><b>Design Import:</b> đọc RTL.</li>
+      <li><b>Setting Design Environment:</b> chọn thư viện công nghệ, điều kiện hoạt động (corner), wire-load model.</li>
+      <li><b>Setting Clock Constraints:</b> chu kỳ, skew, latency, uncertainty.</li>
+      <li><b>Setting Design Rule Constraints:</b> max_transition, max_fanout, max_capacitance.</li>
+      <li><b>Compile:</b> dịch RTL thành logic chung, tối ưu ở mức logic rồi mức cổng, ánh xạ vào cell của thư viện.</li>
+      <li><b>Sửa vi phạm, đổi tên theo luật, lưu netlist</b> để giao back-end.</li>
+      <li><b>DFT Insertion</b> rồi <b>Compile After DFT</b>.</li>
+    </ol>
+    <p>Đầu ra: netlist mức cổng và báo cáo diện tích, timing, công suất. Đồ án, bản FPGA: <code>build.tcl</code> làm bước 1, 2, 3, 5 bằng <code>read_verilog</code>, <code>-part</code>, <code>create_clock</code>/<code>read_xdc</code>, <code>synth_design</code>; kết quả 89 LUT / 76 FF. Bản ASIC (<code>asic/synth_sky130.tcl</code>): bước 1 <code>read_verilog</code>/<code>hierarchy</code>/<code>proc</code>; bước 2 <code>read_liberty</code> và danh sách cell cấm dùng; bước 3 mục tiêu trễ <code>abc -D 10000</code>; bước 4 đặt trong SDC (<code>set_max_transition</code>, <code>set_max_fanout</code>) và kiểm bằng STA; bước 5 <code>synth</code> → <code>dfflibmap</code> → <code>abc</code>; bước 6 đổi hằng thành cell tie, không để <code>assign</code>, <code>write_verilog</code>; bước 7 <code>scan_insert.py</code>. Kết quả 401 cell, 3759,9 µm²; sau scan 4250,3 µm².</p>
+  </details>
+
+  <details>
+    <summary>[TH] slide 82, câu 2 — Ý nghĩa của ràng buộc trong quy trình tổng hợp mạch.</summary>
+    <p>Ràng buộc là mục tiêu và giới hạn mà công cụ phải đạt. Không có ràng buộc, công cụ không biết mạch phải nhanh bao nhiêu, nhỏ bao nhiêu, nên không tối ưu đúng hướng, và STA không có gì để so. Khi tối ưu, ràng buộc timing được ưu tiên hơn diện tích <span class="cite">[TH] slide 81</span>. Ràng buộc còn nói đường nào không cần kiểm (false path) hoặc được phép nhiều chu kỳ (multicycle). Đặt sai thì kết quả "đạt" cũng vô nghĩa.</p>
+    <p>Ví dụ đồ án: <code>create_clock -period 10</code> làm Vivado tối ưu và kiểm 201 endpoint ở 100 MHz. False path cho I/O có lý do (bộ đồng bộ 2 FF, tín hiệu chậm) nhưng kèm giả định "SW đứng yên khi chốt": nếu giả định sai, STA vẫn báo đạt mà mạch có thể chốt sai giá trị.</p>
+    <p>Ví dụ thứ hai, từ SDC Sky130: chỉ một con số uncertainty quyết định hold đạt hay không (0,25 ns cho −0,003 ns; 0,10 ns cho +0,147 ns). Ràng buộc vì vậy phải có lý do kỹ thuật cho từng giá trị, không được chỉnh để "cho đạt".</p>
+  </details>
+
+  <details>
+    <summary>[STA] slide 77, câu 1 — Trình bày ngắn gọn quy trình phân tích thời gian tĩnh, giải thích từng bước.</summary>
+    <ol>
+      <li><b>Chuẩn bị đầu vào</b> <span class="cite">[STA] slide 17–18</span>: netlist mức cổng, thư viện timing, ràng buộc SDC, thông tin trễ dây (wire-load trước layout; SPEF/SDF sau layout).</li>
+      <li><b>Đặt môi trường:</b> corner PVT, tải và lực lái ở cổng.</li>
+      <li><b>Chia thiết kế thành timing path:</b> đường dữ liệu, đường clock, đường bất đồng bộ, đường clock gating.</li>
+      <li><b>Tính trễ</b> mỗi path = Σ trễ cell (tra bảng trong thư viện) + Σ trễ dây.</li>
+      <li><b>So với ràng buộc:</b> setup trên đường dài nhất ở góc chậm, hold trên đường ngắn nhất ở góc nhanh, recovery/removal cho reset.</li>
+      <li><b>Báo cáo</b> slack, critical path, vi phạm luật thiết kế.</li>
+    </ol>
+    <p>Ví dụ đồ án: đường <code>state_reg[3]</code> → <code>wbuf_r_reg[0]</code> có arrival 9,600 ns, required 14,862 ns, slack +5,262 ns; hold xấu nhất +0,174 ns. Trên Sky130, OpenSTA làm đúng các bước trên: đọc netlist, 3 file <code>.lib</code>, SDC, wire load "Small"; xét setup ở ss (đường <code>state[3]</code> → <code>state[0]</code>, slack +2,678 ns), hold ở ff (+0,147 ns), recovery/removal của <code>rst_n</code>, và báo vi phạm design rule.</p>
+  </details>
+
+  <details>
+    <summary>[STA] slide 77, câu 2 — Phương pháp khắc phục vi phạm setup và hold.</summary>
+    <p><b>Setup</b> (dữ liệu đến muộn): bớt buffer thừa trên path, giảm tải và tụ, thay buffer bằng hai cổng đảo đặt xa nhau, giữ clock uncertainty hợp lý, tăng chu kỳ clock <span class="cite">[STA] slide 73</span>; chọn cell mạnh hơn, chèn buffer cho dây dài, đổi vị trí đặt, tổng hợp lại critical path <span class="cite">[GT] slide 54</span>; ở mức RTL thì giảm mức logic hoặc chèn tầng pipeline.</p>
+    <p><b>Hold</b> (dữ liệu đến quá sớm): thêm buffer hoặc cặp cổng đảo, chọn cell trễ hơn, giảm kích thước cell gần FF nhận <span class="cite">[STA] slide 74</span>. Tăng chu kỳ clock không sửa được hold.</p>
+    <p>Đồ án không có vi phạm (FPGA: WNS +5,262 ns, WHS +0,174 ns; Sky130: +2,678 / +0,147 ns). Nếu muốn chạy clock nhanh hơn nhiều, điểm cần sửa trước là logic giải mã trạng thái FSM trên đường găng; trên Sky130 còn có thể thay hai cổng chậm nhất (<code>nor3_1</code>, <code>nor4_1</code> kéo 8 tải) bằng cell cỡ lớn hơn hoặc chèn buffer chia tải.</p>
+  </details>
+
+  <details>
+    <summary>[BE] slide 66 — Trình bày ngắn gọn quy trình thiết kế layout; bước nào quan trọng nhất?</summary>
+    <ol>
+      <li><b>Chuẩn bị dữ liệu:</b> netlist, SDC, thư viện LEF (vật lý) và LIB (timing).</li>
+      <li><b>Đặt I/O và nguồn:</b> vị trí pad I/O, pad nguồn, pad góc.</li>
+      <li><b>Floorplan:</b> diện tích, hình dạng core, vị trí macro.</li>
+      <li><b>Power planning:</b> power ring, stripe; xét sụt áp IR-drop.</li>
+      <li><b>Đặt cell (placement)</b> sao cho đường găng ngắn và đi dây được.</li>
+      <li><b>Tổng hợp cây clock (CTS):</b> chèn buffer để skew nhỏ.</li>
+      <li><b>Đi dây (routing)</b>, ưu tiên đường găng.</li>
+      <li><b>Kiểm chứng sau layout:</b> trích RC, STA, DRC, ERC, LVS.</li>
+      <li><b>Tape-out:</b> GDSII gửi nhà máy.</li>
+    </ol>
+    <p>Gợi ý chọn <b>floorplan</b> là quan trọng nhất: nó quyết định diện tích, vị trí I/O và macro, mạng nguồn; floorplan kém thì đặt cell và đi dây sau đó khó đạt timing và phải lặp lại <span class="cite">[GT] slide 46</span>. Cũng có thể chọn kiểm chứng sau layout (DRC/LVS) vì đây là cổng cuối trước khi gửi nhà máy. Trên FPGA, các bước này thu gọn thành <code>place_design</code>, <code>route_design</code> và báo cáo sau route.</p>
+  </details>
+</section>
+
+<section id="tu-kiem-tra">
+  <h2>Tự kiểm tra: hiểu đồ án tới đâu</h2>
+  <p>Thử tự trả lời trước khi mở.</p>
+
+  <details><summary>1. Đồ án có "làm ASIC" không?</summary>
+    <p>Front-end thì có. Lúc nộp: đặc tả, kiến trúc, RTL, kiểm chứng làm đầy đủ; ràng buộc, tổng hợp, STA, place &amp; route, "tape-out" làm bản FPGA bằng Vivado. Từ 10/12/2026: có thêm netlist cell chuẩn Sky130 đã kiểm chứng (mô phỏng + LEC), có scan, có STA 3 corner, tức là đi gần hết front-end ASIC (thiếu ATPG). Chưa có layout và GDSII.</p></details>
+  <details><summary>2. QDIV = 250 từ đâu ra? Một quarter dài bao lâu?</summary>
+    <p>QDIV = 100 MHz / 100 kHz / 4 = 250 chu kỳ clock. Một quarter = 250 × 10 ns = 2,5 µs; 4 quarter = 10 µs = một chu kỳ SCL.</p></details>
+  <details><summary>3. Vì sao SCL/SDA phải qua 2 flip-flop?</summary>
+    <p>Hai tín hiệu này không đồng bộ với <code>clk</code>, có thể đổi đúng lúc FF lấy mẫu, làm FF đầu vi phạm setup/hold và rơi vào metastability. FF thứ hai cho thêm một chu kỳ để ổn định. Bộ đồng bộ này cũng là lý do đặt false path cho đường từ chân vào là hợp lệ.</p></details>
+  <details><summary>4. SCL 100 kHz có phải là một clock trong STA không?</summary>
+    <p>Không. SCL là ngõ ra của thanh ghi <code>scl_oe_r</code>, do FSM bật tắt. Toàn thiết kế chỉ có một miền clock <code>sys_clk_pin</code> 100 MHz. Timing của SCL được kiểm bằng monitor trong mô phỏng, không phải bằng STA.</p></details>
+  <details><summary>5. WNS = +5,262 ns nghĩa là gì? Nếu âm thì sao?</summary>
+    <p>Đường chậm nhất vẫn còn dư 5,262 ns trong chu kỳ 10 ns, nên mạch đạt 100 MHz. Nếu âm, dữ liệu đến FF nhận sau hạn chót, FF có thể chốt sai: phải sửa (giảm logic, giảm tần số…) trước khi tin vào mạch.</p></details>
+  <details><summary>6. Vì sao lõi trong top chỉ còn 73 LUT / 58 FF mà đứng riêng là 89 / 76?</summary>
+    <p>Top gắn cố định <code>nbytes = 1</code>, <code>use_reg = 0</code>, <code>reg_addr = 0</code>. Công cụ lan truyền hằng số và xoá phần đếm nhiều byte, byte thanh ghi, repeated START vì không bao giờ dùng.</p></details>
+  <details><summary>7. Chứng minh hình thức chứng minh được gì, không chứng minh được gì?</summary>
+    <p>Được: 15 assertion an toàn đúng với mọi chuỗi đầu vào ở QDIV = 1 và 2. Không được: nội dung dữ liệu, tính "cuối cùng sẽ xong", và cấu hình QDIV = 250. Phần đó do mô phỏng lo.</p></details>
+  <details><summary>8. Vì sao 2054 phép kiểm PASS mà vẫn phải cài lỗi?</summary>
+    <p>Vì số PASS chỉ nói các phép kiểm hiện có đều đạt, không nói chúng đủ. Bản RTL bỏ NACK byte ghi cuối vẫn PASS 2054 phép kiểm; cài lỗi làm lộ lỗ hổng này và dẫn tới việc thêm T21.</p></details>
+  <details><summary>9. 8 flip-flop FDPE trong netlist ở đâu ra?</summary>
+    <p>Là các bit thanh ghi có giá trị reset bằng 1: <code>scl_sync</code> và <code>sda_sync</code> (4 bit, reset 2'b11), <code>bit_cnt</code> (3 bit, reset 7), bit thấp của <code>byte_cnt</code> (reset 1). 68 FF còn lại reset về 0 nên là FDCE.</p></details>
+  <details><summary>10. Muốn chạy lõi ở clock hệ thống 50 MHz thì phải sửa gì?</summary>
+    <p>Đặt <code>SYS_CLK_HZ = 50_000_000</code>: QDIV tự thành 125, bộ đếm tự co còn 7 bit nhờ <code>$clog2</code>; trong XDC đổi <code>create_clock</code> thành chu kỳ 20 ns. Sau đó phải chạy lại kiểm chứng, vì hiện mới kiểm QDIV 1 / 2 / 250.</p></details>
+  <details><summary>11. Coverage 99,6 %: điểm nào chưa phủ, vì sao chấp nhận được?</summary>
+    <p>Chỉ nhánh <code>default: state &lt;= S_IDLE;</code> (dòng 368, tính 1 dòng + 1 nhánh). Mã trạng thái 10–15 không bao giờ xuất hiện, và assertion A1 (<code>state &lt;= S_RESTART</code>) đã được chứng minh hình thức. Điểm chưa phủ có giải thích bằng chứng minh, không phải do thiếu test.</p></details>
+  <details><summary>12. Netlist Sky130 có 68 <code>dfrtp</code> và 8 <code>dfstp</code>. Đoán được từ RTL không?</summary>
+    <p>Được, giống câu 9: 8 bit có giá trị reset bằng 1 thành FF "set" (<code>dfstp</code>), 68 bit còn lại thành FF "reset" (<code>dfrtp</code>). Số FF 76 không đổi qua mọi công nghệ, vì thanh ghi do RTL quyết định.</p></details>
+  <details><summary>13. Mô phỏng netlist đã PASS 2067 phép kiểm, sao còn cần LEC?</summary>
+    <p>Mô phỏng chỉ đúng với các vector đã chạy. LEC chứng minh netlist giống RTL với mọi đầu vào, trong 14 giây, không cần test. Ngược lại LEC không phát hiện lỗi có sẵn trong RTL, nên vẫn cần mô phỏng (và cả bước 4). Control âm đổi 1 cổng NAND2 thành NOR2 cho thấy LEC bắt được sai khác dù nhỏ.</p></details>
+  <details><summary>14. Vì sao setup xét ở corner ss còn hold xét ở corner ff? Số liệu có khớp không?</summary>
+    <p>Setup lo dữ liệu đến muộn, xấu nhất khi transistor chậm, nóng, áp thấp (ss). Hold lo dữ liệu đến sớm, xấu nhất khi transistor nhanh, lạnh, áp cao (ff). Số liệu khớp: setup slack +2,678 (ss) &lt; +4,858 (tt) &lt; +5,568 (ff); hold slack +0,624 (ss) &gt; +0,272 (tt) &gt; +0,147 (ff).</p></details>
+  <details><summary>15. Hold −0,003 ns lúc đầu, sau thành +0,147 ns mà không sửa mạch. Có phải "ăn gian" không?</summary>
+    <p>Không, nếu có lý do và ghi lại. Nhóm tách hold uncertainty (0,10 ns, chỉ skew) khỏi setup uncertainty (0,25 ns, skew + jitter), vì hold so trên cùng một cạnh clock nên jitter chu kỳ không ảnh hưởng. Trên chip thật, hold được kiểm lại với skew thật sau CTS; back-end chèn buffer nếu thiếu. Nếu chỉnh con số chỉ để đạt thì mới là che lỗi.</p></details>
+  <details><summary>16. Chèn scan làm thay đổi gì?</summary>
+    <p>Diện tích tăng 13,0 % (3759,9 → 4250,3 µm²) vì mỗi FF thành scan-FF có mux; setup chức năng ở ss giảm 0,33 ns vì scan-FF có setup lớn hơn; thêm 3 cổng và một net <code>scan_en</code> kéo 76 chân. Chức năng với <code>scan_en = 0</code> không đổi: LEC 77/77 và T1–T21 PASS.</p></details>
+  <details><summary>17. 323 µW công suất đi đâu? Giảm bằng cách nào?</summary>
+    <p>97,3 % ở phần tuần tự: clock 100 MHz đảo ở chân clock của 76 FF mỗi chu kỳ, còn logic tổ hợp gần như đứng yên vì bus I2C chỉ 100 kHz. Giảm hiệu quả nhất bằng clock gating (tắt clock cho thanh ghi không đổi), hoặc chạy clock hệ thống thấp hơn nhờ tham số <code>SYS_CLK_HZ</code>.</p></details>
+</section>
+
+<section id="thuat-ngu">
+  <h2>Thuật ngữ</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Thuật ngữ</th><th>Nghĩa ngắn</th></tr></thead>
+    <tbody>
+      <tr><td>ASIC</td><td>Mạch tích hợp cho một ứng dụng cụ thể; sau khi sản xuất không đổi chức năng được.</td></tr>
+      <tr><td>FPGA</td><td>Chip lập trình được: logic tạo bằng LUT và flip-flop có sẵn, nạp cấu hình bằng bitstream.</td></tr>
+      <tr><td>Lõi IP</td><td>Khối thiết kế dùng lại được, gắn vào hệ thống lớn hơn (SoC, FPGA).</td></tr>
+      <tr><td>RTL</td><td>Mô tả mạch bằng các thanh ghi và phép biến đổi dữ liệu giữa chúng ở mỗi chu kỳ clock.</td></tr>
+      <tr><td>DUT / UUT</td><td>Thiết kế đang được kiểm (Design / Unit Under Test).</td></tr>
+      <tr><td>Testbench tự kiểm tra</td><td>Môi trường mô phỏng tự tạo kích thích, tự so kết quả và in PASS/FAIL.</td></tr>
+      <tr><td>Seed</td><td>Hạt giống sinh số ngẫu nhiên; cùng seed thì chạy lại ra đúng kịch bản cũ.</td></tr>
+      <tr><td>Assertion (SVA)</td><td>Câu lệnh kiểm một quy tắc ở mọi chu kỳ; sai thì báo ngay.</td></tr>
+      <tr><td>Formal, k-induction</td><td>Chứng minh bằng toán rằng assertion đúng với mọi chuỗi đầu vào.</td></tr>
+      <tr><td>Negative control, mutation</td><td>Cố tình cài lỗi để xem testbench có bắt được không.</td></tr>
+      <tr><td>Coverage</td><td>Đo phần thiết kế (dòng code, nhánh, bit) hoặc chức năng đã được test chạy qua.</td></tr>
+      <tr><td>Lint</td><td>Kiểm tra tĩnh mã nguồn để tìm lỗi kiểu viết.</td></tr>
+      <tr><td>Tổng hợp (synthesis)</td><td>Biến RTL thành netlist các cell của một thư viện công nghệ.</td></tr>
+      <tr><td>Netlist</td><td>Danh sách các cell và dây nối giữa chúng, không còn mô tả hành vi.</td></tr>
+      <tr><td>Standard cell, <code>.lib</code></td><td>Cell logic dựng sẵn của một công nghệ ASIC; file <code>.lib</code> mô tả chức năng, timing, công suất của chúng.</td></tr>
+      <tr><td>LUT</td><td>Bảng tra trong FPGA, tạo được hàm logic bất kỳ của tối đa 6 biến (LUT6).</td></tr>
+      <tr><td>FDCE / FDPE</td><td>Flip-flop của Xilinx có clock enable, reset bất đồng bộ về 0 (FDCE) hoặc về 1 (FDPE).</td></tr>
+      <tr><td>OOC (out-of-context)</td><td>Tổng hợp riêng một khối, chưa gắn chân, để đánh giá chính khối đó.</td></tr>
+      <tr><td>SDC / XDC</td><td>File ràng buộc timing; XDC là bản của Xilinx, cùng cú pháp SDC và thêm lệnh gán chân.</td></tr>
+      <tr><td>False path</td><td>Đường có thật nhưng không cần kiểm timing.</td></tr>
+      <tr><td>Setup / hold</td><td>Dữ liệu phải ổn định trước cạnh clock một khoảng (setup) và giữ sau cạnh một khoảng (hold).</td></tr>
+      <tr><td>Recovery / removal</td><td>Setup và hold của tín hiệu reset bất đồng bộ lúc được nhả.</td></tr>
+      <tr><td>Skew, latency, jitter, uncertainty</td><td>Skew: chênh lệch thời điểm cạnh clock tới hai FF. Latency: trễ từ nguồn clock tới FF. Jitter: dao động của chu kỳ quanh giá trị lý tưởng. Uncertainty: phần dự phòng gồm skew, jitter và margin.</td></tr>
+      <tr><td>Slack, WNS, WHS, TNS</td><td>Slack: phần dư của một path, dương là đạt. WNS/WHS: slack setup/hold xấu nhất. TNS: tổng các slack âm.</td></tr>
+      <tr><td>Corner, PVT</td><td>Tổ hợp quy trình sản xuất, điện áp, nhiệt độ; setup xét góc chậm, hold xét góc nhanh.</td></tr>
+      <tr><td>STA / DTA</td><td>Phân tích timing tĩnh (mọi path, không cần vector) / động (cần vector mô phỏng).</td></tr>
+      <tr><td>Metastability</td><td>FF lấy mẫu tín hiệu đổi đúng lúc có thể lơ lửng giữa 0 và 1 một thời gian.</td></tr>
+      <tr><td>SDF / SPEF</td><td>File trễ (SDF) và file RC ký sinh (SPEF), dùng cho mô phỏng có trễ và STA sau layout.</td></tr>
+      <tr><td>CTS</td><td>Tổng hợp cây clock: chèn buffer để clock tới mọi FF gần như cùng lúc.</td></tr>
+      <tr><td>DRC / LVS</td><td>Kiểm luật chế tạo / kiểm layout khớp netlist.</td></tr>
+      <tr><td>DFT, scan chain</td><td>Thiết kế để test lỗi sản xuất; scan chain nối mọi FF thành một thanh ghi dịch.</td></tr>
+      <tr><td>LEC</td><td>Kiểm tra tương đương logic giữa hai bản thiết kế (ví dụ RTL và netlist), chứng minh bằng toán, không cần vector.</td></tr>
+      <tr><td>Sky130, PDK</td><td>SkyWater 130 nm: công nghệ ASIC có bộ thiết kế (PDK) mã nguồn mở. <code>sky130_fd_sc_hd</code> là thư viện standard cell mật độ cao của nó.</td></tr>
+      <tr><td>ss / tt / ff</td><td>Ba corner của thư viện: transistor chậm–chậm, điển hình, nhanh–nhanh; đi kèm nhiệt độ và điện áp (ví dụ <code>ss_100C_1v60</code>).</td></tr>
+      <tr><td>Wire load model</td><td>Bảng ước lượng điện dung, điện trở dây theo fanout, dùng khi chưa có layout.</td></tr>
+      <tr><td>Mô phỏng mức cổng</td><td>Chạy testbench trên netlist (các cell của thư viện) thay cho RTL.</td></tr>
+      <tr><td>Scan-FF, SCE / SCD</td><td>Flip-flop có mux đầu vào: <code>SCE</code> chọn chế độ scan, <code>SCD</code> là đầu vào dữ liệu scan.</td></tr>
+      <tr><td>ATPG, stuck-at</td><td>Sinh tự động vector test sản xuất; lỗi stuck-at là một nút bị kẹt cố định ở 0 hoặc 1.</td></tr>
+      <tr><td>Waiver (miễn trừ)</td><td>Ghi nhận một cảnh báo đã được xét là vô hại, kèm lý do, để công cụ không báo lại.</td></tr>
+      <tr><td>Design rule (max slew, fanout, capacitance)</td><td>Giới hạn điện cho mỗi net; vượt thì cell chạy chậm, không tin cậy. Sửa bằng buffer, cell lớn hơn.</td></tr>
+      <tr><td>VCD</td><td>File ghi giá trị mọi tín hiệu theo thời gian khi mô phỏng; dùng để xem sóng và tính công suất.</td></tr>
+      <tr><td>Internal / switching / leakage power</td><td>Công suất tiêu trong cell khi đảo / nạp xả tải bên ngoài / rò khi đứng yên.</td></tr>
+      <tr><td>Clock gating</td><td>Tắt clock của nhóm thanh ghi không cần đổi để giảm công suất động.</td></tr>
+      <tr><td>GDSII, tape-out</td><td>File layout gửi nhà máy; tape-out là lúc gửi đi.</td></tr>
+      <tr><td>Bitstream</td><td>File cấu hình nạp vào FPGA.</td></tr>
+      <tr><td>Open-drain</td><td>Kiểu chân chỉ kéo xuống 0 hoặc thả; mức 1 do điện trở pull-up tạo ra.</td></tr>
+      <tr><td>Clock stretching</td><td>Slave giữ SCL ở mức thấp để làm chậm master.</td></tr>
+      <tr><td>QDIV, qtick</td><td>Số chu kỳ clk của một quarter (250); xung báo hết một quarter.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p><b>Nguồn đã đọc để viết tài liệu này</b></p>
+  <ul>
+    <li>Bài giảng trong <code>D:\Giới thiệu qui trình thiết kế Asic</code>: Giới thiệu qui trình thiết kế Asic.pdf, Testbench.pdf, TESTBENCH_2014.pdf, Tổng hợp mạch.pdf, Phân tích thời gian tĩnh.pdf, Qui trình thiết kế Back-End.pdf.</li>
+    <li>Đồ án: <code>doc/bao_cao_do_an.md</code>, <code>doc/spec.md</code>, <code>doc/sva.md</code>, <code>doc/ra_soat_timing_xdc.md</code>, <code>doc/resource_estimate.md</code>, <code>doc/ke_hoach_bo_sung_front_end.md</code>, <code>rtl/i2c_master.v</code>, <code>tb/tb_i2c_master.sv</code>, <code>fpga/basys3.xdc</code>, <code>fpga/basys3_top.v</code>, <code>fpga/build.tcl</code>, <code>fpga/yosys_ip_stat.rpt</code>, <code>formal/i2c_formal.ys</code>, <code>evidence/X009-summary.json</code>, <code>evidence/X009-post_route_timing.rpt</code>, <code>loi_B/README.md</code>, <code>loi_B/doc/05_results.md</code>.</li>
+    <li>Luồng ASIC front-end (cập nhật 10/12/2026): <code>asic/out/summary.json</code>, <code>asic/out/4_synth/area.rpt</code>, <code>asic/out/5_scan/area.rpt</code>, <code>scan_chain.txt</code>, <code>tb_scan_good.log</code>, <code>asic/out/2_coverage/coverage_summary.txt</code>, <code>asic/out/6_gatesim/*.log</code>, <code>asic/out/7_lec/*.log</code>, <code>asic/out/8_sta/sta_func.rpt</code>, <code>sta_scan.rpt</code>, <code>asic/i2c_master.sdc</code>, <code>asic/synth_sky130.tcl</code>, <code>asic/lint_waiver.vlt</code>, <code>asic/gate_shim.sv</code>, <code>asic/sta.tcl</code>, <code>doc/spec.md</code> mục 8.</li>
+    <li>Ảnh trong tài liệu lấy từ <code>doc/fig/</code> và <code>doc/hinh/</code> (hình của báo cáo), nên file HTML này cần nằm trong thư mục <code>doc/</code> để hiện ảnh. Hình 1, Hình 11 và Hình 15 vẽ riêng cho tài liệu này từ số liệu trong report.</li>
+  </ul>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('details'), function (d) { d.open = true; });
+  });
+  if (!('IntersectionObserver' in window)) return;
+  var current = null;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var a = byId[e.target.id];
+      if (!a) return;
+      if (current) current.classList.remove('active');
+      a.classList.add('active');
+      current = a;
+    });
+  }, { rootMargin: '0px 0px -70% 0px', threshold: 0 });
+  Object.keys(byId).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) obs.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

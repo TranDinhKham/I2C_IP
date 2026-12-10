@@ -3,14 +3,14 @@
 **Môn:** Thiết kế vi mạch số và lõi IP  
 **Nhóm 11:** Ngô Việt Hoàng – 23200086; Trần Đình Khâm – 23200044  
 **Trường:** Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
-**Ngày cập nhật:** 05/12/2026  
-**Trạng thái:** bản nộp.
+**Ngày cập nhật:** 10/12/2026  
+**Trạng thái:** bản nộp, bổ sung chương 6 (luồng ASIC front-end) ngày 10/12/2026.
 
 ## Tóm tắt
 
-Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place & route với WNS +5,262 ns và tạo được bitstream. Nhóm không có board nên chưa đo trên phần cứng thật. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
+Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master viết bằng Verilog cho FPGA Artix-7 (board Basys 3). Lõi hỗ trợ START, STOP, repeated START, địa chỉ 7 bit, ghi và đọc 1–255 byte, xử lý ACK/NACK và clock stretching; mỗi bit SCL được chia thành bốn pha bằng một bộ chia tần duy nhất. Lõi được kiểm chứng bằng testbench SystemVerilog gồm 21 nhóm test chạy với 3 seed ngẫu nhiên, monitor đo thời gian trên dây, 15 assertion, chứng minh hình thức và mô phỏng mức board. Trên Vivado, lõi dùng 89 LUT và 76 FF; top demo cho Basys 3 (93 LUT, 85 FF) đạt timing 100 MHz sau place & route với WNS +5,262 ns và tạo được bitstream. Một top demo thứ hai dùng chế độ thanh ghi để ghi và đọc 8 byte, đã đạt mô phỏng mức board. Nhóm không có board nên chưa đo trên phần cứng thật. Sau khi nộp, nhóm bổ sung luồng ASIC front-end trên thư viện cell chuẩn Sky130: lõi tổng hợp ra 401 cell (3759,9 µm²), được chèn scan, chứng minh tương đương với RTL, chạy lại toàn bộ test trên netlist và đạt STA ở ba corner. Báo cáo cũng tóm tắt một lõi mở rộng có giao diện APB3 do thành viên thứ hai thực hiện.
 
-**Từ khóa:** I2C, FPGA, Verilog, SystemVerilog, kiểm chứng, Basys 3
+**Từ khóa:** I2C, FPGA, Verilog, SystemVerilog, kiểm chứng, Basys 3, ASIC, Sky130
 
 ## 1. Giới thiệu
 
@@ -18,7 +18,7 @@ Báo cáo trình bày thiết kế và kiểm chứng một lõi IP I2C Master v
 
 I2C là chuẩn giao tiếp nối tiếp hai dây rất phổ biến: cảm biến, EEPROM, RTC, màn hình nhỏ đều dùng nó. Trong một hệ thống trên FPGA, logic điều khiển thường cần "nói chuyện" với các chip này. Vì vậy một lõi IP I2C Master gọn, dễ gắn vào thiết kế khác và đã được kiểm chứng kỹ là một khối dùng lại được nhiều lần.
 
-Đề tài của nhóm là thiết kế lõi IP I2C Master ở mức RTL, kiểm chứng bằng mô phỏng và tổng hợp lên FPGA Artix-7 (board Basys 3). Lõi chính (gọi là **lõi A**) do Ngô Việt Hoàng thực hiện. Trần Đình Khâm làm thêm một **lõi mở rộng** có giao tiếp APB3 (gọi là **lõi B**), trình bày ngắn ở chương 6.
+Đề tài của nhóm là thiết kế lõi IP I2C Master ở mức RTL, kiểm chứng bằng mô phỏng và tổng hợp lên FPGA Artix-7 (board Basys 3). Lõi chính (gọi là **lõi A**) do Ngô Việt Hoàng thực hiện. Trần Đình Khâm làm thêm một **lõi mở rộng** có giao tiếp APB3 (gọi là **lõi B**), trình bày ngắn ở chương 7. Chương 6 là phần bổ sung sau khi nộp: đưa lõi A qua các bước front-end của quy trình ASIC trên thư viện Sky130.
 
 ### 1.2 Đối chiếu với đề tài đã đăng ký
 
@@ -35,7 +35,7 @@ I2C là chuẩn giao tiếp nối tiếp hai dây rất phổ biến: cảm bi�
 | Tổng hợp, đánh giá tài nguyên | Vivado: 89 LUT / 76 FF cho lõi; 93 LUT / 85 FF cho cả top demo | Chương 5 |
 | Khả năng triển khai trên FPGA | Place & route đạt timing 100 MHz, tạo được bitstream cho Basys 3, mô phỏng mức chân bằng Vivado XSim | Chương 5, mục 4.7 |
 
-Như vậy lõi A tự nó đã phủ đủ phạm vi đề tài. Lõi B là phần làm thêm, không thay thế lõi A.
+Như vậy lõi A tự nó đã phủ đủ phạm vi đề tài. Lõi B và luồng ASIC ở chương 6 là phần làm thêm, không thay thế lõi A.
 
 ### 1.3 Điều kiện thực hiện
 
@@ -43,10 +43,11 @@ Nhóm **không có board Basys 3** để đo thực tế. Vì vậy mọi kết 
 
 | Công cụ | Dùng để |
 |---|---|
-| Icarus Verilog 12 | Chạy testbench lõi, testbench board và các probe |
+| Icarus Verilog 12 và 14 | Chạy testbench lõi, testbench board và các probe (lượt chạy lại cuối dùng bản 14.0) |
 | Yosys (YoWASP) | Ước lượng tổng hợp; chứng minh hình thức (k-induction) |
 | Vivado 2023.2 | Tổng hợp, place & route, timing, bitstream; mô phỏng mức board bằng XSim |
 | GTKWave, Python | Xem dạng sóng; vẽ hình và giải mã byte từ file VCD |
+| Verilator 5.055, Yosys 0.71, OpenSTA 3.2.0, thư viện Sky130 HD | Luồng ASIC front-end ở chương 6: lint, coverage, tổng hợp, kiểm tra tương đương, STA, công suất |
 
 ## 2. Cơ sở về giao thức I2C
 
@@ -177,7 +178,7 @@ Tức là lõi đã thả SCL (`scl_oe_r = 0`) nhưng SCL đọc lại vẫn b�
 
 Bản RTL đầu tiên chỉ dừng bộ đếm chứ không chặn `qtick`. Khi `QDIV = 1`, bộ đếm luôn bằng 0 nên `qtick` vẫn bật mỗi chu kỳ và FSM chạy tiếp dù SCL đang bị giữ. Lỗi này lộ ra khi rà soát lại RTL và được tái hiện bằng một probe chạy ở QDIV = 1; cách sửa là đưa `!stretch` vào chính điều kiện `qtick`. Đây là ví dụ cho thấy việc chạy test ở nhiều giá trị tham số giúp lộ lỗi mà cấu hình mặc định (QDIV = 250) không bao giờ gặp.
 
-Lõi chưa có timeout: nếu một slave giữ SCL mãi mãi thì lõi chờ mãi (xem mục 7.2).
+Lõi chưa có timeout: nếu một slave giữ SCL mãi mãi thì lõi chờ mãi (xem mục 8.2).
 
 Hình 3.3 là một phần sơ đồ RTL do Vivado elaborate từ mã nguồn (chưa tổng hợp). Có thể nhìn thấy đúng các khối vừa mô tả: thanh ghi đồng bộ `scl_sync_reg`, hai cổng đảo và cổng AND tạo `stretch`, bộ đếm `div_cnt_reg` với bộ cộng và mux, phép so sánh tạo `qtick`, và thanh ghi trạng thái `state_reg`.
 
@@ -242,7 +243,21 @@ Quyết định ACK/NACK khi đọc nằm ở một dòng: `sda_oe_r <= ~last_by
 | LED13 / LED14 / LED15 | Busy / đã xong / lỗi NACK |
 | Pmod JA1 (chân J1) / JA2 (chân L2) | SCL / SDA, open-drain, bật pull-up nội của FPGA |
 
-Đọc nhiều byte và repeated START không có trong top demo; các chức năng đó được kiểm ở mức lõi (chương 4).
+Đọc nhiều byte và repeated START không có trong top này; các chức năng đó được kiểm ở mức lõi (chương 4) và được đưa lên board bằng top thứ hai ở mục 3.9.
+
+### 3.9 Top demo chế độ thanh ghi
+
+Với EEPROM thật, lệnh "ghi một byte" ở chế độ trực tiếp chỉ đặt con trỏ địa chỉ chứ không lưu dữ liệu, nên top một byte không demo được cảnh ghi rồi đọc lại. Top thứ hai `basys3_top_reg` luôn bật `use_reg` và dùng thêm hai nút. Top một byte giữ nguyên để làm mốc hồi quy và là top của bitstream ở chương 5.
+
+| Tín hiệu board | Vai trò |
+|---|---|
+| BTNL | Chốt địa chỉ thanh ghi = SW[7:0] |
+| BTNC | SW15 = 0: ghi 1 byte SW[7:0]. SW15 = 1: đọc 8 byte liên tiếp, có repeated START |
+| BTNR | Ghi 8 byte mẫu SW[7:0], SW[7:0]+1, …, +7 |
+| SW[2:0] | Chọn byte hiện trên LED[7:0] trong bộ đệm 8 byte đọc về |
+| LED12 | Bộ đệm hợp lệ (lần đọc gần nhất nhận đủ 8 byte, không NACK) |
+
+Khi ghi nhiều byte, top tạo byte thứ k bằng SW[7:0] + k và tăng k sau mỗi xung `wdata_taken` của lõi. Đây là cách dùng cơ chế bắt tay ở mục 3.1. Khi đọc, mỗi xung `rdata_valid` cất một byte vào bộ đệm.
 
 ## 4. Kiểm chứng
 
@@ -299,6 +314,7 @@ Bảng đầy đủ T1–T21 ở Phụ lục C. Bảng dưới gom theo chức n
 | Lõi, seed 1 / 42 / 2026 | **ALL TESTS PASSED**: 2067 / 2060 / 2054 phép kiểm | Mỗi seed: 21 nhóm test, 148 giao dịch |
 | Board, Icarus | BOARD TEST PASSED, 10 phép kiểm | Kịch bản B1–B4 |
 | Board, Vivado XSim | BOARD_XSIM_PASSED, 17 phép kiểm | 3 giao dịch, chống dội đúng 10 ms như bitstream |
+| Board chế độ thanh ghi, Icarus | BOARD REG TEST PASSED, 36 phép kiểm | Kịch bản R1–R6 |
 | Probe tham số | Đạt, 45 phép kiểm ở mỗi QDIV 250 / 2 / 1 | 9 giao dịch mỗi QDIV |
 | Probe clock stretching | Đạt, 240 phép kiểm | 24 ca: 8 vị trí giữ SCL × 3 QDIV |
 | Probe reset | Đạt, 10 phép kiểm | Reset ở các thời điểm chọn trước |
@@ -377,6 +393,19 @@ Bản Icarus rút ngắn bộ chống dội để chạy nhanh (10 phép kiểm)
 
 Hình 4.2 là sóng XSim mở lại từ kết quả mô phỏng đã lưu, không chạy lại. Mỗi lần nhấn btnC (có rung phím, chống dội 10 ms) tạo đúng một giao dịch, thấy được ở cụm xung SCL/SDA ngay sau đó. Giá trị `led` đọc như sau: bit 14 là cờ đã xong (0x4000); sau B2, LED[7:0] = 0x5A là byte đọc lại; sau B3, bit 15 bật (0xC05A) vì địa chỉ 0x51 bị NACK. Lần nhấn btnU (B4) nằm sát cuối thời gian mô phỏng nên không đọc rõ trong ảnh toàn cảnh này.
 
+Top chế độ thanh ghi (mục 3.9) có testbench Icarus riêng, nối EEPROM giả lập 0x54 và đếm START/STOP trên dây:
+
+| Ca | Thao tác | Kết quả quan sát |
+|---|---|---|
+| R1 | BTNL chốt thanh ghi 0x10, BTNR ghi 8 byte A0..A7 | EEPROM 0x10..0x17 = A0..A7, ô lân cận không đổi, 1 START / 1 STOP |
+| R2 | SW15 = 1, BTNC đọc 8 byte, gạt SW[2:0] từ 0 tới 7 | Đúng 1 repeated START (2 START / 1 STOP), master NACK byte cuối, LED hiện lần lượt A0..A7 |
+| R3 | SW15 = 0, BTNC ghi 1 byte 3C | Chỉ ô 0x10 đổi thành 3C |
+| R4 | Đọc từ địa chỉ 0x51 (không có slave) | LED15 sáng, bộ đệm bị đánh dấu không hợp lệ, bus về rảnh |
+| R5 | Đọc lại sau lỗi | Đọc đúng, byte 0 = 3C, byte 7 = A7 |
+| R6 | Nhấn BTNU | Mọi LED về 0 |
+
+Kết quả 36/36 phép kiểm đạt, SVA 0 vi phạm. Để chắc testbench này không đạt giả, nhóm thử cài hai lỗi vào top: bỏ phần tăng byte khi ghi nhiều byte, và cất mọi byte đọc vào cùng một ô. Testbench báo lỗi ở cả hai trường hợp (16 và 10 phép kiểm sai).
+
 ### 4.8 Dạng sóng tiêu biểu
 
 Các hình 4.3 đến 4.7 đều là ảnh chụp GTKWave mở trực tiếp file VCD của lượt hồi quy cuối (`evidence/X016-final-20261205-150222-ip-seed-1.vcd`), không vẽ lại. Mã trạng thái FSM: 0 IDLE, 1 START, 2 ADDR, 3 ADDR_ACK, 4 WRITE, 5 WRITE_ACK, 6 READ, 7 READ_ACK, 8 STOP, 9 RESTART.
@@ -414,6 +443,8 @@ Vivado 2023.2, chip xc7a35tcpg236-1 (Basys 3), clock 100 MHz:
 
 Lõi rất nhỏ: dưới 0,5 % tài nguyên XC7A35T. Bảng hierarchy trong Vivado (hình 5.1) cho thấy bên trong top, lõi `u_i2c` chỉ còn 73 LUT / 58 FF và bộ chống dội `u_db_start` chiếm 20 LUT / 24 FF. Lõi trong top nhỏ hơn lõi đứng riêng (89 / 76) vì top cố định `nbytes = 1`, `use_reg = 0`, nên công cụ lược bỏ phần đếm nhiều byte, byte thanh ghi và repeated START. Yosys (công cụ mã nguồn mở) cho 131 LUT / 76 FF với lõi, khác Vivado do thuật toán ánh xạ khác nhau; báo cáo lấy số Vivado làm chính.
 
+Top chế độ thanh ghi (mục 3.9) mới được ước lượng bằng Yosys: **269 LUT / 231 FF**, so với 118 LUT / 85 FF của top một byte cũng theo Yosys. Phần tăng chủ yếu do hai bộ chống dội mới (mỗi bộ có bộ đếm 20 bit) và bộ đệm 8 byte; ngoài ra lõi trong top này giữ lại phần đếm nhiều byte, byte thanh ghi và repeated START, là những phần công cụ lược bỏ ở top một byte. Top này chưa được build bằng Vivado.
+
 ![Hình 5.1. Utilization của top sau place & route (Vivado, theo hierarchy): 93 LUT, 85 FF, 37 IOB, 1 BUFGCTRL](hinh/vivado_util.png)
 
 ### 5.2 Timing
@@ -433,13 +464,152 @@ WNS dương nghĩa là đường chậm nhất vẫn còn dư 5,262 ns trong chu
 
 ### 5.3 Bitstream
 
-Vivado hoàn tất place & route và tạo được bitstream `basys3_top.bit` cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7.
+Vivado hoàn tất place & route và tạo được bitstream `basys3_top.bit` cho Basys 3, log không có ERROR hay CRITICAL WARNING. Do không có board, bitstream chưa được nạp. Hành vi của top được kiểm bằng mô phỏng XSim ở mục 4.7. Top chế độ thanh ghi chưa có bitstream; lệnh build là `vivado -mode batch -source fpga/build.tcl -tclargs reg`.
 
 ![Hình 5.3. Checkpoint đã route mở trong Vivado: cây netlist (basys3_top gồm u_db_start và u_i2c) và Device view của XC7A35T; phần logic dùng chỉ chiếm vài ô nhỏ](hinh/vivado_device.png)
 
-## 6. Lõi mở rộng APB3
+## 6. Luồng ASIC front-end trên thư viện Sky130
 
-### 6.1 Mục tiêu và kiến trúc
+Chương 5 triển khai lõi lên FPGA: Vivado ánh xạ RTL vào LUT và flip-flop có sẵn của Artix-7. Quy trình thiết kế ASIC của môn học còn những bước front-end mà FPGA không cần hoặc làm thay: tổng hợp lên thư viện cell chuẩn, chèn scan (DFT), kiểm chứng netlist và phân tích timing ở nhiều corner. Chương này bổ sung các bước đó cho lõi A. Phần này làm sau khi nộp đồ án (10/12/2026); mục tiêu đo được của từng bước ghi ở `doc/spec.md` mục 8 (ASIC-01 đến ASIC-08).
+
+Phạm vi chỉ là front-end: đích cuối là một netlist mức cổng đã kiểm chứng kèm file ràng buộc, đủ để giao cho back-end. RTL dùng cho mọi bước là `rtl/i2c_master.v` đã nộp, không sửa dòng nào. Thư viện là SkyWater Sky130 HD (`sky130_fd_sc_hd`, công nghệ 130 nm mã nguồn mở [7]) với ba corner ss, tt, ff. Toàn bộ luồng chạy bằng một lệnh, `py -I asic/run_frontend.py` (7–9 phút), và ghi kết quả vào `asic/out/summary.json`. Lượt chạy ngày 10/12/2026 cho kết luận `ASIC_FRONTEND_PASSED`, không bước nào lỗi.
+
+| Bước | Công cụ | Kết quả |
+|---|---|---|
+| Lint | Verilator 5.055 [9] | 0 cảnh báo ở QDIV 250 / 2 / 1 (1 cảnh báo đã xét và miễn trừ) |
+| Code coverage | Verilator, 3 seed | 99,6 % (446/448) |
+| Ràng buộc | SDC | Clock, uncertainty, input/output delay, môi trường điện, luật thiết kế |
+| Tổng hợp | Yosys 0.71 + ABC | 401 cell, 76 FF, 3759,9 µm², không latch |
+| Chèn scan | Script của nhóm | 1 chuỗi 76 FF, 4250,3 µm² (+13,0 %), test chuỗi 336/336 đạt |
+| Mô phỏng netlist | Icarus 14 + mô hình cell Sky130 | T1–T21: 2067 / 2060 / 2054 phép kiểm đạt, SVA 0 vi phạm |
+| Kiểm tra tương đương | Yosys | 77/77 điểm được chứng minh, cả với netlist có scan |
+| STA trước layout | OpenSTA 3.2.0 [8] | Setup +2,678 ns (ss), hold +0,147 ns (ff), Fmax khoảng 137 MHz |
+| Công suất | OpenSTA + VCD | Khoảng 323 µW ở corner tt |
+
+### 6.1 Lint và code coverage
+
+**Lint.** Verilator chạy `--lint-only -Wall` với ba bộ tham số mà hồi quy dùng (QDIV = 250, 2, 1). Khi chưa miễn trừ gì, công cụ báo đúng một cảnh báo `WIDTHEXPAND` ở dòng 129, `div_cnt == QDIV - 1`: thanh ghi `div_cnt` 8 bit được mở rộng lên 32 bit để so với hằng kiểu integer. Phép so sánh vẫn đúng với mọi QDIV hợp lệ, vì QDIV − 1 không vượt quá giá trị lớn nhất của `div_cnt`, và tổng hợp ra bộ so sánh 8 bit. Cảnh báo được miễn trừ trong `asic/lint_waiver.vlt`, chỉ đúng chỗ đó và có ghi lý do; RTL không sửa để giữ nguyên mã nguồn đã nộp. Sau miễn trừ, cả ba bộ tham số có 0 cảnh báo.
+
+**Code coverage.** Testbench T1–T21 (kèm SVA) được biên dịch bằng Verilator với `--coverage`, chạy 3 seed, rồi gộp kết quả riêng cho module `i2c_master`:
+
+| Loại | Phủ / tổng | Tỉ lệ |
+|---|---:|---:|
+| Line | 79 / 80 | 98,8 % |
+| Branch | 80 / 81 | 98,8 % |
+| Toggle | 244 / 244 | 100 % |
+| Expression | 43 / 43 | 100 % |
+| **Tổng** | **446 / 448** | **99,6 %** |
+
+Điểm duy nhất chưa phủ (tính hai lần: một dòng và một nhánh) là `default: state <= S_IDLE;` ở dòng 368. FSM có 10 trạng thái mã hóa 4 bit nên mã 10–15 không bao giờ xuất hiện, và assertion A1 đã được chứng minh hình thức (mục 4.6). Nhánh này là lập trình phòng thủ, không phải thiếu test. Trên Verilator, số phép kiểm của ba seed là 2079 / 2071 / 2063, khác Icarus (2067 / 2060 / 2054), vì chuẩn IEEE để thuật toán của `$urandom` tùy trình mô phỏng; mỗi seed vẫn `ALL TESTS PASSED`, SVA 0 vi phạm.
+
+Coverage chỉ cho biết dòng nào đã chạy, không cho biết kết quả của nó có được kiểm hay không: bản RTL lỗi ở mục 4.6 cũng chạy qua đúng những dòng đó mà vẫn đạt 2054 phép kiểm. Vì vậy coverage bổ sung chứ không thay cho việc cài lỗi.
+
+### 6.2 Ràng buộc thời gian
+
+XDC ở chương 5 viết cho top trên board và đặt false path cho mọi cổng vào/ra. Khi lõi là một IP trong SoC, cổng lệnh và dữ liệu nối với logic đồng bộ cùng clock, nên `asic/i2c_master.sdc` ràng buộc chúng thật:
+
+| Ràng buộc | Giá trị | Lý do |
+|---|---|---|
+| `create_clock` | 10 ns | Clock hệ thống 100 MHz |
+| `set_clock_uncertainty` | Setup 0,25 ns; hold 0,10 ns | Chưa có cây clock nên dự phòng skew và jitter. Hold chỉ dự phòng skew, vì hold so hai sự kiện trên cùng một cạnh clock |
+| `set_clock_transition` | 0,15 ns | Slew clock lý tưởng trước khi dựng cây clock |
+| `set_input_delay`, `set_output_delay` | 3 ns (30 % chu kỳ) | Giả định logic SoC bên ngoài dùng 30 % chu kỳ; `rst_n` cũng có input delay để kiểm recovery/removal |
+| `set_driving_cell`, `set_load` | `buf_2`; 0,01 pF | Môi trường điện cụ thể thay cho cổng lý tưởng |
+| `set_false_path` | Từ `scl_i`, `sda_i` | Hai chân bất đồng bộ, đã có bộ đồng bộ 2 FF |
+| `set_max_transition`, `set_max_fanout` | 1,5 ns; 16 | Luật thiết kế |
+
+Với SDC này, các đường vào → thanh ghi, thanh ghi → thanh ghi, thanh ghi → ra và đường reset bất đồng bộ đều được phân tích. Lõi không có đường vào → ra thuần tổ hợp vì mọi ngõ ra đều lấy từ thanh ghi.
+
+Bản SDC đầu dùng uncertainty 0,25 ns cho cả setup lẫn hold. STA khi đó báo hold −0,003 ns ở corner ff trên đường Q → D nối thẳng của bộ đồng bộ (`scl_sync[0]` → `scl_in`). Nhóm tách hold uncertainty còn 0,10 ns với lý do ở bảng trên thì đạt +0,147 ns. Đây là sửa ràng buộc chứ không sửa mạch; trên chip thật, hold phải được kiểm lại với skew thật sau khi dựng cây clock.
+
+### 6.3 Tổng hợp lên Sky130 HD
+
+Script `asic/synth_sky130.tcl` đi theo ba pha dịch, tối ưu và ánh xạ:
+
+1. Dịch: `read_verilog`, `hierarchy`, `proc`, rồi kiểm tra không có latch.
+2. Tối ưu: `synth -flatten -nofsm`. Tùy chọn `-nofsm` giữ nguyên mã hóa trạng thái của RTL để bước kiểm tra tương đương ghép được từng flip-flop.
+3. Ánh xạ: `dfflibmap` cho flip-flop, `abc -liberty -D 10000` cho logic tổ hợp với mục tiêu trễ 10 ns. Cell clock, cell trễ, fill và tap bị cấm dùng vì để dành cho back-end. Hằng số được thay bằng cell tie và dây nối thẳng bằng buffer, nên netlist không còn lệnh `assign`.
+
+| Đại lượng (corner tt) | Giá trị |
+|---|---:|
+| Số cell / số loại cell | 401 / 41 |
+| Diện tích | 3759,9 µm² |
+| Flip-flop reset về 0 (`dfrtp_1`) + set về 1 (`dfstp_1`) | 68 + 8 = 76 |
+| Diện tích phần tuần tự | 1911,8 µm² (50,8 %) |
+| Latch / lỗi của `check -assert -mapped` | 0 / 0 |
+
+Số flip-flop khớp với Vivado: 8 FF set về 1 trên Sky130 chính là 8 FDPE trên Artix-7 (bộ đồng bộ, `bit_cnt`, bit thấp của `byte_cnt`). Logic tổ hợp gồm các cổng nhỏ, nhiều nhất là `nand2` (61), `a21oi` (40), `nor2` (38), `o21ai` (35) và `mux2` (32). Một nửa diện tích là flip-flop vì lõi chủ yếu là các thanh ghi chốt lệnh và dữ liệu.
+
+### 6.4 Chèn scan chain
+
+Script `asic/scan_insert.py` thay 76 FF bằng scan-FF cùng kiểu reset (`sdfrtp_1`, `sdfstp_1`). Mỗi scan-FF có một mux bên trong: chân SCE chọn dữ liệu từ D (chế độ chức năng) hay từ SCD (chế độ scan). Các FF được nối thành một chuỗi `scan_in` → 76 FF → `scan_out` theo thứ tự tên thanh ghi, thêm cổng `scan_en`. Trên chip thật, back-end sẽ sắp lại thứ tự chuỗi theo vị trí đặt cell.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Diện tích | 3759,9 → 4250,3 µm² (+13,0 %) |
+| Test chuỗi (`asic/tb_scan_chain.sv`, mô phỏng mức cổng) | 336/336 đạt: dịch ra giá trị reset của từng FF, dịch dãy LFSR 140 bit xuyên chuỗi, dịch các mẫu 0000…, 1111…, 0011… |
+| Control âm: nối SCD của FF vị trí 2 thẳng về `scan_in` | Test báo 101/336 lỗi, đúng như mong đợi |
+| Chế độ chức năng (`scan_en = 0`) | Tương đương RTL 77/77; T1–T21 seed 1 đạt 2067 phép kiểm |
+
+Nhóm chưa làm ATPG (sinh vector test và đo độ phủ lỗi stuck-at) vì không có công cụ mã nguồn mở phù hợp chạy trên Windows. Phần này mới chứng minh chuỗi scan hoạt động đúng.
+
+### 6.5 Kiểm chứng netlist
+
+**Mô phỏng mức cổng.** Toàn bộ testbench T1–T21 chạy lại trên netlist, dùng mô hình Verilog của cell Sky130 ở chế độ chức năng (clk → Q 0,1 ns, logic tổ hợp không trễ). Testbench đọc một số tín hiệu bên trong lõi, nên nhóm viết module vỏ `asic/gate_shim.sv` mang đúng tên và tham số của `i2c_master`: bên trong nó gọi netlist, lấy lại các tín hiệu đó từ net cùng tên và gắn lại 15 assertion lên netlist. Testbench không phải sửa.
+
+| Netlist | Seed 1 | Seed 42 | Seed 2026 | SVA |
+|---|---:|---:|---:|---|
+| Sau tổng hợp | 2067 | 2060 | 2054 | 0 vi phạm |
+| Có scan, `scan_en = 0` | 2067 | – | – | 0 vi phạm |
+
+Số phép kiểm trùng với RTL trên Icarus (mục 4.4), và monitor thời gian bus không báo lỗi trên netlist. Lần chạy đầu đặt clk → Q 1 ns thì T21 báo một lỗi giả: testbench đọc `ack_err` đúng 1 ns sau cạnh clock, trùng thời điểm FF đổi giá trị. Giảm trễ còn 0,1 ns (gần clk → Q thật của Sky130) thì hết lỗi; netlist không đổi.
+
+**Kiểm tra tương đương.** Mô phỏng chỉ đúng với các vector đã chạy; kiểm tra tương đương (LEC) chứng minh hai mạch giống nhau với mọi đầu vào. Nhóm dùng các lệnh `equiv_make`, `equiv_simple -seq 5`, `equiv_induct -seq 5` và `equiv_status -assert` của Yosys: ghép flip-flop theo tên rồi chứng minh bằng quy nạp.
+
+| So sánh | Kết quả |
+|---|---|
+| RTL và netlist sau tổng hợp | 77/77 điểm được chứng minh (flip-flop và ngõ ra) |
+| RTL và netlist có scan, buộc `scan_en = scan_in = 0` | 77/77 |
+| Control âm: đổi một cổng `nand2_1` thành `nor2_1` | 10 điểm không chứng minh được, LEC báo lỗi |
+
+Công cụ `eqy` được thử trước nhưng không dùng: nó dựng bài toán với giá trị khởi tạo flip-flop phía RTL là `x` nên không kết luận được ở bước cơ sở.
+
+### 6.6 STA trước layout và công suất
+
+OpenSTA đọc netlist, SDC ở mục 6.2 và thư viện của ba corner. Chưa có layout nên trễ dây dùng wire load model "Small" của thư viện, clock là lý tưởng. Setup được xét ở corner chậm nhất, hold ở corner nhanh nhất.
+
+| Corner | Điều kiện | Setup slack | Hold slack |
+|---|---|---:|---:|
+| ss | 100 °C, 1,60 V | **+2,678 ns** | +0,624 ns |
+| tt | 25 °C, 1,80 V | +4,858 ns | +0,272 ns |
+| ff | −40 °C, 1,95 V | +5,568 ns | **+0,147 ns** |
+
+Đường setup chậm nhất ở ss đi từ `state[3]` qua 11 cổng tổ hợp tới chân D của `state[0]`, tức logic tính trạng thái kế của FSM; đường găng trên Vivado (mục 5.2) cũng bắt đầu từ `state_reg[3]`. Dữ liệu đến lúc 6,819 ns (clk → Q 0,760 ns, cổng 6,023 ns, dây 0,036 ns), hạn chót là 10 − 0,250 − 0,254 = 9,496 ns, nên Fmax ước lượng khoảng 136,6 MHz ở corner chậm. Hai cổng chậm nhất là `nor4_1` (1,225 ns) và `nor3_1` (0,853 ns), đều là cổng cỡ nhỏ kéo 8 tải. Trễ dây gần bằng 0 vì trước layout chỉ có ước lượng; số thật phải chờ STA sau layout. Recovery và removal của `rst_n` đều đạt (+5,191 ns ở ss, +3,136 ns ở ff).
+
+Netlist có scan được phân tích ở hai chế độ. Chế độ chức năng có setup +2,347 ns ở ss, giảm 0,33 ns vì scan-FF có thời gian setup lớn hơn. Chế độ dịch có hold xấu nhất +0,195 ns ở ff, trên đường Q → SCD giữa hai FF liền kề. Cả hai chế độ đều đạt ở ba corner.
+
+STA cũng báo vi phạm luật thiết kế ở corner ss trên các net fanout lớn: `rst_n` kéo 76 chân reset (fanout 76 > 16, slew 1,92 ns > 1,5 ns), `scan_en` kéo 76 chân SCE, và vài net nội bộ do cổng nhỏ kéo nhiều tải. Back-end xử lý các net này bằng cây buffer, giống cách dựng cây clock. Kết quả timing ở trên đã tính với slew xấu đó mà vẫn đạt.
+
+**Công suất.** Netlist được mô phỏng trong 2 ms đầu của testbench (reset, T1, T2, một phần T3); file VCD của toàn bộ net được đưa vào OpenSTA ở corner tt, 100 MHz:
+
+| Thành phần | Công suất |
+|---|---:|
+| Nội (internal) | 316,1 µW |
+| Chuyển mạch (switching) | 7,0 µW |
+| Rò (leakage) | 1,6 nW |
+| **Tổng** | **khoảng 323 µW** |
+
+97,3 % thuộc phần tuần tự: clock 100 MHz đảo ở chân clock của 76 FF mỗi chu kỳ, còn logic tổ hợp gần như đứng yên vì bus I2C chỉ chạy 100 kHz. Clock gating sẽ giảm mạnh con số này. Con số chưa gồm cây clock và điện dung dây thật, và không so trực tiếp được với 0,073 W của Vivado (đó là cả chip FPGA, phần lớn là công suất tĩnh).
+
+### 6.7 Đánh giá
+
+Cùng một RTL đã đi tới hai đích: FPGA Artix-7 (89 LUT, 76 FF, bitstream) và thư viện cell chuẩn Sky130 (401 cell, 3759,9 µm², netlist đã kiểm chứng kèm SDC). Netlist Sky130 được kiểm cả hai nửa của câu hỏi "netlist có đúng và đủ nhanh không": đúng chức năng (chạy lại T1–T21, chứng minh tương đương với RTL) và đủ nhanh ở cả ba corner. Hai control âm (chuỗi scan đứt, netlist bị đổi một cổng) cho thấy các bước kiểm tra bắt được lỗi.
+
+Phần chưa làm: ATPG và độ phủ lỗi stuck-at; mô phỏng có trễ (SDF); kiểm tra CDC bằng công cụ; clock gating; và toàn bộ back-end (floorplan, cây clock, đi dây, trích RC, DRC/LVS). Netlist và SDC hiện có có thể đưa vào một luồng back-end mở như OpenLane/OpenROAD.
+
+## 7. Lõi mở rộng APB3
+
+### 7.1 Mục tiêu và kiến trúc
 
 Lõi B đi theo hướng một IP gắn vào SoC: phần mềm điều khiển qua bus **AMBA APB3** bằng các thanh ghi, kiểu bố trí tham khảo lõi I2C của OpenCores [5]. Khác với lõi A (một lệnh = cả giao dịch), ở lõi B **mỗi lệnh phần mềm tương ứng một byte**; phần mềm tự ghép các lệnh thành giao dịch. Lõi B viết bằng SystemVerilog, 7 tệp RTL, chia thành 4 khối: thanh ghi APB → điều khiển byte → điều khiển bit (FSM 16 trạng thái) → bộ đồng bộ và lọc nhiễu đầu vào.
 
@@ -449,7 +619,7 @@ Các tính năng lõi B có thêm so với lõi A:
 - **phát hiện mất phân xử** khi có nhiều master (6 điều kiện A1–A6);
 - ngắt, bộ lọc xung nhiễu ≤ 50 ns trên SCL/SDA.
 
-### 6.2 Kết quả nhóm chạy lại
+### 7.2 Kết quả nhóm chạy lại
 
 Nhóm chạy lại lõi B trên máy của Hoàng ngày 05/12/2026:
 
@@ -463,7 +633,7 @@ Nhóm chạy lại lõi B trên máy của Hoàng ngày 05/12/2026:
 
 Lint, coverage chức năng (110/110 bin) và code coverage (line 94,3 %) được ghi theo tài liệu của lõi B, vì máy chạy lại không có Verilator.
 
-### 6.3 So sánh hai lõi
+### 7.3 So sánh hai lõi
 
 | Tiêu chí | Lõi A (chính) | Lõi B (mở rộng) |
 |---|---|---|
@@ -472,13 +642,14 @@ Lint, coverage chức năng (110/110 bin) và code coverage (line 94,3 %) đư�
 | Nhiều master | Không | Phát hiện mất phân xử |
 | Tài nguyên (Vivado) | 89 LUT / 76 FF | 261 LUT / 135 FF |
 | FPGA | Top Basys 3, bitstream, mô phỏng board | Mới có timing OOC, chưa có top board |
-| Kiểm chứng nổi bật | Formal, cài lỗi, monitor thời gian | Coverage, chạy cả trên netlist |
+| Kiểm chứng nổi bật | Formal, cài lỗi, monitor thời gian; coverage, chạy trên netlist Sky130 (chương 6) | Coverage, chạy cả trên netlist |
+| ASIC (Sky130 HD) | 401 cell, 3759,9 µm², netlist đã kiểm chứng | Chưa làm |
 
 Khi kiểm tra chéo, nhóm tìm thêm vài giới hạn của lõi B và đã tái hiện bằng mô phỏng: phần cứng không chặn prescaler quá nhỏ (PRER ≤ 2 làm mọi START báo mất phân xử); tắt EN ngay sau cạnh xuống SCL có thể tạo xung SCL thấp chỉ 30 ns; và ở hệ nhiều master, tắt rồi bật EN khi bus đang bận có thể làm lõi phát START đè lên giao dịch khác. Biên tHIGH ở Standard-mode cũng chỉ khoảng 0,1 µs. Các giới hạn này đã được ghi vào tài liệu lõi B.
 
-## 7. Kết luận
+## 8. Kết luận
 
-### 7.1 Kết quả đạt được
+### 8.1 Kết quả đạt được
 
 Nhóm đã thiết kế lõi IP I2C Master bằng Verilog, hỗ trợ START/STOP, repeated START, đọc/ghi 1–255 byte, địa chỉ 7 bit, xử lý ACK/NACK và clock stretching. Lõi được kiểm chứng bằng:
 
@@ -486,37 +657,41 @@ Nhóm đã thiết kế lõi IP I2C Master bằng Verilog, hỗ trợ START/STOP
 - 11 thông số thời gian Standard-mode đo trên dây, tất cả đạt;
 - 15 assertion, 0 vi phạm, và được chứng minh hình thức ở QDIV nhỏ;
 - thử cài lỗi, trong đó một lỗi lọt testbench cũ đã dẫn tới việc bổ sung T21;
-- mô phỏng mức board bằng Icarus và Vivado XSim.
+- mô phỏng mức board bằng Icarus và Vivado XSim, gồm cả top chế độ thanh ghi ghi/đọc 8 byte.
 
 Trên FPGA, lõi chỉ dùng 89 LUT / 76 FF; top Basys 3 đạt timing 100 MHz sau place & route (WNS +5,262 ns) và tạo được bitstream. Lõi B của Trần Đình Khâm bổ sung hướng APB3, Fast-mode và phát hiện mất phân xử.
 
-### 7.2 Giới hạn
+Trên thư viện cell chuẩn Sky130 (chương 6), lõi tổng hợp ra 401 cell, 3759,9 µm²; netlist chạy lại T1–T21 đạt cùng số phép kiểm như RTL, được chứng minh tương đương với RTL (77/77) và đạt setup, hold ở ba corner (Fmax khoảng 137 MHz ở corner chậm). Code coverage của bộ test là 99,6 %.
+
+### 8.2 Giới hạn
 
 - Chưa đo trên board thật; chưa chạy mô phỏng timing sau route (SDF).
 - Không có timeout và cơ chế khôi phục bus: slave giữ SCL mãi thì lõi chờ mãi.
 - Lõi A không đạt Fast-mode, không hỗ trợ nhiều master, địa chỉ 10 bit hay giao tiếp bus hệ thống (APB/AXI).
 - Formal chỉ ở QDIV 1 và 2, chỉ thuộc tính an toàn. Mô phỏng chỉ chạy các tham số QDIV 250/2/1.
 - Thời gian bus được đo với dây lý tưởng, chưa tính thời gian sườn lên và điện dung.
-- Top demo chỉ giao dịch một byte.
+- Top một byte đã có bitstream; top chế độ thanh ghi mới qua mô phỏng và ước lượng Yosys, chưa build Vivado.
+- Luồng ASIC mới dừng ở netlist: chưa có ATPG, mô phỏng SDF và back-end; STA mới là trước layout, mục tiêu công suất chưa có ngưỡng.
 
-### 7.3 Hướng phát triển
+### 8.3 Hướng phát triển
 
 - Nạp bitstream và đo bằng logic analyzer khi có board; chạy mô phỏng SDF sau route.
 - Thêm timeout cho SCL và chuỗi khôi phục bus (9 xung clock).
 - Cho tỉ lệ SCL thấp/cao lệch (ví dụ 60/40) để đạt Fast-mode, rồi gắn thêm giao tiếp APB như lõi B.
-- Demo đọc/ghi EEPROM nhiều byte trên board.
+- Build Vivado cho top chế độ thanh ghi, rồi demo đọc/ghi EEPROM nhiều byte trên board.
+- Đưa netlist và SDC Sky130 qua luồng back-end mở (OpenLane/OpenROAD); thêm ATPG và clock gating.
 
-## 8. Phụ lục
+## 9. Phụ lục
 
 ### Phụ lục A. Vị trí mã nguồn và minh chứng
 
-Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án.
+Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từng lượt công việc trong quá trình làm đồ án; bảng giải thích từng mã nằm trong `README.md`.
 
 | Nội dung | Đường dẫn trong gói nộp |
 |---|---|
 | RTL lõi A | `rtl/i2c_master.v`; assertion `rtl/i2c_master_sva.sv` |
-| Testbench lõi, board | `tb/tb_i2c_master.sv`, `tb/i2c_slave_model.sv`, `tb/tb_basys3_top.sv` |
-| Top FPGA, ràng buộc | `fpga/basys3_top.v`, `fpga/debounce.v`, `fpga/basys3.xdc`, `fpga/build.tcl` |
+| Testbench lõi, board | `tb/tb_i2c_master.sv`, `tb/i2c_slave_model.sv`, `tb/tb_basys3_top.sv`, `tb/tb_basys3_top_reg.sv` |
+| Top FPGA, ràng buộc | `fpga/basys3_top.v`, `fpga/basys3_top_reg.v`, `fpga/debounce.v`, `fpga/basys3.xdc`, `fpga/basys3_reg.xdc`, `fpga/build.tcl` |
 | Formal | `formal/i2c_formal.ys` |
 | Đặc tả, tài liệu chi tiết | `doc/spec.md`, `doc/sva.md`, `doc/hinh_dang_song_va_anh_xa_test.md` |
 | Log hồi quy cuối (3 seed, board, probe, formal) | `evidence/X016-final-20261205-150222-*` |
@@ -525,6 +700,7 @@ Các tiền tố như `X016`, `X009`, `C003` trong tên tệp là mã của từ
 | Report Vivado, bitstream | `evidence/X009-*` (utilization, timing, DRC, power, `X009-basys3_top.bit`) |
 | Chỉ mục minh chứng (ý nghĩa từng tệp, log nào cố ý FAIL) | `evidence/README.md` |
 | Lõi B và minh chứng chạy lại | `loi_B/`, `loi_B/kiem_tra/` |
+| Luồng ASIC front-end (chương 6) | Script `asic/`; netlist, log, report `asic/out/`; kết quả tổng `asic/out/summary.json`; mô tả chi tiết `doc/ke_hoach_bo_sung_front_end.md` |
 
 ### Phụ lục B. Lệnh chạy lại
 
@@ -534,12 +710,15 @@ Chạy tại thư mục gốc gói:
 py -I sim/verify_x016.py                     # hồi quy đầy đủ: 3 seed, board, probe, cài lỗi, formal (10–15 phút tuỳ máy)
 py -I sim/run_board_xsim.py --task-id X016   # mô phỏng board bằng Vivado XSim
 .\sim\run_sim.bat ip                         # chạy nhanh testbench lõi, seed mặc định
+.\sim\run_sim.bat reg                        # chạy testbench top chế độ thanh ghi
 yowasp-yosys -s formal/i2c_formal.ys         # chứng minh hình thức
+vivado -mode batch -source fpga/build.tcl -tclargs reg   # build top chế độ thanh ghi
 py doc/ve_hinh_bao_cao.py                    # vẽ lại hình của báo cáo
 py doc/xuat_latex.py                         # xuất PDF báo cáo bằng XeLaTeX
+py -I asic/run_frontend.py                    # luồng ASIC front-end Sky130 (7–9 phút)
 ```
 
-Lượt chạy đạt khi log có `ALL TESTS PASSED` / `BOARD TEST PASSED` / `BOARD_XSIM_PASSED`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/FAILED là kết quả chủ ý.
+Lượt chạy đạt khi log có `ALL TESTS PASSED` / `BOARD TEST PASSED` / `BOARD REG TEST PASSED` / `BOARD_XSIM_PASSED`, SVA 0 vi phạm, không có dòng ERROR/FAILED/TIMEOUT. Log của các lượt cài lỗi có chữ ERROR/FAILED là kết quả chủ ý. Luồng ASIC đạt khi `asic/out/summary.json` có `"verdict": "ASIC_FRONTEND_PASSED"`.
 
 ### Phụ lục C. Danh sách test T1–T21
 
@@ -577,3 +756,6 @@ Tất cả đạt ở cả 3 seed.
 4. AMD Xilinx, *Vivado Design Suite User Guide: Design Analysis and Closure Techniques (UG906)*.
 5. R. Herveille, *I2C-Master Core Specification*, OpenCores.
 6. C. Wolf và cộng sự, *Yosys Open SYnthesis Suite*, https://yosyshq.net/yosys/.
+7. SkyWater Technology và Google, *SKY130 Process Design Kit*, https://skywater-pdk.readthedocs.io/.
+8. Parallax Software, *OpenSTA: Static Timing Analyzer*, https://github.com/parallaxsw/OpenSTA.
+9. W. Snyder và cộng sự, *Verilator*, https://verilator.org/.

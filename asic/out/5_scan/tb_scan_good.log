@@ -1,0 +1,10 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\vvp.exe -n D:\I2C_IP\i2c_hoang\asic\out\_work\tb_scan_good.vvp
+S1 reset+unload: 76 bit da kiem
+S2 shift-through LFSR: 140 nhip
+S3 mau 0000/1111/0011: xong
+--------------------------------------------------
+SCAN CHAIN TEST PASSED (336 kiem tra, chuoi dai 76 FF)
+--------------------------------------------------
+asic/tb_scan_chain.sv:124: $finish called at 6397000 (1ps)
+
+[rc=0, 0.1 s]

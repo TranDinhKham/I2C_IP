@@ -1,0 +1,3 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\yosys.exe -q -l D:\I2C_IP\i2c_hoang\asic\out\7_lec\lec_scan.full.log D:\I2C_IP\i2c_hoang\asic\out\7_lec\lec_scan.ys
+
+[rc=0, 12.4 s]

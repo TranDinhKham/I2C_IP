@@ -11,3 +11,5 @@ __pycache__/
 *.jou
 *.backup.log
 evidence/xsim-last-gui.json
+# Luong ASIC front-end: file trung gian lon (obj Verilator, VCD, vvp)
+asic/out/_work/

@@ -1,0 +1,35 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\verilator_bin.exe --lint-only -Wall asic/lint_waiver.vlt rtl/i2c_master.v fpga/debounce.v fpga/basys3_top.v --top-module basys3_top
+%Warning-PINCONNECTEMPTY: fpga\basys3_top.v:48:10: Instance pin connected by name with empty reference: 'btn_level'
+   48 |         .btn_level (),
+      |          ^~~~~~~~~
+                          ... For warning description see https://verilator.org/warn/PINCONNECTEMPTY?v=5.055
+                          ... Use "/* verilator lint_off PINCONNECTEMPTY */" and lint_on around source to disable this message.
+%Warning-PINCONNECTEMPTY: fpga\basys3_top.v:72:10: Instance pin connected by name with empty reference: 'wdata_taken'
+   72 |         .wdata_taken(),
+      |          ^~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: fpga\basys3_top.v:74:10: Instance pin connected by name with empty reference: 'rdata_valid'
+   74 |         .rdata_valid(),
+      |          ^~~~~~~~~~~
+%Warning-PROCASSINIT: fpga\basys3_top.v:33:26: Procedural assignment to declaration with initial value: 'rst_sync'
+                                             : ... note: In instance 'basys3_top'
+                                             : ... Location of variable initialization
+   33 |     reg [1:0] rst_sync = 2'b00;
+      |                          ^~~~~
+                      fpga\basys3_top.v:35:19: ... Location of variable process write
+                                             : ... Perhaps should initialize instead using a reset in this process
+   35 |         if (btnU) rst_sync <= 2'b00;
+      |                   ^~~~~~~~
+                      ... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.055
+                      ... Use "/* verilator lint_off PROCASSINIT */" and lint_on around source to disable this message.
+%Warning-SYNCASYNCNET: fpga\basys3_top.v:33:15: Signal flopped as both synchronous and async: 'basys3_top.rst_sync'
+                       fpga\basys3_top.v:33:15: ... Location of async usage
+   33 |     reg [1:0] rst_sync = 2'b00;
+      |               ^~~~~~~~
+                       fpga\basys3_top.v:36:32: ... Location of sync usage
+   36 |         else      rst_sync <= {rst_sync[0], 1'b1};
+      |                                ^~~~~~~~
+                       ... For warning description see https://verilator.org/warn/SYNCASYNCNET?v=5.055
+                       ... Use "/* verilator lint_off SYNCASYNCNET */" and lint_on around source to disable this message.
+%Error: Exiting due to 5 warning(s)
+
+[rc=1, 0.0 s]

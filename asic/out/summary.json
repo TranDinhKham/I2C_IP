@@ -1,0 +1,223 @@
+{
+  "generated": "2026-12-10T14:01:03",
+  "steps": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "elapsed_min": 9.0,
+  "tools": {
+    "oss_cad_suite": "D:\\I2C_IP\\tools\\oss-cad-suite",
+    "sky130_hd": "D:\\I2C_IP\\tools\\pdk\\sky130A\\libs.ref\\sky130_fd_sc_hd",
+    "opensta": "D:\\I2C_IP\\tools\\opensta\\OpenSTA\\build\\sta.exe"
+  },
+  "library": "sky130_fd_sc_hd (SkyWater 130 nm, high density), corners ss_100C_1v60 / tt_025C_1v80 / ff_n40C_1v95",
+  "results": [
+    {
+      "step": 1,
+      "name": "raw",
+      "status": "PASS",
+      "detail": "1 canh bao goc: WIDTHEXPAND",
+      "negative_control": false,
+      "log": "asic/out/1_lint/lint_raw_qdiv250.log"
+    },
+    {
+      "step": 1,
+      "name": "qdiv250",
+      "status": "PASS",
+      "detail": "rc=0, 0 canh bao sau waiver",
+      "negative_control": false,
+      "log": "asic/out/1_lint/lint_qdiv250.log"
+    },
+    {
+      "step": 1,
+      "name": "qdiv2",
+      "status": "PASS",
+      "detail": "rc=0, 0 canh bao sau waiver",
+      "negative_control": false,
+      "log": "asic/out/1_lint/lint_qdiv2.log"
+    },
+    {
+      "step": 1,
+      "name": "qdiv1",
+      "status": "PASS",
+      "detail": "rc=0, 0 canh bao sau waiver",
+      "negative_control": false,
+      "log": "asic/out/1_lint/lint_qdiv1.log"
+    },
+    {
+      "step": 2,
+      "name": "sim_seed1",
+      "status": "PASS",
+      "detail": "2079 kiem tra PASS, SVA 0 vi pham",
+      "negative_control": false,
+      "log": "asic/out/2_coverage/sim_seed1.log"
+    },
+    {
+      "step": 2,
+      "name": "sim_seed42",
+      "status": "PASS",
+      "detail": "2071 kiem tra PASS, SVA 0 vi pham",
+      "negative_control": false,
+      "log": "asic/out/2_coverage/sim_seed42.log"
+    },
+    {
+      "step": 2,
+      "name": "sim_seed2026",
+      "status": "PASS",
+      "detail": "2063 kiem tra PASS, SVA 0 vi pham",
+      "negative_control": false,
+      "log": "asic/out/2_coverage/sim_seed2026.log"
+    },
+    {
+      "step": 2,
+      "name": "merge",
+      "status": "PASS",
+      "detail": "tong 446/448 = 99.6 %; toggle 100.0%, line 98.8%, branch 98.8%, expr 100.0%; chua phu: ['368']",
+      "negative_control": false,
+      "log": "asic/out/2_coverage/coverage_summary.txt"
+    },
+    {
+      "step": 4,
+      "name": "synth",
+      "status": "PASS",
+      "detail": "401 cell, 76 FF, dien tich 3759.9 um2 (tuan tu 50.8 %), check 0 loi, khong latch",
+      "negative_control": false,
+      "log": "asic/out/4_synth/area.rpt"
+    },
+    {
+      "step": 5,
+      "name": "insert",
+      "status": "PASS",
+      "detail": "76 scan-FF trong 1 chuoi, dien tich 4250.3 um2 (+13.0 % so voi khong scan)",
+      "negative_control": false,
+      "log": "asic/out/5_scan/area.rpt"
+    },
+    {
+      "step": 5,
+      "name": "chain_test",
+      "status": "PASS",
+      "detail": "336 kiem tra PASS (reset+unload, LFSR, 0000/1111/0011)",
+      "negative_control": false,
+      "log": "asic/out/5_scan/tb_scan_good.log"
+    },
+    {
+      "step": 5,
+      "name": "neg_broken_chain",
+      "status": "PASS",
+      "detail": "chuoi bi noi tat tai vi tri 2 -> test bao 101/336 kiem tra loi (mong doi: FAIL)",
+      "negative_control": true,
+      "log": "asic/out/5_scan/tb_scan_neg_broken_chain.log"
+    },
+    {
+      "step": 6,
+      "name": "synth_seed1",
+      "status": "PASS",
+      "detail": "netlist sau tong hop: 2067 kiem tra, SVA 0 vi pham, 5.7 phut",
+      "negative_control": false,
+      "log": "asic/out/6_gatesim/gate_synth_seed1.log"
+    },
+    {
+      "step": 6,
+      "name": "synth_seed42",
+      "status": "PASS",
+      "detail": "netlist sau tong hop: 2060 kiem tra, SVA 0 vi pham, 5.8 phut",
+      "negative_control": false,
+      "log": "asic/out/6_gatesim/gate_synth_seed42.log"
+    },
+    {
+      "step": 6,
+      "name": "synth_seed2026",
+      "status": "PASS",
+      "detail": "netlist sau tong hop: 2054 kiem tra, SVA 0 vi pham, 5.8 phut",
+      "negative_control": false,
+      "log": "asic/out/6_gatesim/gate_synth_seed2026.log"
+    },
+    {
+      "step": 6,
+      "name": "scan_seed1",
+      "status": "PASS",
+      "detail": "netlist co scan (scan_en=0): 2067 kiem tra, SVA 0 vi pham, 6.1 phut",
+      "negative_control": false,
+      "log": "asic/out/6_gatesim/gate_scan_seed1.log"
+    },
+    {
+      "step": 7,
+      "name": "synth",
+      "status": "PASS",
+      "detail": "77/77 diem $equiv chung minh, 81 cap tin hieu ghep theo ten",
+      "negative_control": false,
+      "log": "asic/out/7_lec/lec_synth.full.log"
+    },
+    {
+      "step": 7,
+      "name": "scan",
+      "status": "PASS",
+      "detail": "scan_en=0: 77/77 diem $equiv chung minh",
+      "negative_control": false,
+      "log": "asic/out/7_lec/lec_scan.full.log"
+    },
+    {
+      "step": 7,
+      "name": "neg_mutant",
+      "status": "PASS",
+      "detail": "cell _331_ NAND2->NOR2: 10 diem khong chung minh duoc -> LEC bao FAIL (mong doi)",
+      "negative_control": true,
+      "log": "asic/out/7_lec/lec_neg_mutant.full.log"
+    },
+    {
+      "step": 8,
+      "name": "func",
+      "status": "PASS",
+      "detail": "FUNC ss: setup 2.678 / hold 0.624 ns; FUNC tt: setup 4.858 / hold 0.272 ns; FUNC ff: setup 5.568 / hold 0.147 ns",
+      "negative_control": false,
+      "log": "asic/out/8_sta/sta_func.rpt"
+    },
+    {
+      "step": 8,
+      "name": "func_drv",
+      "status": "INFO",
+      "detail": "max slew: 87 chan vi pham (vd _328_/Y); max fanout: 1 chan vi pham (vd rst_n); max capacitance: 2 chan vi pham (vd _328_/Y) -> net fanout lon (rst_n, scan_en, ...), sua bang cay buffer o back-end",
+      "negative_control": false,
+      "log": "asic/out/8_sta/sta_func.rpt"
+    },
+    {
+      "step": 8,
+      "name": "fmax",
+      "status": "PASS",
+      "detail": "reg->reg cham nhat (ss): slack 2.678 ns -> Fmax ~136.6 MHz",
+      "negative_control": false,
+      "log": "asic/out/8_sta/sta_func.rpt"
+    },
+    {
+      "step": 9,
+      "name": "power_tt",
+      "status": "PASS",
+      "detail": "tt: internal 316.13 uW, switching 7.00 uW, leakage 1.59 nW, tong 323.13 uW (VCD mo phong mac cong 2 ms dau, 1556 chan co hoat dong tu VCD, 0 chan khong co)",
+      "negative_control": false,
+      "log": "asic/out/8_sta/sta_func.rpt"
+    },
+    {
+      "step": 8,
+      "name": "scan",
+      "status": "PASS",
+      "detail": "SCAN-NETLIST/FUNC ss: setup 2.347 / hold 0.792 ns; SCAN-NETLIST/FUNC tt: setup 4.882 / hold 0.379 ns; SCAN-NETLIST/FUNC ff: setup 5.587 / hold 0.213 ns; SCAN-NETLIST/SHIFT ss: setup 3.025 / hold 0.836 ns; SCAN-NETLIST/SHIFT tt: setup 4.882 / hold 0.365 ns; SCAN-NETLIST/SHIFT ff: setup 5.587 / hold 0.195 ns",
+      "negative_control": false,
+      "log": "asic/out/8_sta/sta_scan.rpt"
+    },
+    {
+      "step": 8,
+      "name": "scan_drv",
+      "status": "INFO",
+      "detail": "max slew: 164 chan vi pham (vd _328_/Y); max fanout: 1 chan vi pham (vd rst_n); max capacitance: 2 chan vi pham (vd _328_/Y) -> net fanout lon (rst_n, scan_en, ...), sua bang cay buffer o back-end",
+      "negative_control": false,
+      "log": "asic/out/8_sta/sta_scan.rpt"
+    }
+  ],
+  "fail_count": 0,
+  "verdict": "ASIC_FRONTEND_PASSED"
+}

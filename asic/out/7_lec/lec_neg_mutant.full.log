@@ -1,0 +1,2247 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+185 (git sha1 0511be530, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Executing script file `D:\I2C_IP\i2c_hoang\asic\out\7_lec\lec_neg_mutant.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/i2c_master.v
+Parsing Verilog input from `rtl/i2c_master.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+
+2. Executing PREP pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 16 switch rules as full_case in process $rtl/i2c_master.v:143$proc$17 in module i2c_master.
+Marked 2 switch rules as full_case in process $rtl/i2c_master.v:131$proc$11 in module i2c_master.
+Marked 1 switch rules as full_case in process $rtl/i2c_master.v:109$proc$3 in module i2c_master.
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 5 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+Found async reset \rst_n in `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+Found async reset \rst_n in `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~28 debug messages>
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+     1/17: $0\wdata_taken[0:0]
+     2/17: $0\rdata_valid[0:0]
+     3/17: $0\done[0:0]
+     4/17: $0\sda_oe_r[0:0]
+     5/17: $0\scl_oe_r[0:0]
+     6/17: $0\wbuf_r[7:0]
+     7/17: $0\reg_phase[0:0]
+     8/17: $0\reg_r[7:0]
+     9/17: $0\rw_r[0:0]
+    10/17: $0\addr_r[6:0]
+    11/17: $0\byte_cnt[7:0]
+    12/17: $0\shreg[7:0]
+    13/17: $0\bit_cnt[2:0]
+    14/17: $0\phase[1:0]
+    15/17: $0\state[3:0]
+    16/17: $0\ack_err[0:0]
+    17/17: $0\rdata[7:0]
+Creating decoders for process `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+     1/1: $0\div_cnt[7:0]
+Creating decoders for process `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+     1/2: $0\sda_sync[1:0]
+     2/2: $0\scl_sync[1:0]
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master.\wdata_taken' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$527' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$532' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rdata_valid' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$537' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\done' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$542' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\ack_err' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$547' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\state' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$552' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\phase' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$557' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\bit_cnt' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$562' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\shreg' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$567' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\byte_cnt' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$572' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\addr_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$577' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\rw_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$582' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$587' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\reg_phase' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$592' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\wbuf_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$597' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_oe_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$602' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_oe_r' using process `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+  created $adff cell `$procdff$607' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\div_cnt' using process `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+  created $adff cell `$procdff$612' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\scl_sync' using process `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+  created $adff cell `$procdff$617' with positive edge clock and positive level reset.
+Creating register for signal `\i2c_master.\sda_sync' using process `\i2c_master.$rtl/i2c_master.v:109$proc$3'.
+  created $adff cell `$procdff$622' with positive edge clock and positive level reset.
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 26 empty switches in `\i2c_master.$rtl/i2c_master.v:143$proc$17'.
+Removing empty process `i2c_master.$rtl/i2c_master.v:143$proc$17'.
+Found and cleaned up 2 empty switches in `\i2c_master.$rtl/i2c_master.v:131$proc$11'.
+Removing empty process `i2c_master.$rtl/i2c_master.v:131$proc$11'.
+Removing empty process `i2c_master.$rtl/i2c_master.v:109$proc$3'.
+Cleaned up 28 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~67 debug messages>
+
+2.3. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+2.4. Executing FLATTEN pass (flatten design).
+
+2.5. Executing FUTURE pass.
+
+2.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.7. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+2.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 28 unused cells and 175 unused wires.
+<suppressed ~29 debug messages>
+
+2.9. Executing OPT pass (performing simple optimizations).
+
+2.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 319 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 224 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 220 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~297 debug messages>
+Removed a total of 99 cells.
+
+2.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $procmux$273: \reg_phase -> 1'0
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+2.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+  Optimizing cells in module \i2c_master.
+Performed a total of 1 changes.
+
+2.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 219 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 205 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 202 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~51 debug messages>
+Removed a total of 17 cells.
+
+2.9.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 113 unused wires.
+<suppressed ~1 debug messages>
+
+2.9.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~202 debug messages>
+
+2.9.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+    New ctrl vector for $pmux cell $procmux$489: $auto$opt_reduce.cc:137:opt_pmux$624
+    New ctrl vector for $pmux cell $procmux$181: { $auto$opt_reduce.cc:137:opt_pmux$628 $auto$opt_reduce.cc:137:opt_pmux$626 $procmux$170_CMP }
+    New ctrl vector for $pmux cell $procmux$385: { $auto$opt_reduce.cc:137:opt_pmux$632 $auto$opt_reduce.cc:137:opt_pmux$630 }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$625: { $procmux$166_CMP $procmux$160_CMP $procmux$148_CMP $procmux$127_CMP $procmux$100_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$629: { $procmux$166_CMP $procmux$100_CMP }
+  Optimizing cells in module \i2c_master.
+Performed a total of 5 changes.
+
+2.9.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+2.9.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+2.9.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.14. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.9.15. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~180 debug messages>
+
+2.9.16. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+2.9.17. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+2.9.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+2.9.19. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.9.20. Finished fast OPT passes. (There is nothing left to do.)
+
+2.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$rtl/i2c_master.v:103$eq$2 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$rtl/i2c_master.v:187$add$24 ($add).
+Removed top 1 bits (of 4) from mux cell i2c_master.$rtl/i2c_master.v:225$ternary$28 ($mux).
+Removed top 6 bits (of 8) from port B of cell i2c_master.$rtl/i2c_master.v:302$gt$39 ($gt).
+Removed top 2 bits (of 3) from port B of cell i2c_master.$rtl/i2c_master.v:327$sub$42 ($sub).
+Removed top 7 bits (of 8) from port B of cell i2c_master.$rtl/i2c_master.v:345$sub$43 ($sub).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$428_CMP0 ($eq).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$451 ($mux).
+Removed top 2 bits (of 4) from mux cell i2c_master.$procmux$454 ($mux).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$467_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$467_CMP1 ($eq).
+Removed top 3 bits (of 4) from port B of cell i2c_master.$procmux$473_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$490_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell i2c_master.$procmux$494_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell i2c_master.$procmux$495_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell i2c_master.$procmux$512_CMP0 ($eq).
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$454_Y.
+Removed top 1 bits (of 4) from wire i2c_master.$rtl/i2c_master.v:225$ternary$28_Y.
+Removed top 2 bits (of 4) from wire i2c_master.$procmux$451_Y.
+
+2.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+2.12. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.13. Executing OPT pass (performing simple optimizations).
+
+2.13.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+2.13.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 207 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+2.13.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+2.13.4. Finished fast OPT passes.
+
+2.14. Executing SORT pass.
+
+2.15. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      221 wires
+      767 wire bits
+       39 public wires
+      122 public wire bits
+       19 ports
+       53 port bits
+      207 cells
+        2   $add
+       20   $adff
+       14   $eq
+        1   $gt
+        2   $logic_and
+        7   $logic_not
+        1   $logic_or
+      136   $mux
+        5   $not
+       10   $pmux
+        1   $reduce_bool
+        6   $reduce_or
+        2   $sub
+
+2.16. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+3. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+4. Executing ASYNC2SYNC pass.
+Replacing i2c_master.$procdff$527 ($adff): ARST=\rst_n, D=$0\wdata_taken[0:0], Q=\wdata_taken
+Replacing i2c_master.$procdff$532 ($adff): ARST=\rst_n, D={ $0\rdata[7:0][7] $0\rdata[7:0][6] $0\rdata[7:0][5] $0\rdata[7:0][4] $0\rdata[7:0][3] $0\rdata[7:0][2] $0\rdata[7:0][1] $0\rdata[7:0][0] }, Q=\rdata
+Replacing i2c_master.$procdff$537 ($adff): ARST=\rst_n, D=$0\rdata_valid[0:0], Q=\rdata_valid
+Replacing i2c_master.$procdff$542 ($adff): ARST=\rst_n, D=$0\done[0:0], Q=\done
+Replacing i2c_master.$procdff$547 ($adff): ARST=\rst_n, D=$0\ack_err[0:0], Q=\ack_err
+Replacing i2c_master.$procdff$552 ($adff): ARST=\rst_n, D={ $0\state[3:0][3] $0\state[3:0][2] $0\state[3:0][1] $0\state[3:0][0] }, Q={ \state[3] \state[2] \state[1] \state[0] }
+Replacing i2c_master.$procdff$557 ($adff): ARST=\rst_n, D={ $0\phase[1:0][1] $0\phase[1:0][0] }, Q={ \phase[1] \phase[0] }
+Replacing i2c_master.$procdff$562 ($adff): ARST=\rst_n, D={ $0\bit_cnt[2:0][2] $0\bit_cnt[2:0][1] $0\bit_cnt[2:0][0] }, Q={ \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Replacing i2c_master.$procdff$567 ($adff): ARST=\rst_n, D={ $0\shreg[7:0][7] $0\shreg[7:0][6] $0\shreg[7:0][5] $0\shreg[7:0][4] $0\shreg[7:0][3] $0\shreg[7:0][2] $0\shreg[7:0][1] $0\shreg[7:0][0] }, Q={ \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Replacing i2c_master.$procdff$572 ($adff): ARST=\rst_n, D={ $0\byte_cnt[7:0][7] $0\byte_cnt[7:0][6] $0\byte_cnt[7:0][5] $0\byte_cnt[7:0][4] $0\byte_cnt[7:0][3] $0\byte_cnt[7:0][2] $0\byte_cnt[7:0][1] $0\byte_cnt[7:0][0] }, Q={ \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Replacing i2c_master.$procdff$577 ($adff): ARST=\rst_n, D={ $0\addr_r[6:0][6] $0\addr_r[6:0][5] $0\addr_r[6:0][4] $0\addr_r[6:0][3] $0\addr_r[6:0][2] $0\addr_r[6:0][1] $0\addr_r[6:0][0] }, Q={ \addr_r[6] \addr_r[5] \addr_r[4] \addr_r[3] \addr_r[2] \addr_r[1] \addr_r[0] }
+Replacing i2c_master.$procdff$582 ($adff): ARST=\rst_n, D=$0\rw_r[0:0], Q=\rw_r
+Replacing i2c_master.$procdff$587 ($adff): ARST=\rst_n, D={ $0\reg_r[7:0][7] $0\reg_r[7:0][6] $0\reg_r[7:0][5] $0\reg_r[7:0][4] $0\reg_r[7:0][3] $0\reg_r[7:0][2] $0\reg_r[7:0][1] $0\reg_r[7:0][0] }, Q={ \reg_r[7] \reg_r[6] \reg_r[5] \reg_r[4] \reg_r[3] \reg_r[2] \reg_r[1] \reg_r[0] }
+Replacing i2c_master.$procdff$592 ($adff): ARST=\rst_n, D=$0\reg_phase[0:0], Q=\reg_phase
+Replacing i2c_master.$procdff$597 ($adff): ARST=\rst_n, D={ $0\wbuf_r[7:0][7] $0\wbuf_r[7:0][6] $0\wbuf_r[7:0][5] $0\wbuf_r[7:0][4] $0\wbuf_r[7:0][3] $0\wbuf_r[7:0][2] $0\wbuf_r[7:0][1] $0\wbuf_r[7:0][0] }, Q={ \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Replacing i2c_master.$procdff$602 ($adff): ARST=\rst_n, D=$0\scl_oe_r[0:0], Q=\scl_oe_r
+Replacing i2c_master.$procdff$607 ($adff): ARST=\rst_n, D=$0\sda_oe_r[0:0], Q=\sda_oe_r
+Replacing i2c_master.$procdff$612 ($adff): ARST=\rst_n, D={ $0\div_cnt[7:0][7] $0\div_cnt[7:0][6] $0\div_cnt[7:0][5] $0\div_cnt[7:0][4] $0\div_cnt[7:0][3] $0\div_cnt[7:0][2] $0\div_cnt[7:0][1] $0\div_cnt[7:0][0] }, Q={ \div_cnt[7] \div_cnt[6] \div_cnt[5] \div_cnt[4] \div_cnt[3] \div_cnt[2] \div_cnt[1] \div_cnt[0] }
+Replacing i2c_master.$procdff$617 ($adff): ARST=\rst_n, D={ \scl_sync[0] \scl_i }, Q={ \scl_sync[1] \scl_sync[0] }
+Replacing i2c_master.$procdff$622 ($adff): ARST=\rst_n, D={ \sda_sync[0] \sda_i }, Q={ \sda_sync[1] \sda_sync[0] }
+
+5. Executing Liberty frontend: D:/I2C_IP/tools/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+Ignoring cell sky130_fd_sc_hd__dlclkp_1 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__dlclkp_2 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__dlclkp_4 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__sdlclkp_1 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__sdlclkp_2 with missing function on output GCLK.
+Ignoring cell sky130_fd_sc_hd__sdlclkp_4 with missing function on output GCLK.
+Imported 422 cell types from liberty file.
+<suppressed ~12 debug messages>
+
+6. Executing Verilog-2005 frontend: D:/I2C_IP/i2c_hoang/asic/out/_work/lec_mutant.v
+Parsing Verilog input from `D:/I2C_IP/i2c_hoang/asic/out/_work/lec_mutant.v' to AST representation.
+Generating RTLIL representation for module `\i2c_master'.
+Successfully finished Verilog frontend.
+
+7. Executing PREP pass.
+
+7.1. Executing HIERARCHY pass (managing design hierarchy).
+
+7.1.1. Analyzing design hierarchy..
+Top module:  \i2c_master
+Used module:     \sky130_fd_sc_hd__dfrtp_1
+Used module:     \sky130_fd_sc_hd__dfstp_1
+Used module:     \sky130_fd_sc_hd__a22o_1
+Used module:     \sky130_fd_sc_hd__nor2_1
+Used module:     \sky130_fd_sc_hd__o21ai_0
+Used module:     \sky130_fd_sc_hd__nand2_1
+Used module:     \sky130_fd_sc_hd__a21oi_1
+Used module:     \sky130_fd_sc_hd__o32ai_1
+Used module:     \sky130_fd_sc_hd__mux2i_1
+Used module:     \sky130_fd_sc_hd__buf_1
+Used module:     \sky130_fd_sc_hd__nand3_1
+Used module:     \sky130_fd_sc_hd__nor3_1
+Used module:     \sky130_fd_sc_hd__o22ai_1
+Used module:     \sky130_fd_sc_hd__inv_1
+Used module:     \sky130_fd_sc_hd__or3_1
+Used module:     \sky130_fd_sc_hd__a211oi_1
+Used module:     \sky130_fd_sc_hd__and3b_1
+Used module:     \sky130_fd_sc_hd__or4_1
+Used module:     \sky130_fd_sc_hd__a31oi_1
+Used module:     \sky130_fd_sc_hd__and2_1
+Used module:     \sky130_fd_sc_hd__o21a_1
+Used module:     \sky130_fd_sc_hd__nor2b_1
+Used module:     \sky130_fd_sc_hd__and3_1
+Used module:     \sky130_fd_sc_hd__a221oi_1
+Used module:     \sky130_fd_sc_hd__or2_2
+Used module:     \sky130_fd_sc_hd__o41ai_1
+Used module:     \sky130_fd_sc_hd__a41oi_1
+Used module:     \sky130_fd_sc_hd__o31ai_1
+Used module:     \sky130_fd_sc_hd__mux2_2
+Used module:     \sky130_fd_sc_hd__nor4_1
+Used module:     \sky130_fd_sc_hd__nor3b_1
+Used module:     \sky130_fd_sc_hd__a21o_1
+Used module:     \sky130_fd_sc_hd__o22a_1
+Used module:     \sky130_fd_sc_hd__xor2_1
+Used module:     \sky130_fd_sc_hd__xnor2_1
+Used module:     \sky130_fd_sc_hd__a32o_1
+Used module:     \sky130_fd_sc_hd__nand4_1
+Used module:     \sky130_fd_sc_hd__nand3b_1
+Used module:     \sky130_fd_sc_hd__o311ai_0
+Used module:     \sky130_fd_sc_hd__o21bai_1
+
+7.1.2. Analyzing design hierarchy..
+Top module:  \i2c_master
+Used module:     \sky130_fd_sc_hd__dfrtp_1
+Used module:     \sky130_fd_sc_hd__dfstp_1
+Used module:     \sky130_fd_sc_hd__a22o_1
+Used module:     \sky130_fd_sc_hd__nor2_1
+Used module:     \sky130_fd_sc_hd__o21ai_0
+Used module:     \sky130_fd_sc_hd__nand2_1
+Used module:     \sky130_fd_sc_hd__a21oi_1
+Used module:     \sky130_fd_sc_hd__o32ai_1
+Used module:     \sky130_fd_sc_hd__mux2i_1
+Used module:     \sky130_fd_sc_hd__buf_1
+Used module:     \sky130_fd_sc_hd__nand3_1
+Used module:     \sky130_fd_sc_hd__nor3_1
+Used module:     \sky130_fd_sc_hd__o22ai_1
+Used module:     \sky130_fd_sc_hd__inv_1
+Used module:     \sky130_fd_sc_hd__or3_1
+Used module:     \sky130_fd_sc_hd__a211oi_1
+Used module:     \sky130_fd_sc_hd__and3b_1
+Used module:     \sky130_fd_sc_hd__or4_1
+Used module:     \sky130_fd_sc_hd__a31oi_1
+Used module:     \sky130_fd_sc_hd__and2_1
+Used module:     \sky130_fd_sc_hd__o21a_1
+Used module:     \sky130_fd_sc_hd__nor2b_1
+Used module:     \sky130_fd_sc_hd__and3_1
+Used module:     \sky130_fd_sc_hd__a221oi_1
+Used module:     \sky130_fd_sc_hd__or2_2
+Used module:     \sky130_fd_sc_hd__o41ai_1
+Used module:     \sky130_fd_sc_hd__a41oi_1
+Used module:     \sky130_fd_sc_hd__o31ai_1
+Used module:     \sky130_fd_sc_hd__mux2_2
+Used module:     \sky130_fd_sc_hd__nor4_1
+Used module:     \sky130_fd_sc_hd__nor3b_1
+Used module:     \sky130_fd_sc_hd__a21o_1
+Used module:     \sky130_fd_sc_hd__o22a_1
+Used module:     \sky130_fd_sc_hd__xor2_1
+Used module:     \sky130_fd_sc_hd__xnor2_1
+Used module:     \sky130_fd_sc_hd__a32o_1
+Used module:     \sky130_fd_sc_hd__nand4_1
+Used module:     \sky130_fd_sc_hd__nand3b_1
+Used module:     \sky130_fd_sc_hd__o311ai_0
+Used module:     \sky130_fd_sc_hd__o21bai_1
+Removing unused module `\sky130_fd_sc_hd__xor3_4'.
+Removing unused module `\sky130_fd_sc_hd__xor3_2'.
+Removing unused module `\sky130_fd_sc_hd__xor3_1'.
+Removing unused module `\sky130_fd_sc_hd__xor2_4'.
+Removing unused module `\sky130_fd_sc_hd__xor2_2'.
+Removing unused module `\sky130_fd_sc_hd__xnor3_4'.
+Removing unused module `\sky130_fd_sc_hd__xnor3_2'.
+Removing unused module `\sky130_fd_sc_hd__xnor3_1'.
+Removing unused module `\sky130_fd_sc_hd__xnor2_4'.
+Removing unused module `\sky130_fd_sc_hd__xnor2_2'.
+Removing unused module `\sky130_fd_sc_hd__sedfxtp_4'.
+Removing unused module `\sky130_fd_sc_hd__sedfxtp_2'.
+Removing unused module `\sky130_fd_sc_hd__sedfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__sedfxbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sedfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfxtp_4'.
+Removing unused module `\sky130_fd_sc_hd__sdfxtp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfxbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfstp_4'.
+Removing unused module `\sky130_fd_sc_hd__sdfstp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfstp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfsbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfsbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtp_4'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfrtn_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfrbp_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfrbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfbbp_1'.
+Removing unused module `\sky130_fd_sc_hd__sdfbbn_2'.
+Removing unused module `\sky130_fd_sc_hd__sdfbbn_1'.
+Removing unused module `\sky130_fd_sc_hd__probec_p_8'.
+Removing unused module `\sky130_fd_sc_hd__probe_p_8'.
+Removing unused module `\sky130_fd_sc_hd__or4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__or4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__or4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__or4b_4'.
+Removing unused module `\sky130_fd_sc_hd__or4b_2'.
+Removing unused module `\sky130_fd_sc_hd__or4b_1'.
+Removing unused module `\sky130_fd_sc_hd__or4_4'.
+Removing unused module `\sky130_fd_sc_hd__or4_2'.
+Removing unused module `\sky130_fd_sc_hd__or3b_4'.
+Removing unused module `\sky130_fd_sc_hd__or3b_2'.
+Removing unused module `\sky130_fd_sc_hd__or3b_1'.
+Removing unused module `\sky130_fd_sc_hd__or3_4'.
+Removing unused module `\sky130_fd_sc_hd__or3_2'.
+Removing unused module `\sky130_fd_sc_hd__or2b_4'.
+Removing unused module `\sky130_fd_sc_hd__or2b_2'.
+Removing unused module `\sky130_fd_sc_hd__or2b_1'.
+Removing unused module `\sky130_fd_sc_hd__or2_4'.
+Removing unused module `\sky130_fd_sc_hd__or2_1'.
+Removing unused module `\sky130_fd_sc_hd__or2_0'.
+Removing unused module `\sky130_fd_sc_hd__o41ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o41ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o41a_4'.
+Removing unused module `\sky130_fd_sc_hd__o41a_2'.
+Removing unused module `\sky130_fd_sc_hd__o41a_1'.
+Removing unused module `\sky130_fd_sc_hd__o32ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o32ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o32a_4'.
+Removing unused module `\sky130_fd_sc_hd__o32a_2'.
+Removing unused module `\sky130_fd_sc_hd__o32a_1'.
+Removing unused module `\sky130_fd_sc_hd__o31ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o31ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o31a_4'.
+Removing unused module `\sky130_fd_sc_hd__o31a_2'.
+Removing unused module `\sky130_fd_sc_hd__o31a_1'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o311ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o311a_4'.
+Removing unused module `\sky130_fd_sc_hd__o311a_2'.
+Removing unused module `\sky130_fd_sc_hd__o311a_1'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2a_4'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2a_2'.
+Removing unused module `\sky130_fd_sc_hd__o2bb2a_1'.
+Removing unused module `\sky130_fd_sc_hd__o22ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o22ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o22a_4'.
+Removing unused module `\sky130_fd_sc_hd__o22a_2'.
+Removing unused module `\sky130_fd_sc_hd__o221ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o221ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o221ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o221a_4'.
+Removing unused module `\sky130_fd_sc_hd__o221a_2'.
+Removing unused module `\sky130_fd_sc_hd__o221a_1'.
+Removing unused module `\sky130_fd_sc_hd__o21bai_4'.
+Removing unused module `\sky130_fd_sc_hd__o21bai_2'.
+Removing unused module `\sky130_fd_sc_hd__o21ba_4'.
+Removing unused module `\sky130_fd_sc_hd__o21ba_2'.
+Removing unused module `\sky130_fd_sc_hd__o21ba_1'.
+Removing unused module `\sky130_fd_sc_hd__o21ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o21ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o21ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o21a_4'.
+Removing unused module `\sky130_fd_sc_hd__o21a_2'.
+Removing unused module `\sky130_fd_sc_hd__o211ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o211ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o211ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o211a_4'.
+Removing unused module `\sky130_fd_sc_hd__o211a_2'.
+Removing unused module `\sky130_fd_sc_hd__o211a_1'.
+Removing unused module `\sky130_fd_sc_hd__o2111ai_4'.
+Removing unused module `\sky130_fd_sc_hd__o2111ai_2'.
+Removing unused module `\sky130_fd_sc_hd__o2111ai_1'.
+Removing unused module `\sky130_fd_sc_hd__o2111a_4'.
+Removing unused module `\sky130_fd_sc_hd__o2111a_2'.
+Removing unused module `\sky130_fd_sc_hd__o2111a_1'.
+Removing unused module `\sky130_fd_sc_hd__nor4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__nor4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__nor4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__nor4b_4'.
+Removing unused module `\sky130_fd_sc_hd__nor4b_2'.
+Removing unused module `\sky130_fd_sc_hd__nor4b_1'.
+Removing unused module `\sky130_fd_sc_hd__nor4_4'.
+Removing unused module `\sky130_fd_sc_hd__nor4_2'.
+Removing unused module `\sky130_fd_sc_hd__nor3b_4'.
+Removing unused module `\sky130_fd_sc_hd__nor3b_2'.
+Removing unused module `\sky130_fd_sc_hd__nor3_4'.
+Removing unused module `\sky130_fd_sc_hd__nor3_2'.
+Removing unused module `\sky130_fd_sc_hd__nor2b_4'.
+Removing unused module `\sky130_fd_sc_hd__nor2b_2'.
+Removing unused module `\sky130_fd_sc_hd__nor2_8'.
+Removing unused module `\sky130_fd_sc_hd__nor2_4'.
+Removing unused module `\sky130_fd_sc_hd__nor2_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__nand4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__nand4b_4'.
+Removing unused module `\sky130_fd_sc_hd__nand4b_2'.
+Removing unused module `\sky130_fd_sc_hd__nand4b_1'.
+Removing unused module `\sky130_fd_sc_hd__nand4_4'.
+Removing unused module `\sky130_fd_sc_hd__nand4_2'.
+Removing unused module `\sky130_fd_sc_hd__nand3b_4'.
+Removing unused module `\sky130_fd_sc_hd__nand3b_2'.
+Removing unused module `\sky130_fd_sc_hd__nand3_4'.
+Removing unused module `\sky130_fd_sc_hd__nand3_2'.
+Removing unused module `\sky130_fd_sc_hd__nand2b_4'.
+Removing unused module `\sky130_fd_sc_hd__nand2b_2'.
+Removing unused module `\sky130_fd_sc_hd__nand2b_1'.
+Removing unused module `\sky130_fd_sc_hd__nand2_8'.
+Removing unused module `\sky130_fd_sc_hd__nand2_4'.
+Removing unused module `\sky130_fd_sc_hd__nand2_2'.
+Removing unused module `\sky130_fd_sc_hd__mux4_4'.
+Removing unused module `\sky130_fd_sc_hd__mux4_2'.
+Removing unused module `\sky130_fd_sc_hd__mux4_1'.
+Removing unused module `\sky130_fd_sc_hd__mux2i_4'.
+Removing unused module `\sky130_fd_sc_hd__mux2i_2'.
+Removing unused module `\sky130_fd_sc_hd__mux2_8'.
+Removing unused module `\sky130_fd_sc_hd__mux2_4'.
+Removing unused module `\sky130_fd_sc_hd__mux2_1'.
+Removing unused module `\sky130_fd_sc_hd__maj3_4'.
+Removing unused module `\sky130_fd_sc_hd__maj3_2'.
+Removing unused module `\sky130_fd_sc_hd__maj3_1'.
+Removing unused module `\sky130_fd_sc_hd__macro_sparecell'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrckapwr_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_isobufsrc_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputisolatch_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso1p_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso1n_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso0p_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_inputiso0n_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_6'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_3'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_decapkapwr_12'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkinvkapwr_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_8'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_4'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_2'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_16'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_clkbufkapwr_1'.
+Removing unused module `\sky130_fd_sc_hd__lpflow_bleeder_1'.
+Removing unused module `\sky130_fd_sc_hd__inv_8'.
+Removing unused module `\sky130_fd_sc_hd__inv_6'.
+Removing unused module `\sky130_fd_sc_hd__inv_4'.
+Removing unused module `\sky130_fd_sc_hd__inv_2'.
+Removing unused module `\sky130_fd_sc_hd__inv_16'.
+Removing unused module `\sky130_fd_sc_hd__inv_12'.
+Removing unused module `\sky130_fd_sc_hd__ha_4'.
+Removing unused module `\sky130_fd_sc_hd__ha_2'.
+Removing unused module `\sky130_fd_sc_hd__ha_1'.
+Removing unused module `\sky130_fd_sc_hd__fahcon_1'.
+Removing unused module `\sky130_fd_sc_hd__fahcin_1'.
+Removing unused module `\sky130_fd_sc_hd__fah_1'.
+Removing unused module `\sky130_fd_sc_hd__fa_4'.
+Removing unused module `\sky130_fd_sc_hd__fa_2'.
+Removing unused module `\sky130_fd_sc_hd__fa_1'.
+Removing unused module `\sky130_fd_sc_hd__einvp_8'.
+Removing unused module `\sky130_fd_sc_hd__einvp_4'.
+Removing unused module `\sky130_fd_sc_hd__einvp_2'.
+Removing unused module `\sky130_fd_sc_hd__einvp_1'.
+Removing unused module `\sky130_fd_sc_hd__einvn_8'.
+Removing unused module `\sky130_fd_sc_hd__einvn_4'.
+Removing unused module `\sky130_fd_sc_hd__einvn_2'.
+Removing unused module `\sky130_fd_sc_hd__einvn_1'.
+Removing unused module `\sky130_fd_sc_hd__einvn_0'.
+Removing unused module `\sky130_fd_sc_hd__edfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__edfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_8'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_4'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_2'.
+Removing unused module `\sky130_fd_sc_hd__ebufn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlymetal6s6s_1'.
+Removing unused module `\sky130_fd_sc_hd__dlymetal6s4s_1'.
+Removing unused module `\sky130_fd_sc_hd__dlymetal6s2s_1'.
+Removing unused module `\sky130_fd_sc_hd__dlygate4sd3_1'.
+Removing unused module `\sky130_fd_sc_hd__dlygate4sd2_1'.
+Removing unused module `\sky130_fd_sc_hd__dlygate4sd1_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxtn_4'.
+Removing unused module `\sky130_fd_sc_hd__dlxtn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlxtn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlxbn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlxbn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrtp_4'.
+Removing unused module `\sky130_fd_sc_hd__dlrtp_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrtp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrtn_4'.
+Removing unused module `\sky130_fd_sc_hd__dlrtn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrtn_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dlrbn_2'.
+Removing unused module `\sky130_fd_sc_hd__dlrbn_1'.
+Removing unused module `\sky130_fd_sc_hd__diode_2'.
+Removing unused module `\sky130_fd_sc_hd__dfxtp_4'.
+Removing unused module `\sky130_fd_sc_hd__dfxtp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfxtp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfxbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfxbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfstp_4'.
+Removing unused module `\sky130_fd_sc_hd__dfstp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfsbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfsbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfrtp_4'.
+Removing unused module `\sky130_fd_sc_hd__dfrtp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfrtn_1'.
+Removing unused module `\sky130_fd_sc_hd__dfrbp_2'.
+Removing unused module `\sky130_fd_sc_hd__dfrbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfbbp_1'.
+Removing unused module `\sky130_fd_sc_hd__dfbbn_2'.
+Removing unused module `\sky130_fd_sc_hd__dfbbn_1'.
+Removing unused module `\sky130_fd_sc_hd__decap_8'.
+Removing unused module `\sky130_fd_sc_hd__decap_6'.
+Removing unused module `\sky130_fd_sc_hd__decap_4'.
+Removing unused module `\sky130_fd_sc_hd__decap_3'.
+Removing unused module `\sky130_fd_sc_hd__decap_12'.
+Removing unused module `\sky130_fd_sc_hd__conb_1'.
+Removing unused module `\sky130_fd_sc_hd__clkinvlp_4'.
+Removing unused module `\sky130_fd_sc_hd__clkinvlp_2'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_8'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_4'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_2'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_16'.
+Removing unused module `\sky130_fd_sc_hd__clkinv_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s50_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s50_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s25_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s25_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s18_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s18_1'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s15_2'.
+Removing unused module `\sky130_fd_sc_hd__clkdlybuf4s15_1'.
+Removing unused module `\sky130_fd_sc_hd__clkbuf_8'.
+Removing unused module `\sky130_fd_sc_hd__clkbuf_4'.
+Removing unused module `\sky130_fd_sc_hd__clkbuf_2'.
+Removing unused module `\sky130_fd_sc_hd__clkbuf_16'.
+Removing unused module `\sky130_fd_sc_hd__clkbuf_1'.
+Removing unused module `\sky130_fd_sc_hd__bufinv_8'.
+Removing unused module `\sky130_fd_sc_hd__bufinv_16'.
+Removing unused module `\sky130_fd_sc_hd__bufbuf_8'.
+Removing unused module `\sky130_fd_sc_hd__bufbuf_16'.
+Removing unused module `\sky130_fd_sc_hd__buf_8'.
+Removing unused module `\sky130_fd_sc_hd__buf_6'.
+Removing unused module `\sky130_fd_sc_hd__buf_4'.
+Removing unused module `\sky130_fd_sc_hd__buf_2'.
+Removing unused module `\sky130_fd_sc_hd__buf_16'.
+Removing unused module `\sky130_fd_sc_hd__buf_12'.
+Removing unused module `\sky130_fd_sc_hd__and4bb_4'.
+Removing unused module `\sky130_fd_sc_hd__and4bb_2'.
+Removing unused module `\sky130_fd_sc_hd__and4bb_1'.
+Removing unused module `\sky130_fd_sc_hd__and4b_4'.
+Removing unused module `\sky130_fd_sc_hd__and4b_2'.
+Removing unused module `\sky130_fd_sc_hd__and4b_1'.
+Removing unused module `\sky130_fd_sc_hd__and4_4'.
+Removing unused module `\sky130_fd_sc_hd__and4_2'.
+Removing unused module `\sky130_fd_sc_hd__and4_1'.
+Removing unused module `\sky130_fd_sc_hd__and3b_4'.
+Removing unused module `\sky130_fd_sc_hd__and3b_2'.
+Removing unused module `\sky130_fd_sc_hd__and3_4'.
+Removing unused module `\sky130_fd_sc_hd__and3_2'.
+Removing unused module `\sky130_fd_sc_hd__and2b_4'.
+Removing unused module `\sky130_fd_sc_hd__and2b_2'.
+Removing unused module `\sky130_fd_sc_hd__and2b_1'.
+Removing unused module `\sky130_fd_sc_hd__and2_4'.
+Removing unused module `\sky130_fd_sc_hd__and2_2'.
+Removing unused module `\sky130_fd_sc_hd__and2_0'.
+Removing unused module `\sky130_fd_sc_hd__a41oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a41oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a41o_4'.
+Removing unused module `\sky130_fd_sc_hd__a41o_2'.
+Removing unused module `\sky130_fd_sc_hd__a41o_1'.
+Removing unused module `\sky130_fd_sc_hd__a32oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a32oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a32oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a32o_4'.
+Removing unused module `\sky130_fd_sc_hd__a32o_2'.
+Removing unused module `\sky130_fd_sc_hd__a31oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a31oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a31o_4'.
+Removing unused module `\sky130_fd_sc_hd__a31o_2'.
+Removing unused module `\sky130_fd_sc_hd__a31o_1'.
+Removing unused module `\sky130_fd_sc_hd__a311oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a311oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a311oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a311o_4'.
+Removing unused module `\sky130_fd_sc_hd__a311o_2'.
+Removing unused module `\sky130_fd_sc_hd__a311o_1'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2o_4'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2o_2'.
+Removing unused module `\sky130_fd_sc_hd__a2bb2o_1'.
+Removing unused module `\sky130_fd_sc_hd__a22oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a22oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a22oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a22o_4'.
+Removing unused module `\sky130_fd_sc_hd__a22o_2'.
+Removing unused module `\sky130_fd_sc_hd__a222oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a221oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a221oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a221o_4'.
+Removing unused module `\sky130_fd_sc_hd__a221o_2'.
+Removing unused module `\sky130_fd_sc_hd__a221o_1'.
+Removing unused module `\sky130_fd_sc_hd__a21oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a21oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a21o_4'.
+Removing unused module `\sky130_fd_sc_hd__a21o_2'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_4'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_2'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_1'.
+Removing unused module `\sky130_fd_sc_hd__a21boi_0'.
+Removing unused module `\sky130_fd_sc_hd__a21bo_4'.
+Removing unused module `\sky130_fd_sc_hd__a21bo_2'.
+Removing unused module `\sky130_fd_sc_hd__a21bo_1'.
+Removing unused module `\sky130_fd_sc_hd__a211oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a211oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a211o_4'.
+Removing unused module `\sky130_fd_sc_hd__a211o_2'.
+Removing unused module `\sky130_fd_sc_hd__a211o_1'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_4'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_2'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_1'.
+Removing unused module `\sky130_fd_sc_hd__a2111oi_0'.
+Removing unused module `\sky130_fd_sc_hd__a2111o_4'.
+Removing unused module `\sky130_fd_sc_hd__a2111o_2'.
+Removing unused module `\sky130_fd_sc_hd__a2111o_1'.
+Removed 382 unused modules.
+
+7.2. Executing PROC pass (convert processes to netlists).
+
+7.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+7.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+7.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+7.2.4. Executing PROC_INIT pass (extract init attributes).
+
+7.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+7.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+7.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+7.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+7.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+7.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+7.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+7.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module sky130_fd_sc_hd__and3_1.
+Optimizing module sky130_fd_sc_hd__mux2i_1.
+Optimizing module sky130_fd_sc_hd__o311ai_0.
+Optimizing module sky130_fd_sc_hd__dfrtp_1.
+Optimizing module sky130_fd_sc_hd__or2_2.
+Optimizing module sky130_fd_sc_hd__mux2_2.
+Optimizing module sky130_fd_sc_hd__and2_1.
+Optimizing module sky130_fd_sc_hd__a22o_1.
+Optimizing module sky130_fd_sc_hd__o21bai_1.
+Optimizing module sky130_fd_sc_hd__nor4_1.
+Optimizing module sky130_fd_sc_hd__o22ai_1.
+Optimizing module sky130_fd_sc_hd__a221oi_1.
+Optimizing module sky130_fd_sc_hd__a41oi_1.
+Optimizing module sky130_fd_sc_hd__nand4_1.
+Optimizing module sky130_fd_sc_hd__or3_1.
+Optimizing module sky130_fd_sc_hd__nor3b_1.
+Optimizing module sky130_fd_sc_hd__nand3b_1.
+Optimizing module sky130_fd_sc_hd__a21oi_1.
+Optimizing module sky130_fd_sc_hd__o31ai_1.
+Optimizing module sky130_fd_sc_hd__o22a_1.
+Optimizing module sky130_fd_sc_hd__a21o_1.
+Optimizing module sky130_fd_sc_hd__nand3_1.
+Optimizing module sky130_fd_sc_hd__nor3_1.
+Optimizing module sky130_fd_sc_hd__a32o_1.
+Optimizing module sky130_fd_sc_hd__buf_1.
+Optimizing module sky130_fd_sc_hd__xnor2_1.
+Optimizing module sky130_fd_sc_hd__a31oi_1.
+Optimizing module sky130_fd_sc_hd__xor2_1.
+Optimizing module sky130_fd_sc_hd__nor2b_1.
+Optimizing module sky130_fd_sc_hd__o21ai_0.
+Optimizing module sky130_fd_sc_hd__a211oi_1.
+Optimizing module sky130_fd_sc_hd__o32ai_1.
+Optimizing module sky130_fd_sc_hd__nand2_1.
+Optimizing module sky130_fd_sc_hd__or4_1.
+Optimizing module sky130_fd_sc_hd__nor2_1.
+Optimizing module sky130_fd_sc_hd__inv_1.
+Optimizing module sky130_fd_sc_hd__o21a_1.
+Optimizing module sky130_fd_sc_hd__dfstp_1.
+Optimizing module sky130_fd_sc_hd__and3b_1.
+Optimizing module sky130_fd_sc_hd__o41ai_1.
+Optimizing module i2c_master.
+
+7.3. Executing CHECK pass (checking for obvious problems).
+Checking module sky130_fd_sc_hd__and3_1...
+Checking module sky130_fd_sc_hd__mux2i_1...
+Checking module sky130_fd_sc_hd__o311ai_0...
+Checking module sky130_fd_sc_hd__dfrtp_1...
+Checking module sky130_fd_sc_hd__or2_2...
+Checking module sky130_fd_sc_hd__mux2_2...
+Checking module sky130_fd_sc_hd__and2_1...
+Checking module sky130_fd_sc_hd__a22o_1...
+Checking module sky130_fd_sc_hd__o21bai_1...
+Checking module sky130_fd_sc_hd__nor4_1...
+Checking module sky130_fd_sc_hd__o22ai_1...
+Checking module sky130_fd_sc_hd__a221oi_1...
+Checking module sky130_fd_sc_hd__a41oi_1...
+Checking module sky130_fd_sc_hd__nand4_1...
+Checking module sky130_fd_sc_hd__or3_1...
+Checking module sky130_fd_sc_hd__nor3b_1...
+Checking module sky130_fd_sc_hd__nand3b_1...
+Checking module sky130_fd_sc_hd__a21oi_1...
+Checking module sky130_fd_sc_hd__o31ai_1...
+Checking module sky130_fd_sc_hd__o22a_1...
+Checking module sky130_fd_sc_hd__a21o_1...
+Checking module sky130_fd_sc_hd__nand3_1...
+Checking module sky130_fd_sc_hd__nor3_1...
+Checking module sky130_fd_sc_hd__a32o_1...
+Checking module sky130_fd_sc_hd__buf_1...
+Checking module sky130_fd_sc_hd__xnor2_1...
+Checking module sky130_fd_sc_hd__a31oi_1...
+Checking module sky130_fd_sc_hd__xor2_1...
+Checking module sky130_fd_sc_hd__nor2b_1...
+Checking module sky130_fd_sc_hd__o21ai_0...
+Checking module sky130_fd_sc_hd__a211oi_1...
+Checking module sky130_fd_sc_hd__o32ai_1...
+Checking module sky130_fd_sc_hd__nand2_1...
+Checking module sky130_fd_sc_hd__or4_1...
+Checking module sky130_fd_sc_hd__nor2_1...
+Checking module sky130_fd_sc_hd__inv_1...
+Checking module sky130_fd_sc_hd__o21a_1...
+Checking module sky130_fd_sc_hd__dfstp_1...
+Checking module sky130_fd_sc_hd__and3b_1...
+Checking module sky130_fd_sc_hd__o41ai_1...
+Checking module i2c_master...
+Found and reported 0 problems.
+
+7.4. Executing FLATTEN pass (flatten design).
+Deleting now unused module sky130_fd_sc_hd__and3_1.
+Deleting now unused module sky130_fd_sc_hd__mux2i_1.
+Deleting now unused module sky130_fd_sc_hd__o311ai_0.
+Deleting now unused module sky130_fd_sc_hd__dfrtp_1.
+Deleting now unused module sky130_fd_sc_hd__or2_2.
+Deleting now unused module sky130_fd_sc_hd__mux2_2.
+Deleting now unused module sky130_fd_sc_hd__and2_1.
+Deleting now unused module sky130_fd_sc_hd__a22o_1.
+Deleting now unused module sky130_fd_sc_hd__o21bai_1.
+Deleting now unused module sky130_fd_sc_hd__nor4_1.
+Deleting now unused module sky130_fd_sc_hd__o22ai_1.
+Deleting now unused module sky130_fd_sc_hd__a221oi_1.
+Deleting now unused module sky130_fd_sc_hd__a41oi_1.
+Deleting now unused module sky130_fd_sc_hd__nand4_1.
+Deleting now unused module sky130_fd_sc_hd__or3_1.
+Deleting now unused module sky130_fd_sc_hd__nor3b_1.
+Deleting now unused module sky130_fd_sc_hd__nand3b_1.
+Deleting now unused module sky130_fd_sc_hd__a21oi_1.
+Deleting now unused module sky130_fd_sc_hd__o31ai_1.
+Deleting now unused module sky130_fd_sc_hd__o22a_1.
+Deleting now unused module sky130_fd_sc_hd__a21o_1.
+Deleting now unused module sky130_fd_sc_hd__nand3_1.
+Deleting now unused module sky130_fd_sc_hd__nor3_1.
+Deleting now unused module sky130_fd_sc_hd__a32o_1.
+Deleting now unused module sky130_fd_sc_hd__buf_1.
+Deleting now unused module sky130_fd_sc_hd__xnor2_1.
+Deleting now unused module sky130_fd_sc_hd__a31oi_1.
+Deleting now unused module sky130_fd_sc_hd__xor2_1.
+Deleting now unused module sky130_fd_sc_hd__nor2b_1.
+Deleting now unused module sky130_fd_sc_hd__o21ai_0.
+Deleting now unused module sky130_fd_sc_hd__a211oi_1.
+Deleting now unused module sky130_fd_sc_hd__o32ai_1.
+Deleting now unused module sky130_fd_sc_hd__nand2_1.
+Deleting now unused module sky130_fd_sc_hd__or4_1.
+Deleting now unused module sky130_fd_sc_hd__nor2_1.
+Deleting now unused module sky130_fd_sc_hd__inv_1.
+Deleting now unused module sky130_fd_sc_hd__o21a_1.
+Deleting now unused module sky130_fd_sc_hd__dfstp_1.
+Deleting now unused module sky130_fd_sc_hd__and3b_1.
+Deleting now unused module sky130_fd_sc_hd__o41ai_1.
+<suppressed ~401 debug messages>
+
+7.5. Executing FUTURE pass.
+
+7.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+<suppressed ~28 debug messages>
+
+7.7. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+7.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 158 unused cells and 835 unused wires.
+<suppressed ~258 debug messages>
+
+7.9. Executing OPT pass (performing simple optimizations).
+
+7.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+7.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 2049 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 1482 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Computing hashes of 1461 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+<suppressed ~1764 debug messages>
+Removed a total of 588 cells.
+
+7.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+7.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+7.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 1461 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+7.9.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+Removed 0 unused cells and 588 unused wires.
+<suppressed ~1 debug messages>
+
+7.9.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+7.9.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+7.9.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+7.9.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master.
+Performed a total of 0 changes.
+
+7.9.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 1461 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+7.9.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+7.9.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+7.9.14. Finished fast OPT passes. (There is nothing left to do.)
+
+7.10. Executing WREDUCE pass (reducing word size of cells).
+
+7.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+7.12. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+7.13. Executing OPT pass (performing simple optimizations).
+
+7.13.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master.
+
+7.13.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master'.
+Computing hashes of 1461 cells of `\i2c_master'.
+Finding duplicate cells in `\i2c_master'.
+Removed a total of 0 cells.
+
+7.13.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master..
+
+7.13.4. Finished fast OPT passes.
+
+7.14. Executing SORT pass.
+
+7.15. Printing statistics.
+
+=== i2c_master ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     2319 wires
+     2353 wire bits
+     1637 public wires
+     1671 public wire bits
+       19 ports
+       53 port bits
+     1461 cells
+      411   $_AND_
+       68   $_DFF_PP0_
+        8   $_DFF_PP1_
+      296   $_NOT_
+      277   $_OR_
+      401   $scopeinfo
+
+7.16. Executing CHECK pass (checking for obvious problems).
+Checking module i2c_master...
+Found and reported 0 problems.
+
+8. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+9. Executing ASYNC2SYNC pass.
+Replacing i2c_master.$flatten\_649_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_649_.D, Q=\_649_.IQ
+Replacing i2c_master.$flatten\_650_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_650_.D, Q=\_650_.IQ
+Replacing i2c_master.$flatten\_651_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_651_.D, Q=\_651_.IQ
+Replacing i2c_master.$flatten\_652_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_652_.D, Q=\_652_.IQ
+Replacing i2c_master.$flatten\_653_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_653_.D, Q=\_653_.IQ
+Replacing i2c_master.$flatten\_654_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_654_.D, Q=\_654_.IQ
+Replacing i2c_master.$flatten\_655_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_655_.D, Q=\_655_.IQ
+Replacing i2c_master.$flatten\_656_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_656_.D, Q=\_656_.IQ
+Replacing i2c_master.$flatten\_657_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_657_.D, Q=\_657_.IQ
+Replacing i2c_master.$flatten\_658_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_658_.D, Q=\_658_.IQ
+Replacing i2c_master.$flatten\_659_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_659_.D, Q=\_659_.IQ
+Replacing i2c_master.$flatten\_660_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_660_.D, Q=\_660_.IQ
+Replacing i2c_master.$flatten\_661_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_661_.D, Q=\_661_.IQ
+Replacing i2c_master.$flatten\_662_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_662_.D, Q=\_662_.IQ
+Replacing i2c_master.$flatten\_663_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_663_.D, Q=\_663_.IQ
+Replacing i2c_master.$flatten\_664_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_664_.D, Q=\_664_.IQ
+Replacing i2c_master.$flatten\_665_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_665_.D, Q=\_665_.IQ
+Replacing i2c_master.$flatten\_666_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_666_.D, Q=\_666_.IQ
+Replacing i2c_master.$flatten\_667_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_667_.D, Q=\_667_.IQ
+Replacing i2c_master.$flatten\_668_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_668_.D, Q=\_668_.IQ
+Replacing i2c_master.$flatten\_669_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_669_.D, Q=\_669_.IQ
+Replacing i2c_master.$flatten\_670_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_670_.D, Q=\_670_.IQ
+Replacing i2c_master.$flatten\_671_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_671_.D, Q=\_671_.IQ
+Replacing i2c_master.$flatten\_672_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_672_.D, Q=\_672_.IQ
+Replacing i2c_master.$flatten\_673_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_673_.D, Q=\_673_.IQ
+Replacing i2c_master.$flatten\_674_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_674_.D, Q=\_674_.IQ
+Replacing i2c_master.$flatten\_675_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_675_.D, Q=\_675_.IQ
+Replacing i2c_master.$flatten\_676_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_676_.D, Q=\_676_.IQ
+Replacing i2c_master.$flatten\_677_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_677_.D, Q=\_677_.IQ
+Replacing i2c_master.$flatten\_678_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_678_.D, Q=\_678_.IQ
+Replacing i2c_master.$flatten\_679_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_679_.D, Q=\_679_.IQ
+Replacing i2c_master.$flatten\_680_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_680_.D, Q=\_680_.IQ
+Replacing i2c_master.$flatten\_681_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_681_.D, Q=\_681_.IQ
+Replacing i2c_master.$flatten\_682_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_682_.D, Q=\_682_.IQ
+Replacing i2c_master.$flatten\_683_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_683_.D, Q=\_683_.IQ
+Replacing i2c_master.$flatten\_684_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_684_.D, Q=\_684_.IQ
+Replacing i2c_master.$flatten\_685_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_685_.D, Q=\_685_.IQ
+Replacing i2c_master.$flatten\_686_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_686_.D, Q=\_686_.IQ
+Replacing i2c_master.$flatten\_687_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_687_.D, Q=\_687_.IQ
+Replacing i2c_master.$flatten\_688_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_688_.D, Q=\_688_.IQ
+Replacing i2c_master.$flatten\_689_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_689_.D, Q=\_689_.IQ
+Replacing i2c_master.$flatten\_690_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_690_.D, Q=\_690_.IQ
+Replacing i2c_master.$flatten\_691_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_691_.D, Q=\_691_.IQ
+Replacing i2c_master.$flatten\_692_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_692_.D, Q=\_692_.IQ
+Replacing i2c_master.$flatten\_693_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_693_.D, Q=\_693_.IQ
+Replacing i2c_master.$flatten\_694_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_694_.D, Q=\_694_.IQ
+Replacing i2c_master.$flatten\_695_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_695_.D, Q=\_695_.IQ
+Replacing i2c_master.$flatten\_696_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_696_.D, Q=\_696_.IQ
+Replacing i2c_master.$flatten\_697_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_697_.D, Q=\_697_.IQ
+Replacing i2c_master.$flatten\_698_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_698_.D, Q=\_698_.IQ
+Replacing i2c_master.$flatten\_699_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_699_.D, Q=\_699_.IQ
+Replacing i2c_master.$flatten\_700_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_700_.D, Q=\_700_.IQ
+Replacing i2c_master.$flatten\_701_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_701_.D, Q=\_701_.IQ
+Replacing i2c_master.$flatten\_702_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_702_.D, Q=\_702_.IQ
+Replacing i2c_master.$flatten\_703_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_703_.D, Q=\_703_.IQ
+Replacing i2c_master.$flatten\_704_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_704_.D, Q=\_704_.IQ
+Replacing i2c_master.$flatten\_705_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_705_.D, Q=\_705_.IQ
+Replacing i2c_master.$flatten\_706_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_706_.D, Q=\_706_.IQ
+Replacing i2c_master.$flatten\_707_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_707_.D, Q=\_707_.IQ
+Replacing i2c_master.$flatten\_708_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_708_.D, Q=\_708_.IQ
+Replacing i2c_master.$flatten\_709_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_350_.S, Q=\_709_.IQ
+Replacing i2c_master.$flatten\_710_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_710_.D, Q=\_710_.IQ
+Replacing i2c_master.$flatten\_711_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\scl_i, Q=\_711_.IQ
+Replacing i2c_master.$flatten\_712_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_711_.IQ, Q=\_712_.IQ
+Replacing i2c_master.$flatten\_713_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\sda_i, Q=\_713_.IQ
+Replacing i2c_master.$flatten\_714_.$auto$liberty.cc:246:create_ff$1519 ($_DFF_PP1_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_713_.IQ, Q=\_714_.IQ
+Replacing i2c_master.$flatten\_715_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_715_.D, Q=\_715_.IQ
+Replacing i2c_master.$flatten\_716_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_716_.D, Q=\_716_.IQ
+Replacing i2c_master.$flatten\_717_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_717_.D, Q=\_717_.IQ
+Replacing i2c_master.$flatten\_718_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_718_.D, Q=\_718_.IQ
+Replacing i2c_master.$flatten\_719_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_719_.D, Q=\_719_.IQ
+Replacing i2c_master.$flatten\_720_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_720_.D, Q=\_720_.IQ
+Replacing i2c_master.$flatten\_721_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_721_.D, Q=\_721_.IQ
+Replacing i2c_master.$flatten\_722_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_722_.D, Q=\_722_.IQ
+Replacing i2c_master.$flatten\_723_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_723_.D, Q=\_723_.IQ
+Replacing i2c_master.$flatten\_724_.$auto$liberty.cc:246:create_ff$1489 ($_DFF_PP0_): ARST=$flatten\_649_.$auto$rtlil.cc:3435:NotGate$1488, D=\_724_.D, Q=\_724_.IQ
+
+10. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: wdata_taken_gold (\wdata_taken_gold), wdata_taken_gate (\_708_.IQ_gate) -> wdata_taken
+Presumably equivalent wires: wdata_gold (\wdata_gold), wdata_gate (\wdata_gate) -> wdata
+Presumably equivalent wires: use_reg_gold (\use_reg_gold), use_reg_gate (\use_reg_gate) -> use_reg
+Presumably equivalent wires: start_gold (\start_gold), start_gate (\start_gate) -> start
+Presumably equivalent wires: slave_addr_gold (\slave_addr_gold), slave_addr_gate (\slave_addr_gate) -> slave_addr
+Presumably equivalent wires: sda_oe_gold (\sda_oe_r_gold), sda_oe_gate (\_707_.IQ_gate) -> sda_oe
+Presumably equivalent wires: sda_in_gold (\sda_sync[1]_gold), sda_in_gate (\_714_.IQ_gate) -> sda_in
+Presumably equivalent wires: sda_i_gold (\sda_i_gold), sda_i_gate (\sda_i_gate) -> sda_i
+Presumably equivalent wires: scl_oe_gold (\scl_oe_r_gold), scl_oe_gate (\_724_.IQ_gate) -> scl_oe
+Presumably equivalent wires: scl_in_gold (\scl_sync[1]_gold), scl_in_gate (\_712_.IQ_gate) -> scl_in
+Presumably equivalent wires: scl_i_gold (\scl_i_gold), scl_i_gate (\scl_i_gate) -> scl_i
+Presumably equivalent wires: rw_r_gold (\rw_r_gold), rw_r_gate (\_657_.IQ_gate) -> rw_r
+Presumably equivalent wires: rw_gold (\rw_gold), rw_gate (\rw_gate) -> rw
+Presumably equivalent wires: rst_n_gold (\rst_n_gold), rst_n_gate (\rst_n_gate) -> rst_n
+Presumably equivalent wires: reg_phase_gold (\reg_phase_gold), reg_phase_gate (\_683_.IQ_gate) -> reg_phase
+Presumably equivalent wires: reg_addr_gold (\reg_addr_gold), reg_addr_gate (\reg_addr_gate) -> reg_addr
+Presumably equivalent wires: rdata_valid_gold (\rdata_valid_gold), rdata_valid_gate (\_709_.IQ_gate) -> rdata_valid
+Presumably equivalent wires: rdata_gold (\rdata_gold), rdata_gate ({ \_702_.IQ_gate \_701_.IQ_gate \_700_.IQ_gate \_699_.IQ_gate \_698_.IQ_gate \_697_.IQ_gate \_696_.IQ_gate \_695_.IQ_gate }) -> rdata
+Presumably equivalent wires: nbytes_gold (\nbytes_gold), nbytes_gate (\nbytes_gate) -> nbytes
+Presumably equivalent wires: done_gold (\done_gold), done_gate (\_710_.IQ_gate) -> done
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: busy_gold (\busy_gold), busy_gate (\_458_.A2_gate) -> busy
+Presumably equivalent wires: ack_err_gold (\ack_err_gold), ack_err_gate (\_715_.IQ_gate) -> ack_err
+Presumably equivalent wires: bit_cnt[0]_gold (\bit_cnt[0]_gold), bit_cnt[0]_gate (\_684_.IQ_gate) -> bit_cnt[0]
+Presumably equivalent wires: bit_cnt[1]_gold (\bit_cnt[1]_gold), bit_cnt[1]_gate (\_685_.IQ_gate) -> bit_cnt[1]
+Presumably equivalent wires: bit_cnt[2]_gold (\bit_cnt[2]_gold), bit_cnt[2]_gate (\_686_.IQ_gate) -> bit_cnt[2]
+Presumably equivalent wires: shreg[0]_gold (\shreg[0]_gold), shreg[0]_gate (\_666_.IQ_gate) -> shreg[0]
+Presumably equivalent wires: shreg[1]_gold (\shreg[1]_gold), shreg[1]_gate (\_667_.IQ_gate) -> shreg[1]
+Presumably equivalent wires: shreg[2]_gold (\shreg[2]_gold), shreg[2]_gate (\_668_.IQ_gate) -> shreg[2]
+Presumably equivalent wires: shreg[3]_gold (\shreg[3]_gold), shreg[3]_gate (\_669_.IQ_gate) -> shreg[3]
+Presumably equivalent wires: shreg[4]_gold (\shreg[4]_gold), shreg[4]_gate (\_670_.IQ_gate) -> shreg[4]
+Presumably equivalent wires: shreg[5]_gold (\shreg[5]_gold), shreg[5]_gate (\_671_.IQ_gate) -> shreg[5]
+Presumably equivalent wires: shreg[6]_gold (\shreg[6]_gold), shreg[6]_gate (\_672_.IQ_gate) -> shreg[6]
+Presumably equivalent wires: shreg[7]_gold (\shreg[7]_gold), shreg[7]_gate (\_673_.IQ_gate) -> shreg[7]
+Presumably equivalent wires: state[0]_gold (\state[0]_gold), state[0]_gate (\_703_.IQ_gate) -> state[0]
+Presumably equivalent wires: state[1]_gold (\state[1]_gold), state[1]_gate (\_704_.IQ_gate) -> state[1]
+Presumably equivalent wires: state[2]_gold (\state[2]_gold), state[2]_gate (\_705_.IQ_gate) -> state[2]
+Presumably equivalent wires: state[3]_gold (\state[3]_gold), state[3]_gate (\_706_.IQ_gate) -> state[3]
+Presumably equivalent wires: byte_cnt[0]_gold (\byte_cnt[0]_gold), byte_cnt[0]_gate (\_658_.IQ_gate) -> byte_cnt[0]
+Presumably equivalent wires: byte_cnt[1]_gold (\byte_cnt[1]_gold), byte_cnt[1]_gate (\_659_.IQ_gate) -> byte_cnt[1]
+Presumably equivalent wires: byte_cnt[2]_gold (\byte_cnt[2]_gold), byte_cnt[2]_gate (\_660_.IQ_gate) -> byte_cnt[2]
+Presumably equivalent wires: byte_cnt[3]_gold (\byte_cnt[3]_gold), byte_cnt[3]_gate (\_661_.IQ_gate) -> byte_cnt[3]
+Presumably equivalent wires: byte_cnt[4]_gold (\byte_cnt[4]_gold), byte_cnt[4]_gate (\_662_.IQ_gate) -> byte_cnt[4]
+Presumably equivalent wires: byte_cnt[5]_gold (\byte_cnt[5]_gold), byte_cnt[5]_gate (\_663_.IQ_gate) -> byte_cnt[5]
+Presumably equivalent wires: byte_cnt[6]_gold (\byte_cnt[6]_gold), byte_cnt[6]_gate (\_664_.IQ_gate) -> byte_cnt[6]
+Presumably equivalent wires: byte_cnt[7]_gold (\byte_cnt[7]_gold), byte_cnt[7]_gate (\_665_.IQ_gate) -> byte_cnt[7]
+Presumably equivalent wires: addr_r[0]_gold (\addr_r[0]_gold), addr_r[0]_gate (\_676_.IQ_gate) -> addr_r[0]
+Presumably equivalent wires: addr_r[1]_gold (\addr_r[1]_gold), addr_r[1]_gate (\_677_.IQ_gate) -> addr_r[1]
+Presumably equivalent wires: addr_r[2]_gold (\addr_r[2]_gold), addr_r[2]_gate (\_678_.IQ_gate) -> addr_r[2]
+Presumably equivalent wires: addr_r[3]_gold (\addr_r[3]_gold), addr_r[3]_gate (\_679_.IQ_gate) -> addr_r[3]
+Presumably equivalent wires: addr_r[4]_gold (\addr_r[4]_gold), addr_r[4]_gate (\_680_.IQ_gate) -> addr_r[4]
+Presumably equivalent wires: addr_r[5]_gold (\addr_r[5]_gold), addr_r[5]_gate (\_681_.IQ_gate) -> addr_r[5]
+Presumably equivalent wires: addr_r[6]_gold (\addr_r[6]_gold), addr_r[6]_gate (\_682_.IQ_gate) -> addr_r[6]
+Presumably equivalent wires: phase[0]_gold (\phase[0]_gold), phase[0]_gate (\_674_.IQ_gate) -> phase[0]
+Presumably equivalent wires: phase[1]_gold (\phase[1]_gold), phase[1]_gate (\_675_.IQ_gate) -> phase[1]
+Presumably equivalent wires: scl_sync[0]_gold (\scl_sync[0]_gold), scl_sync[0]_gate (\_711_.IQ_gate) -> scl_sync[0]
+Presumably equivalent wires: reg_r[0]_gold (\reg_r[0]_gold), reg_r[0]_gate (\_716_.IQ_gate) -> reg_r[0]
+Presumably equivalent wires: reg_r[1]_gold (\reg_r[1]_gold), reg_r[1]_gate (\_717_.IQ_gate) -> reg_r[1]
+Presumably equivalent wires: reg_r[2]_gold (\reg_r[2]_gold), reg_r[2]_gate (\_718_.IQ_gate) -> reg_r[2]
+Presumably equivalent wires: reg_r[3]_gold (\reg_r[3]_gold), reg_r[3]_gate (\_719_.IQ_gate) -> reg_r[3]
+Presumably equivalent wires: reg_r[4]_gold (\reg_r[4]_gold), reg_r[4]_gate (\_720_.IQ_gate) -> reg_r[4]
+Presumably equivalent wires: reg_r[5]_gold (\reg_r[5]_gold), reg_r[5]_gate (\_721_.IQ_gate) -> reg_r[5]
+Presumably equivalent wires: reg_r[6]_gold (\reg_r[6]_gold), reg_r[6]_gate (\_722_.IQ_gate) -> reg_r[6]
+Presumably equivalent wires: reg_r[7]_gold (\reg_r[7]_gold), reg_r[7]_gate (\_723_.IQ_gate) -> reg_r[7]
+Presumably equivalent wires: div_cnt[0]_gold (\div_cnt[0]_gold), div_cnt[0]_gate (\_649_.IQ_gate) -> div_cnt[0]
+Presumably equivalent wires: div_cnt[1]_gold (\div_cnt[1]_gold), div_cnt[1]_gate (\_650_.IQ_gate) -> div_cnt[1]
+Presumably equivalent wires: div_cnt[2]_gold (\div_cnt[2]_gold), div_cnt[2]_gate (\_651_.IQ_gate) -> div_cnt[2]
+Presumably equivalent wires: div_cnt[3]_gold (\div_cnt[3]_gold), div_cnt[3]_gate (\_652_.IQ_gate) -> div_cnt[3]
+Presumably equivalent wires: div_cnt[4]_gold (\div_cnt[4]_gold), div_cnt[4]_gate (\_653_.IQ_gate) -> div_cnt[4]
+Presumably equivalent wires: div_cnt[5]_gold (\div_cnt[5]_gold), div_cnt[5]_gate (\_654_.IQ_gate) -> div_cnt[5]
+Presumably equivalent wires: div_cnt[6]_gold (\div_cnt[6]_gold), div_cnt[6]_gate (\_655_.IQ_gate) -> div_cnt[6]
+Presumably equivalent wires: div_cnt[7]_gold (\div_cnt[7]_gold), div_cnt[7]_gate (\_656_.IQ_gate) -> div_cnt[7]
+Presumably equivalent wires: wbuf_r[0]_gold (\wbuf_r[0]_gold), wbuf_r[0]_gate (\_687_.IQ_gate) -> wbuf_r[0]
+Presumably equivalent wires: wbuf_r[1]_gold (\wbuf_r[1]_gold), wbuf_r[1]_gate (\_688_.IQ_gate) -> wbuf_r[1]
+Presumably equivalent wires: wbuf_r[2]_gold (\wbuf_r[2]_gold), wbuf_r[2]_gate (\_689_.IQ_gate) -> wbuf_r[2]
+Presumably equivalent wires: wbuf_r[3]_gold (\wbuf_r[3]_gold), wbuf_r[3]_gate (\_690_.IQ_gate) -> wbuf_r[3]
+Presumably equivalent wires: wbuf_r[4]_gold (\wbuf_r[4]_gold), wbuf_r[4]_gate (\_691_.IQ_gate) -> wbuf_r[4]
+Presumably equivalent wires: wbuf_r[5]_gold (\wbuf_r[5]_gold), wbuf_r[5]_gate (\_692_.IQ_gate) -> wbuf_r[5]
+Presumably equivalent wires: wbuf_r[6]_gold (\wbuf_r[6]_gold), wbuf_r[6]_gate (\_693_.IQ_gate) -> wbuf_r[6]
+Presumably equivalent wires: wbuf_r[7]_gold (\wbuf_r[7]_gold), wbuf_r[7]_gate (\_694_.IQ_gate) -> wbuf_r[7]
+Presumably equivalent wires: sda_sync[0]_gold (\sda_sync[0]_gold), sda_sync[0]_gate (\_713_.IQ_gate) -> sda_sync[0]
+Changing input B of cell $flatten\_333_.$auto$liberty.cc:127:parse_func_reduce$2991_gate ($_OR_): \_715_.IQ_gate -> \ack_err
+Changing input A of cell $flatten\_338_.$auto$liberty.cc:111:parse_func_reduce$2919_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_340_.$auto$liberty.cc:127:parse_func_reduce$2377_gate ($_OR_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_348_.$auto$liberty.cc:111:parse_func_reduce$2897_gate ($_AND_): \_724_.IQ_gate -> \scl_oe
+Changing input A of cell $flatten\_350_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_702_.IQ_gate -> \rdata [7]
+Changing input B of cell $flatten\_351_.$auto$liberty.cc:127:parse_func_reduce$2337_gate ($_OR_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_352_.$auto$liberty.cc:111:parse_func_reduce$2919_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_362_.$auto$liberty.cc:111:parse_func_reduce$2535_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_394_.$auto$liberty.cc:111:parse_func_reduce$2535_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_395_.$auto$liberty.cc:111:parse_func_reduce$1015_gate ($_AND_): \_707_.IQ_gate -> \sda_oe
+Changing input A of cell $flatten\_404_.$auto$liberty.cc:64:parse_func_reduce$2567_gate ($_NOT_): \_724_.IQ_gate -> \scl_oe
+Changing input A of cell $flatten\_405_.$auto$liberty.cc:111:parse_func_reduce$2571_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_428_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_428_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_429_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_434_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_434_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_435_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_442_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_442_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_443_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_447_.$auto$liberty.cc:111:parse_func_reduce$2535_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_449_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_458_.$auto$liberty.cc:111:parse_func_reduce$3131_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_458_.$auto$liberty.cc:111:parse_func_reduce$3139_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_465_.$auto$liberty.cc:127:parse_func_reduce$2337_gate ($_OR_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_476_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_476_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_477_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_486_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_486_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_487_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_496_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_496_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_497_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_506_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_506_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_507_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_516_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_516_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_517_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_526_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_526_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_527_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_555_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_695_.IQ_gate -> \rdata [0]
+Changing input A of cell $flatten\_556_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_696_.IQ_gate -> \rdata [1]
+Changing input A of cell $flatten\_557_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_697_.IQ_gate -> \rdata [2]
+Changing input A of cell $flatten\_558_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_698_.IQ_gate -> \rdata [3]
+Changing input A of cell $flatten\_560_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_699_.IQ_gate -> \rdata [4]
+Changing input A of cell $flatten\_561_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_700_.IQ_gate -> \rdata [5]
+Changing input A of cell $flatten\_562_.$auto$liberty.cc:111:parse_func_reduce$2185_gate ($_AND_): \_701_.IQ_gate -> \rdata [6]
+Changing input A of cell $flatten\_572_.$auto$liberty.cc:64:parse_func_reduce$3579_gate ($_NOT_): \_715_.IQ_gate -> \ack_err
+Changing input B of cell $flatten\_584_.$auto$liberty.cc:111:parse_func_reduce$955_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_584_.$auto$liberty.cc:111:parse_func_reduce$963_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_587_.$auto$liberty.cc:111:parse_func_reduce$303_gate ($_AND_): \_724_.IQ_gate -> \scl_oe
+Changing input B of cell $flatten\_592_.$auto$liberty.cc:111:parse_func_reduce$3181_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input B of cell $flatten\_616_.$auto$liberty.cc:127:parse_func_reduce$2337_gate ($_OR_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_642_.$auto$liberty.cc:111:parse_func_reduce$2535_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_643_.$auto$liberty.cc:111:parse_func_reduce$309_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $flatten\_646_.$auto$liberty.cc:111:parse_func_reduce$2535_gate ($_AND_): \_458_.A2_gate -> \busy
+Changing input A of cell $rtl/i2c_master.v:345$sub$43_gold ($sub): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input D of cell $procdff$622_gold ($sdff): { \sda_sync[0]_gold \sda_i_gold } -> { \sda_sync[0] \sda_i_gold }
+Changing input D of cell $procdff$617_gold ($sdff): { \scl_sync[0]_gold \scl_i_gold } -> { \scl_sync[0] \scl_i_gold }
+Changing input A of cell $procmux$118_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$120_gold ($pmux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$125_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$129_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$131_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input S of cell $procmux$141_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$144_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$146_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input S of cell $procmux$150_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$153_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$156_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$158_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$164_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$167_gold ($pmux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$171_gold ($mux): \sda_oe_r_gold -> \sda_oe
+Changing input A of cell $procmux$181_gold ($pmux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$204_gold ($pmux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$209_gold ($mux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$210_CMP0_gold ($logic_not): { \phase[1]_gold \phase[0]_gold } -> { \phase[1] \phase[0] }
+Changing input A of cell $procmux$213_gold ($mux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$214_CMP0_gold ($eq): { \phase[1]_gold \phase[0]_gold } -> { \phase[1] \phase[0] }
+Changing input A of cell $procmux$216_gold ($mux): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $procmux$225_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$228_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input S of cell $procmux$236_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$239_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input S of cell $procmux$239_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$241_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input A of cell $procmux$243_gold ($pmux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$246_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$248_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input S of cell $procmux$248_gold ($mux): \rw_r_gold -> \rw_r
+Changing input B of cell $procmux$251_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input S of cell $procmux$251_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$254_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input S of cell $procmux$254_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$256_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input A of cell $procmux$259_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$262_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input A of cell $procmux$264_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$276_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$276_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$278_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$280_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$282_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$285_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input A of cell $procmux$290_gold ($mux): { \reg_r[7]_gold \reg_r[6]_gold \reg_r[5]_gold \reg_r[4]_gold \reg_r[3]_gold \reg_r[2]_gold \reg_r[1]_gold \reg_r[0]_gold } -> { \reg_r[7] \reg_r[6] \reg_r[5] \reg_r[4] \reg_r[3] \reg_r[2] \reg_r[1] \reg_r[0] }
+Changing input A of cell $procmux$292_gold ($mux): { \reg_r[7]_gold \reg_r[6]_gold \reg_r[5]_gold \reg_r[4]_gold \reg_r[3]_gold \reg_r[2]_gold \reg_r[1]_gold \reg_r[0]_gold } -> { \reg_r[7] \reg_r[6] \reg_r[5] \reg_r[4] \reg_r[3] \reg_r[2] \reg_r[1] \reg_r[0] }
+Changing input A of cell $procmux$295_gold ($mux): \rw_r_gold -> \rw_r
+Changing input A of cell $procmux$297_gold ($mux): \rw_r_gold -> \rw_r
+Changing input A of cell $procmux$300_gold ($mux): { \addr_r[6]_gold \addr_r[5]_gold \addr_r[4]_gold \addr_r[3]_gold \addr_r[2]_gold \addr_r[1]_gold \addr_r[0]_gold } -> { \addr_r[6] \addr_r[5] \addr_r[4] \addr_r[3] \addr_r[2] \addr_r[1] \addr_r[0] }
+Changing input A of cell $procmux$302_gold ($mux): { \addr_r[6]_gold \addr_r[5]_gold \addr_r[4]_gold \addr_r[3]_gold \addr_r[2]_gold \addr_r[1]_gold \addr_r[0]_gold } -> { \addr_r[6] \addr_r[5] \addr_r[4] \addr_r[3] \addr_r[2] \addr_r[1] \addr_r[0] }
+Changing input A of cell $procmux$309_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input A of cell $procmux$311_gold ($pmux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input B of cell $procmux$314_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input B of cell $procmux$317_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input S of cell $procmux$317_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$320_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input S of cell $procmux$320_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$322_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input A of cell $procmux$325_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input A of cell $procmux$328_gold ($mux): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input A of cell $procmux$337_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input B of cell $procmux$337_gold ($mux): { \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold \sda_sync[1]_gold } -> { \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] \sda_sync[1]_gold }
+Changing input A of cell $procmux$339_gold ($pmux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$342_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$342_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$346_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$346_gold ($mux): { \addr_r[6]_gold \addr_r[5]_gold \addr_r[4]_gold \addr_r[3]_gold \addr_r[2]_gold \addr_r[1]_gold \addr_r[0]_gold 1'1 } -> { \addr_r[6] \addr_r[5] \addr_r[4] \addr_r[3] \addr_r[2] \addr_r[1] \addr_r[0] 1'1 }
+Changing input S of cell $procmux$346_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$348_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$351_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input S of cell $procmux$351_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$353_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$357_gold ($mux): { \wbuf_r[7]_gold \wbuf_r[6]_gold \wbuf_r[5]_gold \wbuf_r[4]_gold \wbuf_r[3]_gold \wbuf_r[2]_gold \wbuf_r[1]_gold \wbuf_r[0]_gold } -> { \wbuf_r[7] \wbuf_r[6] \wbuf_r[5] \wbuf_r[4] \wbuf_r[3] \wbuf_r[2] \wbuf_r[1] \wbuf_r[0] }
+Changing input B of cell $procmux$357_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input S of cell $procmux$357_gold ($mux): \rw_r_gold -> \rw_r
+Changing input B of cell $procmux$360_gold ($mux): { \reg_r[7]_gold \reg_r[6]_gold \reg_r[5]_gold \reg_r[4]_gold \reg_r[3]_gold \reg_r[2]_gold \reg_r[1]_gold \reg_r[0]_gold } -> { \reg_r[7] \reg_r[6] \reg_r[5] \reg_r[4] \reg_r[3] \reg_r[2] \reg_r[1] \reg_r[0] }
+Changing input S of cell $procmux$360_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input B of cell $procmux$363_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input S of cell $procmux$363_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$365_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$369_gold ($mux): { \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold 1'0 } -> { \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] 1'0 }
+Changing input B of cell $procmux$369_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$371_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$374_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$377_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$383_gold ($mux): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input A of cell $procmux$385_gold ($pmux): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input B of cell $procmux$400_gold ($mux): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input A of cell $procmux$402_gold ($mux): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input A of cell $procmux$408_gold ($mux): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input B of cell $procmux$411_gold ($mux): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input A of cell $procmux$413_gold ($mux): { \phase[1]_gold \phase[0]_gold } -> { \phase[1] \phase[0] }
+Changing input A of cell $procmux$419_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$422_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$426_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$428_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$430_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$432_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input S of cell $procmux$440_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$442_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$445_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$447_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input S of cell $procmux$451_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$454_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$457_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$459_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$463_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$465_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$467_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$467_CMP1_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$468_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$470_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$471_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$473_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$474_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$477_gold ($mux): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$489_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$490_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$493_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$494_CMP0_gold ($eq): { \phase[1]_gold \phase[0]_gold } -> { \phase[1] \phase[0] }
+Changing input A of cell $procmux$495_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$496_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$499_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $procmux$507_gold ($mux): \rdata_gold -> \rdata
+Changing input B of cell $procmux$507_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$509_gold ($mux): \rdata_gold -> \rdata
+Changing input A of cell $procmux$510_CMP0_gold ($eq): { \phase[1]_gold \phase[0]_gold } -> { \phase[1] \phase[0] }
+Changing input A of cell $procmux$511_gold ($mux): \rdata_gold -> \rdata
+Changing input A of cell $procmux$512_CMP0_gold ($eq): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $procmux$513_gold ($mux): \rdata_gold -> \rdata
+Changing input B of cell $procmux$516_gold ($mux): \rdata_gold -> \rdata
+Changing input B of cell $procmux$518_gold ($mux): { \div_cnt[7]_gold \div_cnt[6]_gold \div_cnt[5]_gold \div_cnt[4]_gold \div_cnt[3]_gold \div_cnt[2]_gold \div_cnt[1]_gold \div_cnt[0]_gold } -> { \div_cnt[7] \div_cnt[6] \div_cnt[5] \div_cnt[4] \div_cnt[3] \div_cnt[2] \div_cnt[1] \div_cnt[0] }
+Changing input S of cell $procmux$59_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$62_gold ($mux): \ack_err_gold -> \ack_err
+Changing input S of cell $procmux$71_gold ($mux): \rw_r_gold -> \rw_r
+Changing input S of cell $procmux$74_gold ($mux): \reg_phase_gold -> \reg_phase
+Changing input S of cell $procmux$77_gold ($mux): \ack_err_gold -> \ack_err
+Changing input A of cell $rtl/i2c_master.v:101$ne$1_gold ($reduce_bool): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $rtl/i2c_master.v:103$eq$2_gold ($eq): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input A of cell $rtl/i2c_master.v:126$logic_not$5_gold ($logic_not): \scl_oe_r_gold -> \scl_oe
+Changing input A of cell $rtl/i2c_master.v:129$eq$8_gold ($eq): { \div_cnt[7]_gold \div_cnt[6]_gold \div_cnt[5]_gold \div_cnt[4]_gold \div_cnt[3]_gold \div_cnt[2]_gold \div_cnt[1]_gold \div_cnt[0]_gold } -> { \div_cnt[7] \div_cnt[6] \div_cnt[5] \div_cnt[4] \div_cnt[3] \div_cnt[2] \div_cnt[1] \div_cnt[0] }
+Changing input A of cell $rtl/i2c_master.v:137$add$16_gold ($add): { \div_cnt[7]_gold \div_cnt[6]_gold \div_cnt[5]_gold \div_cnt[4]_gold \div_cnt[3]_gold \div_cnt[2]_gold \div_cnt[1]_gold \div_cnt[0]_gold } -> { \div_cnt[7] \div_cnt[6] \div_cnt[5] \div_cnt[4] \div_cnt[3] \div_cnt[2] \div_cnt[1] \div_cnt[0] }
+Changing input A of cell $rtl/i2c_master.v:167$eq$19_gold ($logic_not): { \state[3]_gold \state[2]_gold \state[1]_gold \state[0]_gold } -> { \state[3] \state[2] \state[1] \state[0] }
+Changing input A of cell $rtl/i2c_master.v:187$add$24_gold ($add): { \phase[1]_gold \phase[0]_gold } -> { \phase[1] \phase[0] }
+Changing input A of cell $rtl/i2c_master.v:197$not$25_gold ($not): \shreg[7]_gold -> \shreg[7]
+Changing input A of cell $rtl/i2c_master.v:228$not$29_gold ($not): \shreg[6]_gold -> \shreg[6]
+Changing input A of cell $rtl/i2c_master.v:250$not$31_gold ($not): \reg_r[7]_gold -> \reg_r[7]
+Changing input A of cell $rtl/i2c_master.v:301$not$38_gold ($not): \wbuf_r[7]_gold -> \wbuf_r[7]
+Changing input A of cell $rtl/i2c_master.v:302$gt$39_gold ($gt): { \byte_cnt[7]_gold \byte_cnt[6]_gold \byte_cnt[5]_gold \byte_cnt[4]_gold \byte_cnt[3]_gold \byte_cnt[2]_gold \byte_cnt[1]_gold \byte_cnt[0]_gold } -> { \byte_cnt[7] \byte_cnt[6] \byte_cnt[5] \byte_cnt[4] \byte_cnt[3] \byte_cnt[2] \byte_cnt[1] \byte_cnt[0] }
+Changing input A of cell $rtl/i2c_master.v:320$eq$40_gold ($logic_not): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+Changing input A of cell $rtl/i2c_master.v:327$sub$42_gold ($sub): { \bit_cnt[2]_gold \bit_cnt[1]_gold \bit_cnt[0]_gold } -> { \bit_cnt[2] \bit_cnt[1] \bit_cnt[0] }
+
+11. Executing HIERARCHY pass (managing design hierarchy).
+
+11.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+11.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+12. Executing EQUIV_SIMPLE pass.
+Found 77 unproven $equiv cells (70 groups) in equiv:
+  Trying to prove $equiv for \wdata_taken:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \sda_oe:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \sda_in:
+ezsat
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \scl_oe:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \scl_in:
+ezsat
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \rw_r:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_phase:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata_valid:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+ Grouping SAT models for \rdata:
+  Trying to prove $equiv for \rdata [0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \rdata [7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \done:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \busy:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \ack_err:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \bit_cnt[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \bit_cnt[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \bit_cnt[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \state[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \state[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \state[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \state[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \byte_cnt[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \addr_r[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \phase[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \phase[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \scl_sync[0]:
+ezsat
+ezsat
+    success!
+  Trying to prove $equiv for \reg_r[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \reg_r[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \div_cnt[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \wbuf_r[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \sda_sync[0]:
+ezsat
+ezsat
+    success!
+Proved 4 previously unproven $equiv cells.
+
+13. Executing EQUIV_INDUCT pass.
+Found 73 unproven $equiv cells in module equiv:
+  Proving existence of base case for step 1. (28225 clauses over 10795 variables)
+  Proving induction step 1. (58881 clauses over 22351 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (58882 clauses over 22351 variables)
+  Proving induction step 2. (89538 clauses over 33907 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (89539 clauses over 33907 variables)
+  Proving induction step 3. (120195 clauses over 45463 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (120196 clauses over 45463 variables)
+  Proving induction step 4. (150852 clauses over 57019 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 5. (150853 clauses over 57019 variables)
+  Proving induction step 5. (181509 clauses over 68575 variables)
+  Proof for induction step failed. Trying to prove individual $equiv from workset.
+  Trying to prove $equiv for \state[3]: success!
+  Trying to prove $equiv for \bit_cnt[1]: success!
+  Trying to prove $equiv for \rdata_valid: success!
+  Trying to prove $equiv for \shreg[1]: success!
+  Trying to prove $equiv for \shreg[2]: success!
+  Trying to prove $equiv for \shreg[3]: success!
+  Trying to prove $equiv for \shreg[5]: success!
+  Trying to prove $equiv for \phase[1]: success!
+  Trying to prove $equiv for \done: success!
+  Trying to prove $equiv for \sda_oe: success!
+  Trying to prove $equiv for \reg_r[2]: success!
+  Trying to prove $equiv for \reg_r[4]: success!
+  Trying to prove $equiv for \rdata [3]: success!
+  Trying to prove $equiv for \byte_cnt[6]: success!
+  Trying to prove $equiv for \scl_oe: success!
+  Trying to prove $equiv for \reg_r[5]: success!
+  Trying to prove $equiv for \div_cnt[0]: success!
+  Trying to prove $equiv for \addr_r[3]: success!
+  Trying to prove $equiv for \bit_cnt[2]: success!
+  Trying to prove $equiv for \reg_r[6]: success!
+  Trying to prove $equiv for \reg_r[0]: success!
+  Trying to prove $equiv for \reg_r[1]: success!
+  Trying to prove $equiv for \div_cnt[1]: success!
+  Trying to prove $equiv for \div_cnt[2]: success!
+  Trying to prove $equiv for \rdata [1]: success!
+  Trying to prove $equiv for \reg_phase: success!
+  Trying to prove $equiv for \addr_r[4]: success!
+  Trying to prove $equiv for \reg_r[3]: success!
+  Trying to prove $equiv for \rw_r: success!
+  Trying to prove $equiv for \rdata [5]: success!
+  Trying to prove $equiv for \byte_cnt[2]: success!
+  Trying to prove $equiv for \div_cnt[3]: success!
+  Trying to prove $equiv for \reg_r[7]: success!
+  Trying to prove $equiv for \busy: success!
+  Trying to prove $equiv for \phase[0]: success!
+  Trying to prove $equiv for \shreg[6]: success!
+  Trying to prove $equiv for \byte_cnt[7]: success!
+  Trying to prove $equiv for \rdata [0]: success!
+  Trying to prove $equiv for \rdata [4]: success!
+  Trying to prove $equiv for \rdata [6]: success!
+  Trying to prove $equiv for \bit_cnt[0]: success!
+  Trying to prove $equiv for \byte_cnt[4]: success!
+  Trying to prove $equiv for \state[1]: success!
+  Trying to prove $equiv for \shreg[0]: success!
+  Trying to prove $equiv for \addr_r[0]: success!
+  Trying to prove $equiv for \byte_cnt[1]: failed.
+  Trying to prove $equiv for \addr_r[2]: success!
+  Trying to prove $equiv for \addr_r[5]: success!
+  Trying to prove $equiv for \shreg[4]: success!
+  Trying to prove $equiv for \shreg[7]: success!
+  Trying to prove $equiv for \byte_cnt[5]: success!
+  Trying to prove $equiv for \byte_cnt[3]: success!
+  Trying to prove $equiv for \addr_r[1]: success!
+  Trying to prove $equiv for \wdata_taken: failed.
+  Trying to prove $equiv for \rdata [7]: success!
+  Trying to prove $equiv for \byte_cnt[0]: success!
+  Trying to prove $equiv for \addr_r[6]: success!
+  Trying to prove $equiv for \rdata [2]: success!
+  Trying to prove $equiv for \ack_err: success!
+  Trying to prove $equiv for \state[0]: success!
+  Trying to prove $equiv for \state[2]: success!
+  Trying to prove $equiv for \wbuf_r[6]: failed.
+  Trying to prove $equiv for \div_cnt[5]: success!
+  Trying to prove $equiv for \wbuf_r[4]: failed.
+  Trying to prove $equiv for \div_cnt[6]: success!
+  Trying to prove $equiv for \wbuf_r[5]: failed.
+  Trying to prove $equiv for \div_cnt[4]: success!
+  Trying to prove $equiv for \wbuf_r[0]: failed.
+  Trying to prove $equiv for \wbuf_r[7]: failed.
+  Trying to prove $equiv for \wbuf_r[2]: failed.
+  Trying to prove $equiv for \div_cnt[7]: success!
+  Trying to prove $equiv for \wbuf_r[3]: failed.
+  Trying to prove $equiv for \wbuf_r[1]: failed.
+Proved 63 previously unproven $equiv cells.
+
+14. Executing EQUIV_STATUS pass.
+Found 77 $equiv cells in equiv:
+  Of those cells 67 are proven and 10 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5131: \wbuf_r[7]_gold \wbuf_r[7]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5130: \wbuf_r[6]_gold \wbuf_r[6]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5129: \wbuf_r[5]_gold \wbuf_r[5]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5128: \wbuf_r[4]_gold \wbuf_r[4]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5127: \wbuf_r[3]_gold \wbuf_r[3]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5126: \wbuf_r[2]_gold \wbuf_r[2]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5125: \wbuf_r[1]_gold \wbuf_r[1]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5124: \wbuf_r[0]_gold \wbuf_r[0]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$5091: \byte_cnt[1]_gold \byte_cnt[1]_gate
+  Unproven $equiv $auto$equiv_make.cc:260:find_same_wires$5056: \wdata_taken_gold \wdata_taken_gate
+Found a total of 10 unproven $equiv cells.
+ERROR: Found 10 unproven $equiv cells in 'equiv_status -assert'.

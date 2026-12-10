@@ -1,0 +1,20 @@
+# LEC RTL vs netlist sau tong hop
+# gold: RTL, gate: netlist Sky130 (cell doc tu .lib de co mo hinh chuc nang)
+read_verilog rtl/i2c_master.v
+prep -top i2c_master -flatten
+splitnets
+async2sync
+design -stash gold
+read_liberty -ignore_miss_func -ignore_miss_dir D:/I2C_IP/tools/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_verilog asic/out/4_synth/i2c_master_sky130.v
+prep -top i2c_master -flatten
+splitnets
+async2sync
+design -stash gate
+design -copy-from gold -as gold i2c_master
+design -copy-from gate -as gate i2c_master
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status -assert

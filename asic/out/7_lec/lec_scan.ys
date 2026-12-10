@@ -1,0 +1,28 @@
+# LEC RTL vs netlist co scan, scan_en=0
+# gold: RTL, gate: netlist Sky130 (cell doc tu .lib de co mo hinh chuc nang)
+read_verilog rtl/i2c_master.v
+prep -top i2c_master -flatten
+splitnets
+async2sync
+design -stash gold
+read_liberty -ignore_miss_func -ignore_miss_dir D:/I2C_IP/tools/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_verilog asic/out/5_scan/i2c_master_sky130_scan.v
+# Che do chuc nang: bo thuoc tinh cong cua scan_en/scan_in/scan_out va buoc
+# scan_en = scan_in = 0 ngay trong netlist (giu nguyen ten FF de ghep voi RTL)
+hierarchy -top i2c_master
+delete -port i2c_master/scan_en i2c_master/scan_in i2c_master/scan_out
+cd i2c_master
+connect -set scan_en 1'b0
+connect -set scan_in 1'b0
+cd ..
+prep -top i2c_master -flatten
+splitnets
+async2sync
+design -stash gate
+design -copy-from gold -as gold i2c_master
+design -copy-from gate -as gate i2c_master
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status -assert

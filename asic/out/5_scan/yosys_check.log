@@ -1,0 +1,3 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\yosys.exe -q -p read_liberty -lib D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\lib\sky130_fd_sc_hd__tt_025C_1v80.lib; read_verilog asic/out/5_scan/i2c_master_sky130_scan.v; hierarchy -check -top i2c_master; tee -o asic/out/5_scan/check.txt check -assert -mapped; tee -o asic/out/5_scan/area.rpt stat -liberty D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\lib\sky130_fd_sc_hd__tt_025C_1v80.lib
+
+[rc=0, 0.2 s]

@@ -1,0 +1,21 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\vvp.exe -n D:\I2C_IP\i2c_hoang\asic\out\_work\tb_scan_neg_broken_chain.vvp
+S1 reset+unload: 76 bit da kiem
+[1557000] ERROR: S2 LFSR: sau 76 nhip dich scan_out=0, mong doi 1
+[1587000] ERROR: S2 LFSR: sau 79 nhip dich scan_out=1, mong doi 0
+[1597000] ERROR: S2 LFSR: sau 80 nhip dich scan_out=1, mong doi 0
+[1617000] ERROR: S2 LFSR: sau 82 nhip dich scan_out=0, mong doi 1
+[1627000] ERROR: S2 LFSR: sau 83 nhip dich scan_out=0, mong doi 1
+[1637000] ERROR: S2 LFSR: sau 84 nhip dich scan_out=1, mong doi 0
+[1647000] ERROR: S2 LFSR: sau 85 nhip dich scan_out=1, mong doi 0
+[1657000] ERROR: S2 LFSR: sau 86 nhip dich scan_out=0, mong doi 1
+[1727000] ERROR: S2 LFSR: sau 93 nhip dich scan_out=0, mong doi 1
+[1747000] ERROR: S2 LFSR: sau 95 nhip dich scan_out=1, mong doi 0
+S2 shift-through LFSR: 140 nhip
+S3 mau 0000/1111/0011: xong
+--------------------------------------------------
+SCAN CHAIN TEST FAILED: 101 / 336 kiem tra loi
+--------------------------------------------------
+FATAL: asic/tb_scan_chain.sv:123: SCAN CHAIN TEST FAILED
+       Time: 6397000  Scope: tb_scan_chain
+
+[rc=1, 0.1 s]

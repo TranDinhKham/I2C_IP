@@ -1,0 +1,5 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\yosys.exe -q -l D:\I2C_IP\i2c_hoang\asic\out\4_synth\yosys.full.log -c asic/synth_sky130.tcl
+Warning: ABC: merged SCL conversion failed, falling back to liberty format
+Warning: ABC: Merged scl conversion failed, using liberty format
+
+[rc=0, 2.0 s]

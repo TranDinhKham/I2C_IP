@@ -1,0 +1,15 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\vvp.exe -n D:\I2C_IP\i2c_hoang\asic\out\_work\gate_pwr.vvp +SEED=1 +VCD=D:\I2C_IP\i2c_hoang\asic\out\_work\gate_power.vcd
+GATE_SHIM: mo phong netlist Sky130 
+VCD info: dumpfile D:\I2C_IP\i2c_hoang\asic\out\_work\gate_power.vcd opened for output.
+SEED 1 CORE_ONLY=0
+T1: ghi 0xA5 vao slave 0x50
+T2: doc lai tu slave 0x50
+    T2 bus read: slave=50 bytes=1 expected=1 final_master_nack=1
+T3: ghi/doc 20 gia tri ngau nhien
+    T3 bus read: slave=50 bytes=1 expected=1 final_master_nack=1
+    T3 bus read: slave=50 bytes=1 expected=1 final_master_nack=1
+    T3 bus read: slave=50 bytes=1 expected=1 final_master_nack=1
+GATE_SHIM: ket thuc cua so VCD cong suat tai 2.000 ms
+asic/gate_shim.sv:96: $finish called at 2000000000 (1ps)
+
+[rc=0, 4.7 s]

@@ -1,6 +1,6 @@
 # Kiểm tra chéo lõi B (APB3, Trần Đình Khâm)
 
-Thư mục này chứa minh chứng nhóm **chạy lại** lõi B trên máy Ngô Việt Hoàng ngày 05/12/2026. Mã nguồn lõi B nằm ở thư mục cha [`loi_B/`](../README.md), commit ghi trong [`loi_B/COMMIT.txt`](../COMMIT.txt). Mỗi con số trong chương 6 của báo cáo đều dẫn về một tệp ở đây, trừ các số được ghi rõ là "theo tài liệu tác giả".
+Thư mục này chứa minh chứng nhóm **chạy lại** lõi B trên máy Ngô Việt Hoàng ngày 05/12/2026. Mã nguồn lõi B nằm ở thư mục cha [`loi_B/`](../README.md), commit ghi trong [`loi_B/COMMIT.txt`](../COMMIT.txt). Mỗi con số trong chương 7 của báo cáo đều dẫn về một tệp ở đây, trừ các số được ghi rõ là "theo tài liệu tác giả".
 
 ## 1. Nguồn và công cụ
 

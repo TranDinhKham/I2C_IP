@@ -1,0 +1,14 @@
+`verilator_config
+// ==============================================================================
+// lint_waiver.vlt - Mien tru (waiver) lint cho rtl/i2c_master.v, co giai thich.
+// Moi waiver chi bo qua DUNG mot canh bao da xem xet, khong tat ca mot loai.
+// ==============================================================================
+
+// W1. WIDTHEXPAND, dong 129: (div_cnt == QDIV - 1)
+//   div_cnt rong DIV_W bit (8 bit khi QDIV = 250, 1 bit khi QDIV = 1 hoac 2),
+//   QDIV - 1 la hang so integer 32 bit. Verilog mo rong div_cnt bang 0 len
+//   32 bit roi so sanh: dung y do vi QDIV - 1 <= 2^DIV_W - 1 voi moi QDIV
+//   hop le (DIV_W = clog2(QDIV)). Tong hop ra bo so sanh DIV_W bit, khong
+//   ton them logic. Khong sua RTL de giu nguyen ma nguon da nop (SHA256 trong
+//   README) va cac minh chung da chay tren no.
+lint_off -rule WIDTHEXPAND -file "*i2c_master.v" -match "*VARREF 'div_cnt'*"

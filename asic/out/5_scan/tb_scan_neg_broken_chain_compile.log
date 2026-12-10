@@ -1,0 +1,3 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\iverilog.exe -g2012 -DFUNCTIONAL -DUNIT_DELAY=#0.1 -DSCAN_LEN=76 -DSCAN_RST="0000000011110000000000000000000000000000000000000101101000000000000000000000" -o D:\I2C_IP\i2c_hoang\asic\out\_work\tb_scan_neg_broken_chain.vvp D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\verilog\primitives.v D:\I2C_IP\tools\pdk\sky130A\libs.ref\sky130_fd_sc_hd\verilog\sky130_fd_sc_hd.v D:\I2C_IP\i2c_hoang\asic\out\_work\scan_broken.v asic/tb_scan_chain.sv
+
+[rc=0, 0.3 s]

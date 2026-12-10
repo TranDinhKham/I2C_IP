@@ -1,0 +1,6 @@
+$ D:\I2C_IP\tools\oss-cad-suite\bin\verilator_bin.exe --cc --exe --main --timing --coverage --assert -DI2C_ASSERT -Wno-fatal -Wno-lint -Wno-style --top-module tb_i2c_master -Mdir D:\I2C_IP\i2c_hoang\asic\out\_work\vcov rtl/i2c_master.v rtl/i2c_master_sva.sv tb/i2c_slave_model.sv tb/tb_i2c_master.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-475-g098158e4a (mod)
+- Verilator: Built from 0.191 MB sources in 7 modules, into 2.189 MB in 8 C++ files needing 0.001 MB
+- Verilator: Walltime 0.200 s (elab=0.008, cvt=0.132, bld=0.000); cpu 0.000 s on 1 threads; allocated 32.281 MB
+
+[rc=0, 0.2 s]
